@@ -19,6 +19,16 @@
      contact: 'discord: ник'
      id:      'vlad'                     — своя ссылка вместо ника (необязательно)
 
+   Оформление страницы (всё необязательно, пример — у Влада ниже):
+     avatar:     'img/members/ник/avatar.webp'  — картинка вместо буквы в квадратике
+     gallery:    [{ src: '...', ratio: 1.0, alt: 'описание' }] — арты в рамках по бокам
+                 (ratio = ширина / высота картинки, чтобы рамки ровно делились на две колонки)
+     background: 'img/members/ник/background.webp' — фон страницы
+     theme:      { '--a': '#a3212b', ... }  — свои цвета и шрифты страницы
+     effect:     'rain'                     — эффект на фоне: 'rain' (кровавый дождь) или 'embers' (угольки)
+     drips:      true                       — капли крови с нижних рамок галереи
+     music:      { src: 'music/файл.mp3', title: 'Песня — Исполнитель' } — музыка на странице
+
    Пустые поля сами заполняются заглушками, ничего не сломается.
    Если в данных ошибка (опечатка в ранге или существе, два одинаковых ника),
    сайт, открытый у тебя на компьютере, покажет жёлтую плашку со списком.
@@ -28,6 +38,9 @@
    ============================================================ */
 
 var CLAN = 'Crimson Wardens of Sky';
+
+// Подпись в левом нижнем углу главной
+var CREDIT = 'Made by TheKuCJloTa and DasMotheus';
 
 // Ранги. Порядок здесь = порядок блоков на главной.
 //   title — заголовок блока на главной, one — как роль пишется на странице участника
@@ -52,7 +65,29 @@ var CREATURES = {
 
 var MEMBERS = [
   // ---- Основатели ----
-  { nick: 'Влад',     rank: 'founders', roblox: 2938169748 },
+  { nick: 'Влад',     rank: 'founders', roblox: 2938169748,
+    about: 'Мракобес',
+    avatar: 'img/members/vlad/avatar.webp',
+    background: 'img/members/vlad/background.webp',
+    effect: 'rain',
+    drips: true,
+    music: { src: 'music/golden-brown.mp3', title: 'Golden Brown — The Stranglers' },
+    theme: {
+      '--a': '#a3212b', '--b': '#ff8a7a',
+      '--fg': '#f4e4de', '--muted': '#cfa9a1', '--line': '#4a1c20', '--bg-2': '#1a0709',
+      '--font-display': "'Cormorant Unicase', 'Cormorant Garamond', Georgia, serif",
+      '--font-body': "'Cormorant Garamond', Georgia, 'Times New Roman', serif",
+      '--fs': '19px'
+    },
+    gallery: [
+      { src: 'img/members/vlad/art-1.webp', ratio: 1.086, alt: 'Арт: человек в доспехах и дракон на фоне замка' },
+      { src: 'img/members/vlad/art-2.webp', ratio: 0.992, alt: 'Арт: серо-красный дракон с раскрытой пастью' },
+      { src: 'img/members/vlad/art-3.webp', ratio: 0.763, alt: 'Арт: Vladragon и Soldi в небе' },
+      { src: 'img/members/vlad/art-4.webp', ratio: 0.489, alt: 'Арт: красно-белый дракон, крупный план' },
+      { src: 'img/members/vlad/art-5.webp', ratio: 1.0,   alt: 'Скетч: красно-серый дракончик рядом с упаковкой лапши' },
+      { src: 'img/members/vlad/art-6.webp', ratio: 0.666, alt: 'Скетч: маленькое существо с шипастой головой' }
+    ]
+  },
   { nick: 'Кислота',  rank: 'founders', roblox: 8360800077, mains: ['Raiquazok', 'Sarchias'] },
 
   // ---- Первый состав ----

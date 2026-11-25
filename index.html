@@ -6,13 +6,24 @@
 <title>Crimson Wardens of Sky</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&family=Lilita+One&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&family=Lilita+One&family=Cormorant+Unicase:wght@500;700&family=Cormorant+Garamond:wght@500;600;700&display=swap">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <div class="stage" id="stage">
   <div class="wrap" id="app"></div>
+</div>
+
+<!-- Подпись и громкость на главной, название песни на странице участника -->
+<div class="site-credit" id="site-credit" hidden></div>
+<div class="home-volume" id="home-volume" hidden>
+  <label for="music-volume">Громкость</label>
+  <input id="music-volume" type="range" min="0" max="100" value="35" aria-label="Громкость музыки">
+</div>
+<div class="profile-music" id="profile-music" hidden>
+  <span class="music-note" aria-hidden="true">♫</span>
+  <span class="music-title" id="music-title"></span>
 </div>
 
 <!-- Сначала данные, потом код, который по ним рисует страницы -->

@@ -14,7 +14,9 @@ var PLACEHOLDER = {
   ]
 };
 
-var FIELDS = ['nick', 'rank', 'roblox', 'profile', 'name', 'subrole', 'colors', 'hue', 'about', 'mains', 'skins', 'contact', 'id'];
+var FIELDS = ['nick', 'rank', 'roblox', 'profile', 'name', 'subrole', 'colors', 'hue', 'about', 'mains', 'skins', 'contact', 'id',
+  'avatar', 'gallery', 'background', 'theme', 'effect', 'drips', 'music'];
+var EFFECTS = ['rain', 'embers'];
 var RANK_KEYS = Object.keys(RANKS);
 var PROBLEMS = [];
 var LIST = prepare(MEMBERS);
@@ -63,6 +65,9 @@ function prepare(raw) {
       return { name: name, icon: CREATURES[name] || '' };
     }) : PLACEHOLDER.mains.map(function (name) { return { name: name, icon: '' }; });
 
+    if (src.effect && EFFECTS.indexOf(src.effect) < 0) PROBLEMS.push(where + ': непонятный effect «' + src.effect + '». Можно: ' + EFFECTS.join(', ') + '.');
+    if (src.music && !src.music.src) PROBLEMS.push(where + ': в music нет src — пути к mp3-файлу.');
+
     out.push({
       order: n,
       id: id,
@@ -77,7 +82,14 @@ function prepare(raw) {
       about: src.about || PLACEHOLDER.about,
       mains: mains,
       skins: (src.skins && src.skins.length) ? src.skins : PLACEHOLDER.skins,
-      contact: src.contact || ''
+      contact: src.contact || '',
+      avatar: src.avatar || '',
+      gallery: src.gallery || [],
+      background: src.background || '',
+      theme: src.theme || null,
+      effect: EFFECTS.indexOf(src.effect) >= 0 ? src.effect : '',
+      drips: !!src.drips,
+      music: (src.music && src.music.src) ? src.music : null
     });
   });
   // Порядок на сайте и в кнопках «← / →»: сначала по рангам, внутри ранга как в data.js
@@ -95,6 +107,11 @@ function esc(s) {
 function link(m) { return '#m/' + encodeURIComponent(m.id); }
 function themeStyle(m) { return '--a:' + m.a + ';--b:' + m.b + ';'; }
 function initial(m) { return esc(m.nick.charAt(0).toUpperCase()); }
+// Квадратик с аватаркой или первой буквой ника
+function emblemHtml(m) {
+  if (m.avatar) return '<span class="emblem has-img" aria-hidden="true"><img src="' + esc(m.avatar) + '" alt=""></span>';
+  return '<span class="emblem" aria-hidden="true">' + initial(m) + '</span>';
+}
 function plural(n, one, few, many) {
   var d = n % 10, dd = n % 100;
   if (d === 1 && dd !== 11) return one;
@@ -127,7 +144,7 @@ function renderHub() {
     h += '<section class="tier"><div class="tier-head"><h2>' + esc(RANKS[r].title) + '</h2><span class="eyebrow">' + list.length + '</span></div><div class="grid">';
     list.forEach(function (m) {
       h += '<a class="tile" href="' + link(m) + '" style="--i:' + idx + ';' + themeStyle(m) + '">';
-      h += '<span class="emblem" aria-hidden="true">' + initial(m) + '</span>';
+      h += emblemHtml(m);
       h += '<span class="tile-text"><span class="tile-nick">' + esc(m.nick) + '</span>' + ((m.subrole || m.name) ? '<br><span class="tile-sub">' + esc(m.subrole || m.name) + '</span>' : '') + '</span>';
       h += '</a>';
       idx++;
@@ -144,15 +161,32 @@ function skinGradient(m, k) {
   return 'linear-gradient(' + angle + 'deg, ' + m.a + ', ' + m.b + ' 62%, color-mix(in srgb, ' + m.a + ' 25%, #000))';
 }
 
+// Арты в рамках по бокам карточки: раскладываются в две колонки примерно одной высоты
+function railsHtml(m) {
+  var L = [], R = [], hl = 0, hr = 0;
+  m.gallery.forEach(function (f) {
+    var r = f.ratio || 1;
+    if (hl <= hr) { L.push(f); hl += r; } else { R.push(f); hr += r; }
+  });
+  function rail(cls, list) {
+    if (!list.length) return '';
+    return '<aside class="rail ' + cls + '" aria-label="Арты">' + list.map(function (f, idx) {
+      var drips = (m.drips && idx === list.length - 1) ? '<span class="drips" aria-hidden="true"><i></i><i></i><i></i></span>' : '';
+      return '<figure class="frame"><img src="' + esc(f.src) + '" alt="' + esc(f.alt || '') + '" loading="lazy">' + drips + '</figure>';
+    }).join('') + '</aside>';
+  }
+  return rail('rail-l', L) + rail('rail-r', R);
+}
+
 function renderMember(i) {
   var m = LIST[i];
   var prev = LIST[(i - 1 + LIST.length) % LIST.length];
   var next = LIST[(i + 1) % LIST.length];
-  var h = '';
+  var h = '<div class="card-layout' + (m.gallery.length ? ' has-rails' : '') + '"><div class="card-main">';
   h += '<div class="topbar"><a class="back" href="#hub">← Весь состав</a>';
   h += '<nav class="pager" aria-label="Соседние участники"><a href="' + link(prev) + '" aria-label="Предыдущий: ' + esc(prev.nick) + '">← ' + esc(prev.nick) + '</a>';
   h += '<a href="' + link(next) + '" aria-label="Следующий: ' + esc(next.nick) + '">' + esc(next.nick) + ' →</a></nav></div>';
-  h += '<header class="hero"><span class="emblem" aria-hidden="true">' + initial(m) + '</span><div class="hero-text">';
+  h += '<header class="hero">' + emblemHtml(m) + '<div class="hero-text">';
   h += '<div class="eyebrow">' + esc(CLAN) + '</div>';
   h += '<h1>' + esc(m.nick) + '</h1>';
   if (m.name) h += '<p class="real">' + esc(m.name) + '</p>';
@@ -182,14 +216,159 @@ function renderMember(i) {
     h += '</div></section>';
   }
   if (m.contact) h += '<section class="panel"><h2>Контакты</h2><p class="mono">' + esc(m.contact) + '</p></section>';
-  h += '</div>';
+  h += '</div>'; // .sections
+  h += '</div>'; // .card-main
+  h += railsHtml(m);
+  h += '</div>'; // .card-layout
   return h;
 }
 
-/* ---------- переходы между страницами ---------- */
+/* ---------- фон страницы и эффекты ---------- */
 
 var app = document.getElementById('app');
 var stage = document.getElementById('stage');
+
+function applyStage(m) {
+  stage.setAttribute('style', themeStyle(m));
+  stage.classList.toggle('has-bg', !!m.background);
+  if (m.background) stage.style.setProperty('--bg-img', 'url("' + m.background + '")');
+  if (m.theme) { for (var k in m.theme) stage.style.setProperty(k, m.theme[k]); }
+  fxStart(m.effect || null);
+}
+function resetStage() { stage.removeAttribute('style'); stage.classList.remove('has-bg'); fxStart('embers'); }
+
+/* Эффекты на фоне: 'rain' (тонкий кровавый дождь) и 'embers' (медленные угольки, на главной) */
+var fx = { c: document.createElement('canvas'), mode: null, p: [], raf: 0, last: 0, w: 0, h: 0 };
+fx.c.className = 'rain';
+fx.c.setAttribute('aria-hidden', 'true');
+stage.appendChild(fx.c);
+fx.x = fx.c.getContext('2d');
+var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+function fxResize() {
+  var d = Math.min(window.devicePixelRatio || 1, 2);
+  fx.w = window.innerWidth; fx.h = window.innerHeight;
+  fx.c.width = Math.round(fx.w * d); fx.c.height = Math.round(fx.h * d);
+  fx.x.setTransform(d, 0, 0, d, 0, 0);
+}
+function fxMake(initial) {
+  if (fx.mode === 'rain') {
+    var sp = 11 + Math.random() * 11;
+    return { x: Math.random() * (fx.w + 80) - 40, y: initial ? Math.random() * fx.h : -50, len: 26 + Math.random() * 46, vy: sp, vx: sp * 0.16, a: 0.45 + Math.random() * 0.4, wd: 1.5 + Math.random() * 1.5 };
+  }
+  return { x: Math.random() * fx.w, y: initial ? Math.random() * fx.h : fx.h + 10, r: 0.7 + Math.random() * 1.7, vy: -(0.15 + Math.random() * 0.45), ph: Math.random() * 6.28, a: 0.08 + Math.random() * 0.26, hot: Math.random() < 0.7 };
+}
+function fxFrame(t) {
+  if (!fx.mode) return;
+  var k = Math.min(3, (t - (fx.last || t)) / 16.67 || 1);
+  fx.last = t;
+  var g = fx.x;
+  g.clearRect(0, 0, fx.w, fx.h);
+  for (var i = 0; i < fx.p.length; i++) {
+    var q = fx.p[i];
+    if (fx.mode === 'rain') {
+      q.x += q.vx * k; q.y += q.vy * k;
+      if (q.y - q.len > fx.h) { fx.p[i] = fxMake(false); continue; }
+      g.strokeStyle = 'rgba(255, 84, 84, ' + q.a + ')';
+      g.lineWidth = q.wd; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(q.x, q.y); g.lineTo(q.x - q.vx / q.vy * q.len, q.y - q.len); g.stroke();
+    } else {
+      q.y += q.vy * k; q.ph += 0.015 * k; q.x += Math.sin(q.ph) * 0.25 * k;
+      if (q.y < -10) { fx.p[i] = fxMake(false); continue; }
+      g.fillStyle = q.hot ? 'rgba(225, 70, 55, ' + q.a + ')' : 'rgba(190, 190, 205, ' + (q.a * 0.6) + ')';
+      g.beginPath(); g.arc(q.x, q.y, q.r, 0, 6.2832); g.fill();
+    }
+  }
+  fx.raf = window.requestAnimationFrame(fxFrame);
+}
+function fxStop() { fx.mode = null; window.cancelAnimationFrame(fx.raf); fx.c.classList.remove('on'); }
+function fxStart(mode) {
+  if (!mode || reduceMotion) { fxStop(); return; }
+  if (fx.mode === mode) return;
+  fxStop();
+  fx.mode = mode; fxResize(); fx.p = [];
+  var n = mode === 'rain' ? Math.round(fx.w / 6) : Math.round(fx.w / 34);
+  for (var i = 0; i < n; i++) fx.p.push(fxMake(true));
+  fx.c.classList.add('on');
+  fx.last = 0;
+  fx.raf = window.requestAnimationFrame(fxFrame);
+}
+window.addEventListener('resize', function () { if (fx.mode) fxResize(); });
+
+/* ---------- музыка участников ----------
+   Играет по кругу на странице участника, у которого есть music.
+   Громкость меняется ползунком на главной и запоминается в браузере. */
+
+var creditEl = document.getElementById('site-credit');
+var musicEl = document.getElementById('profile-music');
+var musicTitleEl = document.getElementById('music-title');
+var homeVolumeEl = document.getElementById('home-volume');
+var musicVolume = document.getElementById('music-volume');
+var player = new Audio();
+player.loop = true;
+var anyMusic = LIST.some(function (m) { return m.music; });
+var currentMusic = null; // музыка того, чья страница сейчас открыта
+var pendingAutoplay = false;
+
+try { var savedVol = localStorage.getItem('cws-volume'); if (savedVol !== null) musicVolume.value = savedVol; } catch (e) {}
+function volume() { return Math.max(0, Math.min(1, Number(musicVolume.value) / 100)); }
+player.volume = volume();
+
+function setMusicBlockedUI(blocked) {
+  musicEl.classList.toggle('needs-click', !!blocked);
+  if (blocked) {
+    musicEl.setAttribute('role', 'button');
+    musicEl.setAttribute('tabindex', '0');
+    musicEl.title = 'Нажмите, чтобы включить музыку';
+  } else {
+    musicEl.removeAttribute('role');
+    musicEl.removeAttribute('tabindex');
+    musicEl.removeAttribute('title');
+  }
+}
+
+function startMusic() {
+  if (!currentMusic) return;
+  player.volume = volume();
+  var p = player.play();
+  if (p && typeof p.then === 'function') {
+    p.then(function () { pendingAutoplay = false; setMusicBlockedUI(false); })
+     .catch(function () { if (currentMusic) { pendingAutoplay = true; setMusicBlockedUI(true); } });
+  } else {
+    pendingAutoplay = false; setMusicBlockedUI(false);
+  }
+}
+
+function stopMusic() {
+  pendingAutoplay = false;
+  setMusicBlockedUI(false);
+  player.pause();
+  try { player.currentTime = 0; } catch (e) {}
+}
+
+function setMusic(music) {
+  currentMusic = music;
+  musicEl.hidden = !music;
+  if (!music) { stopMusic(); return; }
+  musicTitleEl.textContent = music.title || '';
+  var url = new URL(music.src, location.href).href;
+  if (player.src !== url) player.src = url;
+  startMusic();
+}
+
+// Браузер не даёт включать звук, пока человек ничего не нажал на странице: ждём первого нажатия
+['pointerdown', 'click', 'keydown', 'touchstart'].forEach(function (evt) {
+  document.addEventListener(evt, function () { if (pendingAutoplay && currentMusic) startMusic(); }, true);
+});
+musicEl.addEventListener('click', function () { if (currentMusic && player.paused) startMusic(); });
+musicEl.addEventListener('keydown', function (e) {
+  if ((e.key === 'Enter' || e.key === ' ') && currentMusic && player.paused) { e.preventDefault(); startMusic(); }
+});
+musicVolume.addEventListener('input', function () {
+  player.volume = volume();
+  try { localStorage.setItem('cws-volume', musicVolume.value); } catch (e) {}
+});
+
+/* ---------- переходы между страницами ---------- */
 
 function findIndex(hash) {
   var byId = /^#m\/(.+)$/.exec(hash);
@@ -210,18 +389,27 @@ function findIndex(hash) {
 
 function route() {
   var i = findIndex(location.hash || '#hub');
-  if (i >= 0) {
-    stage.setAttribute('style', themeStyle(LIST[i]));
+  var isHome = i < 0;
+  creditEl.hidden = !isHome || typeof CREDIT === 'undefined' || !CREDIT;
+  homeVolumeEl.hidden = !isHome || !anyMusic;
+  if (!isHome) {
+    var m = LIST[i];
+    applyStage(m);
+    app.className = 'wrap' + (m.gallery.length ? ' wrap-wide' : '');
     app.innerHTML = renderProblems() + renderMember(i);
-    document.title = LIST[i].nick + ' · ' + CLAN;
+    document.title = m.nick + ' · ' + CLAN;
+    setMusic(m.music);
   } else {
-    stage.removeAttribute('style');
+    resetStage();
+    app.className = 'wrap';
     app.innerHTML = renderProblems() + renderHub();
     document.title = CLAN;
+    setMusic(null);
   }
   window.scrollTo(0, 0);
 }
 
+if (typeof CREDIT !== 'undefined' && CREDIT) creditEl.textContent = CREDIT;
 if (PROBLEMS.length) console.warn('Ошибки в data.js:\n- ' + PROBLEMS.join('\n- '));
 window.addEventListener('hashchange', route);
 route();

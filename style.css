@@ -148,6 +148,100 @@ a { color: inherit; }
 .mono { font-variant-numeric: tabular-nums; user-select: all; }
 .hint { margin-top: 28px; font-size: 13px; color: var(--muted); }
 
+.wrap-wide { max-width: 1560px; padding-bottom: 130px; }
+.emblem { overflow: hidden; }
+.emblem img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.emblem.has-img { background: #000; }
+.hero .emblem.has-img { width: 132px; height: 132px; }
+.card-layout { display: flex; flex-direction: column; gap: 28px; }
+.card-main { min-width: 0; }
+.rail { display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 22px; min-width: 0; }
+.frame {
+  position: relative;
+  margin: 0; width: min(100%, 300px); padding: 8px; border-radius: 4px;
+  background: color-mix(in srgb, var(--a) 12%, var(--bg-2));
+  border: 1px solid color-mix(in srgb, var(--b) 45%, var(--line));
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .45);
+  transition: transform .25s ease;
+  animation: rise .6s ease both; animation-delay: .2s;
+}
+.frame:nth-child(odd) { transform: rotate(-1.3deg); }
+.frame:nth-child(even) { transform: rotate(1.1deg); }
+.frame:hover { transform: rotate(0deg) scale(1.02); }
+.frame img { display: block; width: 100%; height: auto; border-radius: 2px; background: #000; }
+@media (min-width: 1200px) {
+  .card-layout.has-rails { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 780px) minmax(0, 1fr); gap: 32px; align-items: start; }
+  .has-rails .rail-l { grid-column: 1; grid-row: 1; }
+  .has-rails .card-main { grid-column: 2; grid-row: 1; }
+  .has-rails .rail-r { grid-column: 3; grid-row: 1; }
+  .has-rails .rail { flex-direction: column; flex-wrap: nowrap; align-items: center; padding-top: 72px; }
+  .has-rails .frame { width: 100%; max-width: 340px; }
+}
+
+.stage { color: var(--fg); font-family: var(--font-body); font-size: var(--fs, 16px); }
+.stage.has-bg::before {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(0, 0, 0, 0) 30%, rgba(5, 1, 2, .5) 100%),
+    linear-gradient(180deg, rgba(10, 2, 4, .26), rgba(10, 2, 4, .6)),
+    var(--bg-img) center 35% / cover no-repeat;
+}
+.has-bg .panel { background: rgba(16, 5, 8, .62); border-color: color-mix(in srgb, var(--b) 30%, transparent); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.has-bg .chips li { background: rgba(16, 5, 8, .55); border-color: color-mix(in srgb, var(--b) 40%, transparent); }
+.has-bg .pill { background: rgba(16, 5, 8, .5); border-color: color-mix(in srgb, var(--b) 50%, transparent); }
+.has-bg .pager a { background: rgba(16, 5, 8, .5); border-color: color-mix(in srgb, var(--b) 30%, transparent); }
+.has-bg .frame { background: rgba(16, 5, 8, .6); border-color: color-mix(in srgb, var(--b) 45%, transparent); box-shadow: 0 16px 46px rgba(0, 0, 0, .6), 0 0 28px color-mix(in srgb, var(--a) 35%, transparent); }
+.has-bg .hero h1 { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--a) 70%, transparent)); font-size: clamp(2.8rem, 10vw, 4.8rem); letter-spacing: .01em; }
+.has-bg .panel h2 { font-weight: 700; font-size: 1.2rem; letter-spacing: .06em; }
+.has-bg .chips li, .has-bg .skin-name, .has-bg .pill, .has-bg .pager a { font-size: .9em; }
+.has-bg .skin-note { font-size: .8em; }
+
+/* canvas с эффектами: кровавый дождь у Влада, угольки на главной */
+.rain { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: -1; opacity: 0; transition: opacity 1.2s ease; }
+.rain.on { opacity: 1; }
+
+/* общие мелкие анимации сайта */
+.tile .emblem { transition: transform .25s ease; }
+.tile:hover { box-shadow: 0 12px 30px color-mix(in srgb, var(--b) 18%, transparent); }
+.tile:hover .emblem { transform: rotate(-5deg) scale(1.08); }
+.hero .emblem { animation: float 6s ease-in-out infinite; }
+.hub-head h1 { animation: titleIn .9s ease both; }
+.back { display: inline-block; transition: transform .2s ease, color .2s ease; }
+.back:hover { transform: translateX(-4px); }
+.chips li { transition: transform .2s ease; }
+.chips li:hover { transform: translateY(-2px); }
+.swatch { transition: transform .25s ease, box-shadow .25s ease; }
+.skin:hover .swatch { transform: scale(1.04); box-shadow: 0 10px 26px rgba(0, 0, 0, .5); }
+
+/* страница Влада: всё кликабельное и фото чуть увеличиваются при наведении */
+.has-bg .back, .has-bg .pager a, .has-bg .profile-link[href], .has-bg .chips li, .has-bg .pill { transition: transform .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease; }
+.has-bg .back { transform-origin: left center; }
+.has-bg .back:hover, .has-bg .pager a:hover, .has-bg .profile-link[href]:hover, .has-bg .chips li:hover, .has-bg .pill:hover { transform: scale(1.06); }
+.has-bg .pager a:hover { box-shadow: 0 0 18px color-mix(in srgb, var(--a) 55%, transparent); }
+.has-bg .frame:hover { transform: rotate(0deg) scale(1.045); box-shadow: 0 20px 54px rgba(0, 0, 0, .7), 0 0 36px color-mix(in srgb, var(--a) 55%, transparent); }
+.has-bg .hero h1 { animation: glowPulse 4.5s ease-in-out infinite; }
+
+/* капли крови, которые стекают с нижних рамок */
+.drips { position: absolute; left: 0; right: 0; bottom: -3px; height: 0; pointer-events: none; z-index: 2; }
+.drips i {
+  position: absolute; top: 0; width: 7px; height: 11px; margin-left: -3px; opacity: 0;
+  border-radius: 50% 50% 50% 50% / 30% 30% 70% 70%;
+  background: radial-gradient(circle at 35% 70%, #ff8f80 0 10%, #d92b35 38%, #7a0f18 100%);
+  box-shadow: 0 0 7px rgba(210, 30, 42, .55);
+  transform-origin: top center;
+  animation: drip 4.6s linear infinite;
+}
+.drips i:nth-child(1) { left: 16%; animation-duration: 4.4s; animation-delay: .2s; }
+.drips i:nth-child(2) { left: 50%; animation-duration: 5.8s; animation-delay: 2.1s; width: 8px; height: 12px; }
+.drips i:nth-child(3) { left: 82%; animation-duration: 3.9s; animation-delay: 3.4s; }
+
+@keyframes drip {
+  0% { opacity: 0; transform: translateY(0) scale(.6, .2); animation-timing-function: ease-out; }
+  8% { opacity: 1; }
+  38% { opacity: 1; transform: translateY(0) scale(1, 1.7); animation-timing-function: ease-in; }
+  46% { opacity: 1; transform: translateY(5px) scale(.9, 1.2); animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  84% { opacity: .9; transform: translateY(95px) scale(.8, 1.4); }
+  100% { opacity: 0; transform: translateY(125px) scale(.7, 1.4); }
+}
 /* Список ошибок в data.js: виден только при открытии сайта у себя на компьютере */
 .warn {
   max-width: 1080px; margin: 16px auto 0; padding: 14px 18px; border-radius: 4px;
@@ -156,7 +250,57 @@ a { color: inherit; }
 .warn strong { display: block; margin-bottom: 6px; }
 .warn ul { margin: 0; padding-left: 20px; }
 
-@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
+@keyframes titleIn { from { opacity: 0; scale: .96; } to { opacity: 1; scale: 1; } }
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@keyframes glowPulse {
+  0%, 100% { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--a) 55%, transparent)); }
+  50% { filter: drop-shadow(0 0 30px color-mix(in srgb, var(--b) 50%, transparent)); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Нижние элементы главной страницы и музыкальный индикатор Влада */
+.site-credit {
+  position: fixed; left: max(14px, env(safe-area-inset-left, 0px));
+  bottom: max(10px, env(safe-area-inset-bottom, 0px)); z-index: 20;
+  color: rgba(230,230,234,.48); font-size: 10px; letter-spacing: .035em;
+  pointer-events: none; text-shadow: 0 1px 4px #000;
+}
+.home-volume {
+  position: fixed; right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: max(10px, env(safe-area-inset-bottom, 0px)); z-index: 30;
+  display: flex; align-items: center; gap: 9px; padding: 7px 10px;
+  color: #eee; background: rgba(20, 7, 9, .82);
+  border: 1px solid rgba(190, 29, 13, .42); border-radius: 5px;
+  box-shadow: 0 5px 18px rgba(0,0,0,.32); backdrop-filter: blur(8px);
+  font: 11px var(--font-body);
+}
+.home-volume[hidden], .profile-music[hidden], .site-credit[hidden] { display: none !important; }
+.home-volume input[type="range"] { width: 94px; accent-color: #be1d0d; cursor: pointer; }
+.profile-music {
+  position: fixed; right: max(14px, env(safe-area-inset-right, 0px));
+  bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 30;
+  display: flex; align-items: center; gap: 6px; padding: 5px 8px;
+  color: #eee; background: rgba(20, 7, 9, .78);
+  border: 1px solid rgba(190, 29, 13, .38); border-radius: 5px;
+  box-shadow: 0 4px 16px rgba(0,0,0,.3); backdrop-filter: blur(8px);
+  font: 10px var(--font-body);
+}
+.profile-music .music-note { color: #d4aaa5; font-size: 13px; line-height: 1; }
+.profile-music .music-title { color: #c7a6a2; white-space: nowrap; }
+.profile-music.needs-click {
+  cursor: pointer;
+  border-color: rgba(235, 65, 50, .85);
+  box-shadow: 0 4px 18px rgba(190, 29, 13, .45);
+}
+.profile-music.needs-click:hover {
+  background: rgba(38, 12, 16, .92);
+}
+@media (max-width: 480px) {
+  .home-volume { gap: 6px; padding: 6px 8px; right: 8px; bottom: 8px; }
+  .home-volume input[type="range"] { width: 72px; }
+  .profile-music { right: 8px; bottom: 8px; }
+  .site-credit { font-size: 9px; left: 8px; bottom: 10px; }
 }
