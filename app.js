@@ -309,6 +309,7 @@ var anyMusic = LIST.some(function (m) { return m.music; });
 var currentMusic = null; // музыка того, чья страница сейчас открыта
 var pendingAutoplay = false;
 
+if (typeof DEFAULT_VOLUME === 'number') musicVolume.value = DEFAULT_VOLUME;
 try { var savedVol = localStorage.getItem('cws-volume'); if (savedVol !== null) musicVolume.value = savedVol; } catch (e) {}
 function volume() { return Math.max(0, Math.min(1, Number(musicVolume.value) / 100)); }
 player.volume = volume();
