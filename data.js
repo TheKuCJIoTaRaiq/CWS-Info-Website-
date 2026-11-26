@@ -101,6 +101,7 @@ var MEMBERS = [
     ]
   },
   { nick: 'Кислота',  rank: 'founders', roblox: 8360800077, mains: ['Raiquazok', 'Sarchias'],
+    scene: 'ultrakill',
     avatar: 'img/members/thekucjlota/avatar.webp',
     music: { src: 'music/hear-the-siren-song-call-of-death.mp3', title: 'Hear! the Siren Song Call of Death' } },
 

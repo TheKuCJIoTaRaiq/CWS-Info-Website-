@@ -1,0 +1,196 @@
+/* ============================================================
+   СЦЕНА «ИНДУСТРИАЛЬНЫЙ АД» (ultrakill) — страница TheKuCJloTa (Кислота).
+   Включается полем scene: 'ultrakill' в data.js. Здесь: палитра, шрифты,
+   анимации фона и оформление блоков страницы. Сам фон рисует scenes/ultrakill.js.
+   ============================================================ */
+
+.scene-ultrakill {
+  /* палитра */
+  --u-black: #0b0606;     /* копоть */
+  --u-ink: #160909;       /* обожжённый металл */
+  --u-blood: #b3121f;     /* кровь */
+  --u-red: #e01b2b;       /* алый */
+  --u-ember: #ff5a1f;     /* раскалённый оранжевый */
+  --u-warn: #ffd400;      /* предупреждающий жёлтый */
+  --u-bone: #efe6d6;      /* кость */
+  --u-steel: #3a3a42;     /* сталь */
+
+  --fg: var(--u-bone);
+  --muted: #c9b6a6;
+  --line: #5a1a16;
+  --bg-2: var(--u-ink);
+  --font-display: 'Russo One', Impact, 'Arial Black', sans-serif;
+  --font-body: 'Exo 2', 'Segoe UI', sans-serif;
+  --fs: 16px;
+}
+.scene-ultrakill::before { display: none; }
+
+/* ---------- фон ---------- */
+.ukill {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: #0b0606; opacity: 0; transition: opacity 1.2s ease;
+}
+.ukill.on { opacity: 1; }
+.ukill svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ukill canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ukill .layer { position: absolute; inset: 0; transform-origin: 50% 70%; will-change: transform; }
+@supports (animation-timeline: scroll()) {
+  .ukill .layer { animation: ukDepth linear both; animation-timeline: scroll(root); animation-range: 0px 1000px; }
+}
+@keyframes ukDepth {
+  from { translate: 0 0; scale: 1; }
+  to { translate: 0 calc(var(--d) * -800px); scale: calc(1 + var(--d) * .5); }
+}
+
+/* машина: корпус дышит, бур крутится, шестерни вращаются, глаз сканирует, ядра пульсируют */
+.ukill .m-breath { will-change: transform; animation: ukBreath 4.2s ease-in-out infinite; }
+.ukill .m-drill { animation: ukDrill .45s linear infinite; }
+.ukill .m-gear { transform-box: fill-box; transform-origin: center; animation: ukSpin 9s linear infinite; }
+.ukill .m-gear2 { transform-box: fill-box; transform-origin: center; animation: ukSpin 5s linear infinite reverse; }
+.ukill .m-eye { animation: ukScan 3.6s ease-in-out infinite alternate; }
+.ukill .m-core { animation: ukPulse 1.8s ease-in-out infinite alternate; }
+.ukill .m-blink { animation: ukBlink 1.6s steps(2) infinite; }
+.ukill .m-gun { transform-box: view-box; transform-origin: 0 0; transform: rotate(var(--rot)); }
+.ukill .m-muzzle { opacity: 0; }
+.ukill .m-steam { transform-box: fill-box; transform-origin: center; opacity: 0; animation: ukSteam 3.2s ease-out infinite; }
+.ukill .m-tip { animation: ukPulse .6s ease-in-out infinite alternate; }
+.ukill .u-float { animation: ukFloat 8s ease-in-out infinite alternate; }
+.ukill .u-sway { transform-box: view-box; animation: ukSway 6s ease-in-out infinite alternate; }
+.ukill .u-lava-a { will-change: transform; animation: ukLavaA 11s ease-in-out infinite alternate; }
+.ukill .u-lava-b { will-change: transform; animation: ukLavaB 15s ease-in-out infinite alternate; }
+.ukill .u-bubble { transform-box: fill-box; transform-origin: center; opacity: 0; animation: ukBubble 4s ease-in infinite; }
+.ukill .u-rage { opacity: 0; mix-blend-mode: multiply; transition: opacity 1s ease; }
+
+@keyframes ukBreath { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes ukDrill { to { transform: translateX(26px); } }
+@keyframes ukSpin { to { transform: rotate(360deg); } }
+@keyframes ukScan { from { transform: translateX(0); } to { transform: translateX(92px); } }
+@keyframes ukPulse { from { opacity: .65; } to { opacity: 1; } }
+@keyframes ukBlink { 0% { opacity: 1; } 100% { opacity: .15; } }
+@keyframes ukSteam { 0% { opacity: 0; transform: translateY(0) scale(.5); } 15% { opacity: .5; } 100% { opacity: 0; transform: translateY(-90px) scale(2.2); } }
+@keyframes ukFloat { from { transform: translateY(-6px); } to { transform: translateY(8px); } }
+@keyframes ukSway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+@keyframes ukLavaA { from { transform: translateX(-50px); } to { transform: translateX(50px); } }
+@keyframes ukLavaB { from { transform: translateX(40px); } to { transform: translateX(-40px); } }
+@keyframes ukBubble { 0%, 60% { opacity: 0; transform: scale(.2); } 85% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1.4); } }
+
+/* облегчённый режим: включается сам, если компьютер не успевает */
+.ukill.lite .m-gear, .ukill.lite .m-gear2, .ukill.lite .u-float, .ukill.lite .u-sway,
+.ukill.lite .u-bubble, .ukill.lite .m-steam, .ukill.lite .m-eye { animation: none; }
+
+/* ---------- шапка: статус, прицел вокруг аватарки, глитч-ник ---------- */
+.scene-ultrakill .topbar { position: relative; z-index: 2; }
+.scene-ultrakill .hero { position: relative; }
+.scene-ultrakill .uk-status {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin-bottom: -6px;
+  font: 10px/1.6 'Press Start 2P', monospace; letter-spacing: .04em; color: var(--u-warn);
+  text-shadow: 0 0 8px rgba(255, 212, 0, .35);
+}
+.scene-ultrakill .uk-status span { padding: 4px 8px; background: rgba(11, 6, 6, .72); border: 1px solid rgba(255, 212, 0, .35); }
+.scene-ultrakill .uk-status .uk-blink { color: #ff3b3b; border-color: rgba(255, 59, 59, .5); animation: ukBlink 1.4s steps(2) infinite; }
+
+.scene-ultrakill .hero .emblem {
+  position: relative; z-index: 1; border-radius: 0;
+  background: #0b0606; border: 2px solid var(--u-blood);
+  box-shadow: 0 0 0 4px rgba(11, 6, 6, .8), 0 0 30px rgba(224, 27, 43, .45);
+  animation: none;
+}
+.uk-target { position: absolute; left: 50%; pointer-events: none; z-index: 2; }
+.uk-target i { position: absolute; width: 22px; height: 22px; border: 3px solid var(--u-warn); }
+.uk-target i:nth-child(1) { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.uk-target i:nth-child(2) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.uk-target i:nth-child(3) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.uk-target i:nth-child(4) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+.uk-target .uk-scan {
+  position: absolute; left: 14px; right: 14px; top: 14px; height: 2px;
+  background: linear-gradient(90deg, transparent, #ff3b3b, transparent);
+  box-shadow: 0 0 10px #ff3b3b; animation: ukScanY 2.6s ease-in-out infinite alternate;
+}
+.uk-target em {
+  position: absolute; left: calc(100% + 10px); top: 4px; white-space: nowrap;
+  font: 8px 'Press Start 2P', monospace; font-style: normal; color: #ff3b3b; letter-spacing: .06em;
+}
+@media (max-width: 560px) { .uk-target em { display: none; } }
+@keyframes ukScanY { from { transform: translateY(0); } to { transform: translateY(calc(var(--h, 132px) - 2px)); } }
+
+.scene-ultrakill .hero h1 {
+  position: relative; width: fit-content; margin-left: auto; margin-right: auto;
+  font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .04em;
+  font-size: clamp(2.4rem, 9vw, 4.6rem); line-height: 1.05;
+  background: none; -webkit-background-clip: border-box; background-clip: border-box;
+  color: var(--u-bone); -webkit-text-fill-color: var(--u-bone);
+  text-shadow: 4px 4px 0 var(--u-blood), 0 0 22px rgba(255, 60, 30, .55);
+}
+/* глитч: две копии ника коротко дёргаются раз в несколько секунд (без частых вспышек) */
+.scene-ultrakill .hero h1::before, .scene-ultrakill .hero h1::after {
+  content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
+  -webkit-text-fill-color: currentColor; text-shadow: none; opacity: 0;
+}
+.scene-ultrakill .hero h1::before { color: #ff1f2d; animation: ukGlitchA 5.5s steps(1) infinite; }
+.scene-ultrakill .hero h1::after { color: var(--u-warn); animation: ukGlitchB 5.5s steps(1) infinite; }
+@keyframes ukGlitchA {
+  0%, 88%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+  89% { opacity: .9; transform: translate(-6px, 1px); clip-path: inset(10% 0 55% 0); }
+  92% { opacity: .9; transform: translate(5px, -1px); clip-path: inset(60% 0 8% 0); }
+  95% { opacity: 0; }
+}
+@keyframes ukGlitchB {
+  0%, 89%, 100% { opacity: 0; transform: none; clip-path: inset(0 0 0 0); }
+  90% { opacity: .75; transform: translate(6px, -2px); clip-path: inset(40% 0 30% 0); }
+  93% { opacity: .75; transform: translate(-4px, 2px); clip-path: inset(5% 0 75% 0); }
+  96% { opacity: 0; }
+}
+.scene-ultrakill .eyebrow { color: #ff6a4a; font-family: 'Press Start 2P', monospace; font-size: 9px; letter-spacing: .12em; }
+.scene-ultrakill .hero .real { color: var(--muted); font-family: var(--font-body); font-weight: 600; }
+.scene-ultrakill .profile-link { color: var(--u-warn); font-family: var(--font-body); font-weight: 800; text-transform: uppercase; letter-spacing: .06em; text-decoration-color: rgba(255, 212, 0, .45); }
+.scene-ultrakill .profile-link[href]:hover { color: #fff; text-shadow: 0 0 10px rgba(255, 212, 0, .7); }
+
+/* ---------- кнопки и плашки: рубленые углы, сталь, красное свечение ---------- */
+.scene-ultrakill .back,
+.scene-ultrakill .pager a,
+.scene-ultrakill .pill,
+.scene-ultrakill .chips li {
+  background: linear-gradient(180deg, rgba(42, 20, 20, .9), rgba(15, 7, 7, .92));
+  border: 1px solid rgba(255, 90, 31, .45); border-radius: 0;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  transition: transform .15s ease, box-shadow .2s ease, color .15s ease, border-color .2s ease;
+}
+.scene-ultrakill .back { padding: 8px 14px; font-family: var(--font-display); font-weight: 400; text-transform: uppercase; letter-spacing: .04em; }
+.scene-ultrakill .pager a { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .04em; }
+.scene-ultrakill .pill { color: var(--u-warn); border-color: rgba(255, 212, 0, .55); font-family: 'Press Start 2P', monospace; font-size: 9px; padding: 7px 12px; }
+.scene-ultrakill .chips li { color: var(--u-bone); font-weight: 600; }
+.scene-ultrakill .back:hover, .scene-ultrakill .pager a:hover, .scene-ultrakill .chips li:hover, .scene-ultrakill .pill:hover {
+  color: #fff; border-color: var(--u-red); transform: translateY(-2px);
+  box-shadow: 0 0 0 1px var(--u-red), 0 6px 18px rgba(224, 27, 43, .45);
+}
+.scene-ultrakill .back:focus-visible, .scene-ultrakill .pager a:focus-visible, .scene-ultrakill .profile-link:focus-visible {
+  outline: 2px solid var(--u-warn); outline-offset: 3px;
+}
+
+/* ---------- блоки: тёмные стальные плиты с полосой «осторожно» ---------- */
+.scene-ultrakill .panel {
+  position: relative; border-radius: 0;
+  background: linear-gradient(170deg, rgba(36, 14, 14, .84), rgba(11, 6, 6, .9) 60%, rgba(40, 8, 8, .86));
+  border: 1px solid rgba(255, 90, 31, .35);
+  clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+  box-shadow: inset 0 0 40px rgba(224, 27, 43, .12);
+  -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  padding-top: 26px;
+}
+.scene-ultrakill .panel::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+  background: repeating-linear-gradient(-45deg, var(--u-warn) 0 10px, #111 10px 20px); opacity: .85;
+}
+.scene-ultrakill .panel h2 {
+  font-family: 'Press Start 2P', monospace; font-weight: 400; font-size: .72rem; letter-spacing: .08em;
+  color: var(--u-warn); text-transform: uppercase; text-shadow: 0 0 10px rgba(255, 212, 0, .3);
+}
+.scene-ultrakill .panel h2::before { content: "▶ "; color: var(--u-red); }
+.scene-ultrakill .panel p { font-family: var(--font-body); }
+.scene-ultrakill .swatch { border-radius: 0; border: 1px solid rgba(255, 90, 31, .5); clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px); }
+.scene-ultrakill .skin-name { font-family: var(--font-display); text-transform: uppercase; letter-spacing: .04em; }
+.scene-ultrakill .skin-note { color: var(--muted); }
+
+/* облегчённый режим: без размытия под блоками */
+.scene-ultrakill.ukill-lite .panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: linear-gradient(170deg, rgba(36, 14, 14, .95), rgba(11, 6, 6, .96)); }
+.scene-ultrakill.ukill-lite .hero h1::before, .scene-ultrakill.ukill-lite .hero h1::after { animation: none; }
