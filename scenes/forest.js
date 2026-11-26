@@ -659,10 +659,11 @@ window.SCENES = SCENES;
 
   // Если компьютер не успевает (меньше ~40 кадров в секунду), тихо убираем часть эффектов
   function adapt(dt) {
-    if (st.lowQ || dt > 400) return; // длинная пауза — это свёрнутая вкладка, а не тормоза
-    st.avg = st.avg * 0.92 + dt * 0.08;
+    if (st.lowQ || st.forceFull || dt > 400) return; // длинная пауза — это свёрнутая вкладка, а не тормоза
     st.measured += dt;
-    if (st.measured > 3000 && st.avg > 24) {
+    if (st.measured < 2000) return; // первые 2 секунды страница ещё загружается и рисует лес — не считаем
+    st.avg = st.avg * 0.95 + dt * 0.05;
+    if (st.measured > 6000 && st.avg > 26) { // меньше ~38 кадров в секунду
       st.lowQ = true;
       st.flies.length = Math.ceil(st.flies.length / 2);
       st.leaves.length = 8;
@@ -909,6 +910,7 @@ window.SCENES = SCENES;
         spr: [glowSprite('236,208,130'), glowSprite('170,232,180'), glowSprite('196,160,245'), glowSprite('214,60,90')],
         avg: 16, measured: 0, lowQ: false, acc: 0, drawn: false, meter: null,
         cssScroll: !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()')),
+        forceFull: /[?&]full\b/.test(location.search), // ?full — никогда не включать облегчённый режим
         flies: [], extra: [], leaves: [], moths: [], ravens: [], glyphs: [], shadow: null,
         mx: 0, my: 0, tx: 0, ty: 0, typed: '', boostUntil: 0, hushUntil: 0, lastEvent: '',
         nextMoth: performance.now() + 4000, nextRaven: performance.now() + 5000, nextGlyph: 0,
@@ -931,6 +933,7 @@ window.SCENES = SCENES;
       requestAnimationFrame(function () { root.classList.add('on'); });
 
       // Счётчик кадров для проверки: добавь к адресу ?fps, например index.html?fps#m/DasMotheus
+      // (?fps&full — то же, но облегчённый режим не включится никогда)
       if (/[?&]fps\b/.test(location.search)) {
         var m = document.createElement('div');
         m.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99;padding:4px 8px;border-radius:4px;background:rgba(0,0,0,.7);color:#9fe0bd;font:12px monospace;pointer-events:none';
@@ -938,7 +941,7 @@ window.SCENES = SCENES;
         st.meter = { el: m, n: 0 };
         st.meterT = setInterval(function () {
           if (!st || !st.meter) return;
-          m.textContent = (st.meter.n * 2) + ' кадров/с' + (st.lowQ ? ' · облегчённый режим' : '');
+          m.textContent = (st.meter.n * 2) + ' кадров/с' + (st.lowQ ? ' · облегчённый режим' : st.forceFull ? ' · полный режим (?full)' : '');
           st.meter.n = 0;
         }, 500);
       }
