@@ -122,11 +122,12 @@ function plural(n, one, few, many) {
   return many;
 }
 
+function isLocal() { return location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); }
+
 // Плашка с ошибками в data.js. Показывается только у себя на компьютере, посетители её не видят.
 function renderProblems() {
   if (!PROBLEMS.length) return '';
-  var local = location.protocol === 'file:' || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
-  if (!local) return '';
+  if (!isLocal()) return '';
   var h = '<div class="warn" role="alert"><strong>Ошибки в data.js (' + PROBLEMS.length + '):</strong><ul>';
   PROBLEMS.forEach(function (p) { h += '<li>' + esc(p) + '</li>'; });
   return h + '</ul></div>';
@@ -430,3 +431,39 @@ if (typeof CREDIT !== 'undefined' && CREDIT) creditEl.textContent = CREDIT;
 if (PROBLEMS.length) console.warn('Ошибки в data.js:\n- ' + PROBLEMS.join('\n- '));
 window.addEventListener('hashchange', route);
 route();
+
+/* ---------- проверка файлов: только у себя на компьютере ----------
+   Ищет опечатки в путях к картинкам и музыке и «опасные» имена файлов
+   (на Netlify «A.png» и «a.png» — разные файлы, пробелы и русские буквы тоже могут подвести) */
+function checkFiles() {
+  var files = [];
+  Object.keys(CREATURES).forEach(function (k) { files.push([CREATURES[k], 'Существо «' + k + '»', 'img']); });
+  LIST.forEach(function (m) {
+    var who = '«' + m.nick + '»';
+    if (m.avatar) files.push([m.avatar, 'Аватарка ' + who, 'img']);
+    if (m.background) files.push([m.background, 'Фон ' + who, 'img']);
+    m.gallery.forEach(function (g) { files.push([g.src, 'Арт ' + who, 'img']); });
+    if (m.music) files.push([m.music.src, 'Музыка ' + who, 'audio']);
+  });
+  var seen = {};
+  files.forEach(function (f) {
+    var src = f[0];
+    if (!src || seen[src]) return;
+    seen[src] = true;
+    var name = src.split('/').pop();
+    if (/[A-Z\s]|[^\x00-\x7F]/.test(name)) {
+      addProblem(f[1] + ': в имени файла «' + name + '» большие или русские буквы либо пробел — на сайте может не открыться. ' +
+        'Переименуй (маленькие латинские буквы, вместо пробела «-») или запусти tools/optimize_images.py.');
+    }
+    var missing = function () { addProblem(f[1] + ': файл не найден — ' + src + ' (опечатка в пути или файл не положили в папку).'); };
+    if (f[2] === 'img') { var im = new Image(); im.onerror = missing; im.src = src; }
+    else { var au = new Audio(); au.preload = 'metadata'; au.onerror = missing; au.src = src; }
+  });
+}
+function addProblem(text) {
+  PROBLEMS.push(text);
+  console.warn(text);
+  var old = app.querySelector('.warn'), html = renderProblems();
+  if (old) old.outerHTML = html; else app.insertAdjacentHTML('afterbegin', html);
+}
+if (isLocal()) checkFiles();
