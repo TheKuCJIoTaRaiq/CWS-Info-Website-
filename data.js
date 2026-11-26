@@ -57,19 +57,19 @@ var RANKS = {
 // Существа: имя → картинка. Картинку положи в папку img/creatures.
 // Одно существо записывается один раз, а указывать его можно у скольких угодно участников.
 var CREATURES = {
-  'Raiquazok': 'img/creatures/raiquazok.png',
-  'Sarchias':  'img/creatures/sarchias.png',
-  'Ani':       'img/creatures/ani.png',
-  'Momola':    'img/creatures/momola.png',
-  'Wewuix':    'img/creatures/wewuix.png',
-  'Militrua':  'img/creatures/militrua.png',
-  'Frigilinx': 'img/creatures/frigilinx.png',
-  'Parahexilian': 'img/creatures/parahexilian.png',
-  'Heisoteri':    'img/creatures/Heisoteri.png',
-  'Sang Toare':   'img/creatures/Sang Toare.png',
-  'Firakai':      'img/creatures/Firakai.png',
-  'Geortharoc':   'img/creatures/Geortharoc.png',
-  'Okiamano':     'img/creatures/Okiamano.png'
+  'Raiquazok': 'img/creatures/raiquazok.webp',
+  'Sarchias':  'img/creatures/sarchias.webp',
+  'Ani':       'img/creatures/ani.webp',
+  'Momola':    'img/creatures/momola.webp',
+  'Wewuix':    'img/creatures/wewuix.webp',
+  'Militrua':  'img/creatures/militrua.webp',
+  'Frigilinx': 'img/creatures/frigilinx.webp',
+  'Parahexilian': 'img/creatures/parahexilian.webp',
+  'Heisoteri':    'img/creatures/heisoteri.webp',
+  'Sang Toare':   'img/creatures/sang-toare.webp',
+  'Firakai':      'img/creatures/firakai.webp',
+  'Geortharoc':   'img/creatures/geortharoc.webp',
+  'Okiamano':     'img/creatures/okiamano.webp'
 };
 
 var MEMBERS = [
