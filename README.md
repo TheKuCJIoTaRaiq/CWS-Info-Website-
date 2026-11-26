@@ -51,3 +51,10 @@
 - **Сейчас (без GitHub):** перетащи всю папку на Netlify, как раньше файл.
 - **С GitHub:** подключи репозиторий к сайту в Netlify (подходит и приватный).
   После этого каждое изменение на GitHub будет выкладываться само.
+
+## Звуки и источники
+
+Звуки леса на странице DasMotheus (`scenes/forest-sound.js`) почти все синтезируются в браузере, без файлов.
+Карканье — настоящая запись ворона: U.S. National Park Service, «Common Raven», Grand Teton National Park
+(https://www.nps.gov/subjects/sound/sounds-common-raven.htm). Общественное достояние, credit: NPS.
+Лежит в `scenes/sounds/raven.js` (mp3 вшит в код, чтобы звук работал и при открытии сайта с диска).

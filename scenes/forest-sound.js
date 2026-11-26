@@ -1,10 +1,11 @@
 /* ============================================================
    ЗВУКИ ЗАЧАРОВАННОГО ЛЕСА
-   Все звуки синтезируются прямо в браузере (Web Audio API): ни одного звукового файла,
-   поэтому ничего не весит и нет вопросов с авторскими правами.
+   Почти все звуки синтезируются прямо в браузере (Web Audio API), без звуковых файлов,
+   поэтому ничего не весит и нет вопросов с авторскими правами. Исключение — карканье (запись, см. ниже).
    Включаются кнопкой «Звук» внизу слева — браузер не даёт играть звук, пока человек ничего не нажал.
 
    Фон: ветер, низкий гул, шорох листвы, сверчки, сова вдали, далёкое карканье.
+   Карканье — настоящая запись ворона (NPS, общественное достояние), см. scenes/sounds/raven.js.
    По событиям: карканье и хлопанье крыльев, сердцебиение и гул, шёпот, свист тени,
    перезвон за найденную тайну, тоны рун, гул кровавой луны.
    ============================================================ */
@@ -165,10 +166,42 @@ var ForestSound = (function () {
     out(g, pan, 0.4);
     [o1, o2, jit, fry].forEach(function (o) { o.start(t); o.stop(end); });
   }
+  // Настоящий ворон: запись NPS (scenes/sounds/raven.js), из неё вырезаны 4 отдельных карка (начало и конец, в секундах)
+  var RAVEN_CAWS = [[0.40, 0.98], [1.68, 2.28], [3.38, 3.98], [4.45, 5.08]];
+  var ravenBuf = null, ravenLoading = false, lastCaw = -1;
+  function loadRaven() {
+    if (ravenBuf || ravenLoading) return;
+    ravenLoading = true;
+    var decode = function () {
+      fetch(window.FOREST_RAVEN_MP3).then(function (r) { return r.arrayBuffer(); })
+        .then(function (ab) { return new Promise(function (ok, bad) { ctx.decodeAudioData(ab, ok, bad); }); })
+        .then(function (b) { ravenBuf = b; }, function () { ravenLoading = false; });
+    };
+    if (window.FOREST_RAVEN_MP3) { decode(); return; }
+    var s = document.createElement('script');
+    s.src = 'scenes/sounds/raven.js';
+    s.onload = decode;
+    s.onerror = function () { ravenLoading = false; };
+    document.head.appendChild(s);
+  }
+  function cawSample(t, pan, size) {
+    var k = Math.floor(Math.random() * RAVEN_CAWS.length);
+    if (k === lastCaw) k = (k + 1) % RAVEN_CAWS.length;
+    lastCaw = k;
+    var seg = RAVEN_CAWS[k], len = seg[1] - seg[0], rate = rnd(0.88, 1.08) / (size || 1), real = len / rate;
+    var s = ctx.createBufferSource(); s.buffer = ravenBuf; s.playbackRate.value = rate;
+    var hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 330; // убираем гул ветра из записи
+    var g = ctx.createGain(); env(g, t, 0.015, rnd(1.1, 1.5), Math.max(0.05, real - 0.09), 0.07);
+    s.connect(hp); hp.connect(g); out(g, pan, 0.35);
+    s.start(t, seg[0], len);
+  }
   function caw(count, pan) {
     if (!ready()) return;
-    var t = now() + 0.03, p = pan == null ? rnd(-0.7, 0.7) : pan, size = rnd(0.9, 1.15);
-    for (var i = 0; i < (count || 2); i++) caw1(t + i * rnd(0.33, 0.45), p, size);
+    var t = now() + 0.03, p = pan == null ? rnd(-0.7, 0.7) : pan, size = rnd(0.95, 1.1);
+    for (var i = 0; i < (count || 2); i++) {
+      var tt = t + i * rnd(0.45, 0.7);
+      if (ravenBuf) cawSample(tt, p, size); else caw1(tt, p, size); // пока запись не загрузилась — синтез
+    }
   }
   function flap(times, pan) {
     if (!ready()) return;
@@ -329,6 +362,7 @@ var ForestSound = (function () {
   function start() {
     if (!init()) return;
     if (ctx.state !== 'running') ctx.resume();
+    loadRaven();
     if (on) return;
     on = true;
     master.gain.cancelScheduledValues(now());
@@ -357,7 +391,7 @@ var ForestSound = (function () {
   }
 
   return {
-    start: start, stop: stop, setVolume: setVolume, isOn: function () { return on; },
+    start: start, stop: stop, setVolume: setVolume, isOn: function () { return on; }, hasRaven: function () { return !!ravenBuf; },
     caw: caw, flap: flap, owl: owl, hush: hush, shadow: shadow, whispers: whispers, swish: swish,
     chime: chime, sparkle: sparkle, runeTone: runeTone, wrong: wrong, lumos: lumos, bloodmoon: bloodmoon
   };
