@@ -281,7 +281,7 @@ a { color: inherit; }
 .home-volume input[type="range"] { width: 94px; accent-color: #be1d0d; cursor: pointer; }
 .profile-music {
   position: fixed; right: max(14px, env(safe-area-inset-right, 0px));
-  bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 30;
+  bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 44px); z-index: 30; /* над ползунком громкости */
   display: flex; align-items: center; gap: 6px; padding: 5px 8px;
   color: #eee; background: rgba(20, 7, 9, .78);
   border: 1px solid rgba(190, 29, 13, .38); border-radius: 5px;
@@ -301,6 +301,6 @@ a { color: inherit; }
 @media (max-width: 480px) {
   .home-volume { gap: 6px; padding: 6px 8px; right: 8px; bottom: 8px; }
   .home-volume input[type="range"] { width: 72px; }
-  .profile-music { right: 8px; bottom: 8px; }
+  .profile-music { right: 8px; bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 40px); }
   .site-credit { font-size: 9px; left: 8px; bottom: 10px; }
 }

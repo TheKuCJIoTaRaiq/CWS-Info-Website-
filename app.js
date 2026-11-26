@@ -405,7 +405,7 @@ function route() {
   var i = findIndex(location.hash || '#hub');
   var isHome = i < 0;
   creditEl.hidden = !isHome || typeof CREDIT === 'undefined' || !CREDIT;
-  homeVolumeEl.hidden = !isHome || !anyMusic;
+  homeVolumeEl.hidden = !anyMusic; // ползунок на всех страницах
   if (!isHome) {
     var m = LIST[i];
     applyStage(m);

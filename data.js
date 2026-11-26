@@ -65,13 +65,20 @@ var CREATURES = {
   'Momola':    'img/creatures/momola.png',
   'Wewuix':    'img/creatures/wewuix.png',
   'Militrua':  'img/creatures/militrua.png',
-  'Frigilinx': 'img/creatures/frigilinx.png'
+  'Frigilinx': 'img/creatures/frigilinx.png',
+  'Parahexilian': 'img/creatures/parahexilian.png',
+  'Heisoteri':    'img/creatures/Heisoteri.png',
+  'Sang Toare':   'img/creatures/Sang Toare.png',
+  'Firakai':      'img/creatures/Firakai.png',
+  'Geortharoc':   'img/creatures/Geortharoc.png',
+  'Okiamano':     'img/creatures/Okiamano.png'
 };
 
 var MEMBERS = [
   // ---- Основатели ----
   { nick: 'Влад',     rank: 'founders', roblox: 2938169748,
     about: 'Мракобес',
+    mains: ['Parahexilian', 'Heisoteri', 'Sang Toare', 'Firakai', 'Geortharoc', 'Okiamano'],
     avatar: 'img/members/vlad/avatar.webp',
     background: 'img/members/vlad/background.webp',
     effect: 'rain',
@@ -93,7 +100,8 @@ var MEMBERS = [
       { src: 'img/members/vlad/art-6.webp', ratio: 0.666, alt: 'Скетч: маленькое существо с шипастой головой' }
     ]
   },
-  { nick: 'Кислота',  rank: 'founders', roblox: 8360800077, mains: ['Raiquazok', 'Sarchias'] },
+  { nick: 'Кислота',  rank: 'founders', roblox: 8360800077, mains: ['Raiquazok', 'Sarchias'],
+    music: { src: 'music/heaven-pierce-her.mp3', title: 'The Fire Is Gone — Heaven Pierce Her' } },
 
   // ---- Первый состав ----
   { nick: 'DasMotheus', name: 'Макс', rank: 'first', roblox: 4777103475,
@@ -106,7 +114,8 @@ var MEMBERS = [
 
   // ---- Основной состав ----
   { nick: 'Солди',    rank: 'core', roblox: 3152451005 },
-  { nick: 'Патрошка', rank: 'core', roblox: 6003203279, mains: ['Ani', 'Momola', 'Wewuix', 'Militrua', 'Frigilinx'] },
+  { nick: 'Патрошка', rank: 'core', roblox: 6003203279, mains: ['Ani', 'Momola', 'Wewuix', 'Militrua', 'Frigilinx'],
+    music: { src: 'music/mogeko-castle.mp3', title: 'Mogeko Castle — Soundtrack' } },
   { nick: 'Азазель',  rank: 'core', roblox: 5060839528 },
   { nick: 'Азраэль',  rank: 'core', roblox: 2957131871 },
   { nick: 'Изума',    rank: 'core', roblox: 2795585946 },
