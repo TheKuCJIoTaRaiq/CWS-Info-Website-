@@ -653,8 +653,15 @@ window.SCENES = SCENES;
     });
   }
   // Стая воронов клином
+  // Звук из scenes/forest-sound.js (если подключён). panX — где на экране, слева или справа
+  function snd(name) {
+    if (window.ForestSound && ForestSound.isOn() && ForestSound[name]) ForestSound[name].apply(null, [].slice.call(arguments, 1));
+  }
+  function panX(x) { return Math.max(-1, Math.min(1, x / (st.w || 1) * 2 - 1)); }
+
   function flock() {
     var dir = Math.random() < 0.5 ? -1 : 1, k = 3 + Math.floor(Math.random() * 5), y = st.h * (0.08 + Math.random() * 0.2);
+    snd('caw', 3, dir < 0 ? 0.7 : -0.7); snd('flap', 5, dir < 0 ? 0.6 : -0.6);
     for (var i = 0; i < k; i++) {
       var gap = i * (38 + Math.random() * 26);
       spawnRaven({ dir: dir, x: dir < 0 ? st.w + 60 + gap : -60 - gap, y: y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 16 + Math.random() * 8, speed: 3.4 + Math.random() * 0.4, vy: 0.1, s: 12 + Math.random() * 8 });
@@ -864,7 +871,7 @@ window.SCENES = SCENES;
     }
 
     // вороны
-    if (t > st.nextRaven) { spawnRaven(); st.nextRaven = t + 14000 + Math.random() * 16000; }
+    if (t > st.nextRaven) { spawnRaven(); snd('caw', 1 + (Math.random() < 0.5 ? 1 : 0), st.ravens[st.ravens.length - 1].dir < 0 ? 0.8 : -0.8); st.nextRaven = t + 14000 + Math.random() * 16000; }
     for (i = st.ravens.length - 1; i >= 0; i--) {
       var B = st.ravens[i];
       if (B.orbit) {
@@ -910,15 +917,18 @@ window.SCENES = SCENES;
       setTimeout(function () { root.classList.remove(cls); }, ms);
     }
     if (kind === 'flock') flock();                                   // пролетает стая воронов
-    else if (kind === 'watchers') pulse('watching', 4500);           // из темноты смотрят десятки глаз
-    else if (kind === 'awaken') { pulse('awaken', 4200); wakeRunes(); } // вспыхивают знаки, тотем и колдовской круг
+    else if (kind === 'watchers') { pulse('watching', 4500); snd('whispers', 4); }           // из темноты смотрят десятки глаз
+    else if (kind === 'awaken') { pulse('awaken', 4200); wakeRunes(); snd('sparkle', 10, 0.6); snd('whispers', 2.5); } // вспыхивают знаки, тотем и колдовской круг
     else if (kind === 'shadow') {                                    // мимо проходит что-то огромное
+      snd('shadow');
       st.shadow = { x: -st.w * 0.35, y: st.h * (0.35 + Math.random() * 0.3), r: Math.max(st.w, st.h) * 0.38, vx: st.w / 260 };
     } else if (kind === 'runes') {                                   // из круга поднимаются руны
       var p = sigilPoint();
       for (var i = 0; i < 28; i++) emitGlyph(p.x + (Math.random() - 0.5) * 140, p.y, true);
+      snd('sparkle', 18);
     } else if (kind === 'hush') {                                    // лес затихает и открываются огромные глаза
       pulse('hush', 6500);
+      snd('hush', 6.5);
       st.hushUntil = performance.now() + 6500;
     }
     st.lastEvent = kind;
@@ -955,9 +965,11 @@ window.SCENES = SCENES;
       egg.classList.add('shut');
       setTimeout(function () { egg.classList.remove('shut'); }, 2600);
       spawnRaven();
+      snd('swish', 0); snd('caw', 1);
     } else if (kind === 'moon') {
       var b = egg.getBoundingClientRect();
       swarm(b.left + b.width / 2, b.top + b.height / 2);
+      snd('flap', 8, panX(b.left)); snd('sparkle', 6, 1.4);
       found('moon');
     } else if (kind === 'runes') {
       found('runestone');
@@ -974,6 +986,7 @@ window.SCENES = SCENES;
     if (egg.classList.contains('gone')) return;
     var r = egg.getBoundingClientRect();
     egg.classList.add('gone');
+    snd('flap', 4, panX(r.left)); snd('caw', 1, panX(r.left));
     found('raven');
     spawnRaven({ x: r.left + r.width / 2, y: r.top + r.height / 2, vy: -1.3, speed: 3, s: Math.max(14, Math.min(30, r.width * 0.4)) });
     setTimeout(function () { egg.classList.remove('gone'); }, 20000);
@@ -986,6 +999,7 @@ window.SCENES = SCENES;
     if (/(lumos|дгьщы)$/.test(st.typed)) { // «lumos», даже если раскладка русская
       st.typed = '';
       found('lumos');
+      snd('lumos');
       st.extra = [];
       for (var i = 0; i < 70; i++) st.extra.push(makeFirefly(st.w, st.h));
       st.boostUntil = performance.now() + 12000;
@@ -1138,6 +1152,7 @@ window.SCENES = SCENES;
       E = st.eyeC[i];
       dx = st.wx - E.x; dy = st.wy - E.y; d = Math.sqrt(dx * dx + dy * dy) || 1;
       if (d < 115 && !E.el.classList.contains('flee')) {
+        if (t - (st.swishT || 0) > 900) { st.swishT = t; snd('swish', panX(E.x)); }
         (function (el) { el.classList.add('flee'); setTimeout(function () { el.classList.remove('flee'); }, 4000); })(E.el);
       }
       if (st.moved) {
@@ -1181,7 +1196,10 @@ window.SCENES = SCENES;
   function buildSecretsUI(stage) {
     var box = document.createElement('div');
     box.className = 'forest-secrets';
-    box.innerHTML = '<button type="button" class="fs-btn" aria-expanded="false"></button><ol class="fs-list"></ol>';
+    box.innerHTML = '<button type="button" class="fs-btn" aria-expanded="false"></button>' +
+      '<button type="button" class="fs-sound" aria-pressed="false"></button>' +
+      '<input class="fs-vol" type="range" min="0" max="100" aria-label="Громкость звуков леса" hidden>' +
+      '<ol class="fs-list"></ol>';
     stage.appendChild(box);
     var toast = document.createElement('div');
     toast.className = 'forest-toast';
@@ -1192,8 +1210,46 @@ window.SCENES = SCENES;
       this.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     st.secretsEl = box; st.toastEl = toast;
+    if (window.ForestSound) soundUI(box); else box.querySelector('.fs-sound').hidden = true;
     renderSecrets();
   }
+  // Звук: выключен, пока не нажмёшь кнопку. Выбор и громкость запоминаются.
+  function soundUI(box) {
+    var btn = box.querySelector('.fs-sound'), vr = box.querySelector('.fs-vol');
+    var get = function (k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } };
+    var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+    vr.value = get('cws-forest-vol', '50');
+    ForestSound.setVolume(vr.value / 100 * 0.9);
+    var show = function (isOn) {
+      btn.textContent = isOn ? '🔊 Звук' : '🔇 Звук';
+      btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+      vr.hidden = !isOn;
+    };
+    btn.addEventListener('click', function () {
+      var next = !ForestSound.isOn();
+      if (next) ForestSound.start(); else ForestSound.stop();
+      set('cws-forest-sound', next ? 'on' : 'off');
+      show(next);
+    });
+    vr.addEventListener('input', function () { ForestSound.setVolume(vr.value / 100 * 0.9); set('cws-forest-vol', vr.value); });
+    // Если звук был включён в прошлый раз — включаем при первом нажатии на странице (раньше браузер не даст)
+    var wanted = get('cws-forest-sound', 'off') === 'on';
+    show(wanted);
+    if (wanted) {
+      st.armSound = function (e) {
+        if (e.target && e.target.closest && e.target.closest('.fs-sound')) return;
+        ForestSound.start(); disarm();
+      };
+      var disarm = function () {
+        document.removeEventListener('pointerdown', st.armSound, true);
+        document.removeEventListener('keydown', st.armSound, true);
+      };
+      st.disarmSound = disarm;
+      document.addEventListener('pointerdown', st.armSound, true);
+      document.addEventListener('keydown', st.armSound, true);
+    }
+  }
+
   function renderSecrets() {
     var f = loadFound(), box = st.secretsEl;
     box.querySelector('.fs-btn').textContent = '✦ Тайны леса · ' + f.length + ' / ' + SECRETS.length;
@@ -1215,6 +1271,7 @@ window.SCENES = SCENES;
     var f = loadFound();
     if (f.indexOf(id) >= 0) return;
     f.push(id); saveFound(f); renderSecrets();
+    snd('chime');
     var s = SECRETS.filter(function (x) { return x[0] === id; })[0];
     toast(f.length === SECRETS.length ? '✦ Все тайны леса открыты. Лес признал тебя ✦' : '✦ Тайна найдена: ' + s[1] + ' (' + f.length + '/' + SECRETS.length + ')');
   }
@@ -1222,6 +1279,7 @@ window.SCENES = SCENES;
   // nevermore: стая слетается и кружит вокруг огонька
   function nevermore() {
     found('nevermore');
+    snd('caw', 6); snd('flap', 10, 0);
     var until = performance.now() + 5500;
     for (var i = 0; i < 14; i++) {
       var left = Math.random() < 0.5;
@@ -1236,10 +1294,12 @@ window.SCENES = SCENES;
     var ch = key.getAttribute('data-ch');
     if (ch === RIDDLE[st.seq.length]) {
       st.seq.push(ch); key.classList.add('lit');
+      snd('runeTone', st.seq.length - 1);
       if (st.seq.length === RIDDLE.length) { st.seq = []; setTimeout(resetRiddle, 1500); bloodMoon(); }
     } else {
       st.seq = [];
       stone.classList.add('wrong');
+      snd('wrong');
       setTimeout(function () { stone.classList.remove('wrong'); resetRiddle(); }, 600);
     }
   }
@@ -1251,6 +1311,7 @@ window.SCENES = SCENES;
   // Кровавая луна: луна краснеет, лес темнеет багровым, вороны кружат у луны, все глаза открыты
   function bloodMoon() {
     found('bloodmoon');
+    snd('bloodmoon', 60);
     var dur = 60000, until = performance.now() + dur;
     st.root.classList.add('bloodmoon'); st.stage.classList.add('bloodmoon');
     st.bloodUntil = until;
@@ -1405,6 +1466,8 @@ window.SCENES = SCENES;
       if (st.meter) { clearInterval(st.meterT); st.meter.el.remove(); }
       clearTimeout(st.bloodT); clearTimeout(st.toastT);
       st.secretsEl.remove(); st.toastEl.remove();
+      if (st.disarmSound) st.disarmSound();
+      if (window.ForestSound) ForestSound.stop();
       st.stage.classList.remove('bloodmoon');
       clearTimeout(st.flareT);
       window.removeEventListener('resize', st.onResize);
