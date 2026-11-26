@@ -295,3 +295,42 @@
   -webkit-backdrop-filter: none; backdrop-filter: none;
   background: linear-gradient(160deg, rgba(31, 53, 45, .8), rgba(15, 23, 20, .88) 55%, rgba(44, 26, 58, .76));
 }
+
+/* ---------- арты на странице с лесом ----------
+   Края экрана заняты лесом (тотем, рунный камень, глаза, луна), поэтому арты здесь
+   стоят не по бокам, а рядом друг с другом под блоками */
+.scene-forest .wrap.wrap-wide { max-width: 1080px; }
+.scene-forest .card-layout.has-rails { display: grid; grid-template-columns: 1fr 1fr; gap: 26px 22px; align-items: start; }
+.scene-forest .has-rails .card-main { grid-column: 1 / -1; grid-row: 1; }
+.scene-forest .has-rails .rail-l { grid-column: 1; grid-row: 2; }
+.scene-forest .has-rails .rail-r { grid-column: 2; grid-row: 2; }
+.scene-forest .has-rails .rail { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-start; padding-top: 0; gap: 22px; }
+.scene-forest .has-rails .frame { width: min(100%, 240px); max-width: 240px; }
+.scene-forest .frame {
+  background: rgba(15, 23, 20, .72);
+  border: 1px solid rgba(201, 163, 90, .4);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .5), 0 0 24px rgba(86, 52, 120, .3);
+}
+.scene-forest .frame:hover { box-shadow: 0 18px 50px rgba(0, 0, 0, .6), 0 0 34px rgba(201, 163, 90, .35), 0 0 50px rgba(86, 52, 120, .4); }
+.scene-forest.wisp-on .frame { cursor: auto; }
+@media (max-width: 640px) {
+  .scene-forest .card-layout.has-rails { grid-template-columns: 1fr; }
+  .scene-forest .has-rails .rail-r { grid-column: 1; grid-row: 3; }
+}
+
+/* ---------- награда за все тайны ---------- */
+.forest-reward {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px;
+  background: rgba(4, 7, 6, .82); opacity: 0; transition: opacity .6s ease; cursor: pointer;
+}
+.forest-reward.show { opacity: 1; }
+.forest-reward figure {
+  margin: 0; max-width: min(900px, 92vw); padding: 10px; transform: rotate(-1deg);
+  background: rgba(15, 23, 20, .9); border: 1px solid rgba(201, 163, 90, .6); border-radius: 4px;
+  box-shadow: 0 0 40px rgba(201, 163, 90, .35), 0 0 80px rgba(86, 52, 120, .5);
+}
+.forest-reward img { display: block; width: 100%; height: auto; max-height: 75vh; object-fit: contain; }
+.forest-reward figcaption { margin-top: 10px; text-align: center; font-family: 'Kurale', Georgia, serif; font-size: 18px; color: #ffe39a; }
+.forest-reward small { display: block; margin-top: 4px; font-family: var(--font-body); font-size: 13px; color: var(--f-mist); font-style: italic; }
+.forest-secrets .fs-list .fs-reward { margin-top: 6px; padding: 4px 10px; font: inherit; font-style: normal; color: #ffe39a; cursor: pointer;
+  background: rgba(201, 163, 90, .12); border: 1px solid rgba(201, 163, 90, .5); border-radius: 10px 3px 10px 3px; }

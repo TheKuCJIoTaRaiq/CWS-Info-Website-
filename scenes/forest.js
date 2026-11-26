@@ -1205,6 +1205,7 @@ window.SCENES = SCENES;
     toast.className = 'forest-toast';
     toast.setAttribute('role', 'status');
     stage.appendChild(toast);
+    box.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('.fs-reward')) showReward(); });
     box.querySelector('.fs-btn').addEventListener('click', function () {
       var open = box.classList.toggle('open');
       this.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -1250,6 +1251,29 @@ window.SCENES = SCENES;
     }
   }
 
+  // Награда за все 10 тайн: комикс, где человека облепили каркающие вороны
+  var REWARD = 'img/members/dasmotheus/reward.webp';
+  function showReward() {
+    if (!st || document.querySelector('.forest-reward')) return;
+    var el = document.createElement('div');
+    el.className = 'forest-reward';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'Награда леса');
+    el.innerHTML = '<figure><img src="' + REWARD + '" alt="Комикс: человека облепили каркающие вороны">' +
+      '<figcaption>Лес признал тебя. Вороны тоже.<small>нажми, чтобы закрыть</small></figcaption></figure>';
+    st.stage.appendChild(el);
+    requestAnimationFrame(function () { el.classList.add('show'); });
+    snd('caw', 4); snd('flap', 6, 0);
+    var esc = function (e) { if (e.key === 'Escape') close(); };
+    var close = function () {
+      el.classList.remove('show');
+      setTimeout(function () { el.remove(); }, 600);
+      document.removeEventListener('keydown', esc);
+    };
+    el.addEventListener('click', close);
+    document.addEventListener('keydown', esc);
+  }
+
   function renderSecrets() {
     var f = loadFound(), box = st.secretsEl;
     box.querySelector('.fs-btn').textContent = '✦ Тайны леса · ' + f.length + ' / ' + SECRETS.length;
@@ -1258,6 +1282,7 @@ window.SCENES = SCENES;
       return '<li class="' + (ok ? 'ok' : '') + '">' + (ok ? '✦ ' + s[1] : '· ' + s[2]) + '</li>';
     }).join('');
     box.classList.toggle('all', f.length === SECRETS.length);
+    if (f.length === SECRETS.length) box.querySelector('.fs-list').insertAdjacentHTML('beforeend', '<li><button type="button" class="fs-reward">✦ Награда леса</button></li>');
   }
   function toast(text) {
     var el = st.toastEl;
@@ -1274,6 +1299,7 @@ window.SCENES = SCENES;
     snd('chime');
     var s = SECRETS.filter(function (x) { return x[0] === id; })[0];
     toast(f.length === SECRETS.length ? '✦ Все тайны леса открыты. Лес признал тебя ✦' : '✦ Тайна найдена: ' + s[1] + ' (' + f.length + '/' + SECRETS.length + ')');
+    if (f.length === SECRETS.length) setTimeout(showReward, 2500);
   }
 
   // nevermore: стая слетается и кружит вокруг огонька
@@ -1466,6 +1492,7 @@ window.SCENES = SCENES;
       if (st.meter) { clearInterval(st.meterT); st.meter.el.remove(); }
       clearTimeout(st.bloodT); clearTimeout(st.toastT);
       st.secretsEl.remove(); st.toastEl.remove();
+      var rw = document.querySelector('.forest-reward'); if (rw) rw.remove();
       if (st.disarmSound) st.disarmSound();
       if (window.ForestSound) ForestSound.stop();
       st.stage.classList.remove('bloodmoon');

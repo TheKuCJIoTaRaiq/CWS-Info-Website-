@@ -106,7 +106,14 @@ var MEMBERS = [
   // ---- Первый состав ----
   { nick: 'DasMotheus', name: 'Макс', rank: 'first', roblox: 4777103475,
     colors: ['#365244', '#C9A35A'],
-    scene: 'forest' },
+    scene: 'forest',
+    avatar: 'img/members/dasmotheus/avatar.webp',
+    gallery: [
+      { src: 'img/members/dasmotheus/art-1.webp', ratio: 0.774, alt: 'Арт: ворон с красным глазом на фоне луны' },
+      { src: 'img/members/dasmotheus/art-2.webp', ratio: 0.707, alt: 'Арт: тёмный владыка воронов в кружащей стае' },
+      { src: 'img/members/dasmotheus/art-3.webp', ratio: 0.794, alt: 'Фото: фигура в капюшоне с вороном на руке, туман' },
+      { src: 'img/members/dasmotheus/art-4.webp', ratio: 0.655, alt: 'Арт: зелёный дракон с золотыми шипами' }
+    ] },
   { nick: 'Роза',     rank: 'first', roblox: 2493028657 },
   { nick: 'Ева',      rank: 'first', roblox: 2005206088 },
   { nick: 'Ариша',    rank: 'first', roblox: 6098449998 },
