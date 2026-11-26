@@ -10,7 +10,17 @@
      • слои двигаются при прокрутке и за мышью — эффект глубины;
      • магический круг за аватаркой.
 
+   Опасное и магическое: резной тотем с оленьим черепом, колдовской круг на земле,
+   знаки на стволах, фигурки из веток и обереги на нитках, сидящие и летящие вороны.
+
+   Случайные события (раз в 20–40 секунд, никогда не знаешь какое):
+     стая воронов • из темноты смотрят десятки глаз • вспыхивают знаки и тотем •
+     мимо проходит огромная тень • из круга поднимаются руны •
+     лес затихает, темнеет и открываются огромные глаза.
+
    Пасхалки:
+     • клик по сидящему ворону — он улетает и через 20 секунд возвращается;
+     • клик по тотему — просыпаются знаки и руны;
      • клик по глазам в темноте — они зажмуриваются и пролетает ворон;
      • клик по луне — из неё вылетают мотыльки;
      • клик по рунному камню или по аватарке — руны и магический круг вспыхивают;
@@ -145,8 +155,9 @@ window.SCENES = SCENES;
     return out + '</g>';
   }
 
-  function eyes(x, y, col, delay, dur) {
-    return '<g class="eyes egg" data-egg="eyes" style="animation-delay:' + delay + 's;animation-duration:' + dur + 's">' +
+  // extra — глаза, которые видно только когда «лес смотрит» (событие watchers)
+  function eyes(x, y, col, delay, dur, extra) {
+    return '<g class="eyes egg' + (extra ? ' extra' : '') + '" data-egg="eyes" style="animation-delay:' + delay + 's;animation-duration:' + dur + 's">' +
       '<rect x="' + (x - 22) + '" y="' + (y - 14) + '" width="44" height="28" fill="transparent"/>' +
       '<g filter="url(#fGlowS)">' +
       '<ellipse cx="' + (x - 7) + '" cy="' + y + '" rx="4.6" ry="2.5" fill="' + col + '"/>' +
@@ -179,6 +190,115 @@ window.SCENES = SCENES;
         'style="font-family:' + RUNE_FONT.replace(/'/g, '&#39;') + ';animation-delay:' + n(-R() * 5) + 's">' + pick(R, RUNES) + '</text>';
     }
     return s + '</g>';
+  }
+
+  /* ---------- вороны, тотем, обереги, знаки ---------- */
+
+  // Сидящий ворон; (x, y) — где лапы, flip — смотрит влево. Если кликнуть — улетит и потом вернётся
+  function perchedRaven(x, y, sc, flip, eye, delay) {
+    return '<g class="perch egg" data-egg="perch" transform="translate(' + x + ' ' + y + ') scale(' + (flip ? -sc : sc) + ' ' + sc + ')">' +
+      '<rect x="-36" y="-52" width="74" height="58" fill="transparent"/>' +
+      '<g class="perch-body" style="animation-delay:' + delay + 's">' +
+      '<path d="M-13-8L-34 5L-30 10L-7-2Z" fill="#030504"/>' +
+      '<path d="M-16-6C-22-20-14-34 0-36C6-44 16-46 22-40L33-37L22-33C22-22 14-10 0-6Z" fill="#030504"/>' +
+      '<path d="M-12-20C-4-29 8-29 13-22" fill="none" stroke="#2a3138" stroke-width="1.3" opacity=".7"/>' +
+      '<path d="M-3-7L-5 2M4-8L4 2" stroke="#030504" stroke-width="1.8" stroke-linecap="round"/>' +
+      '<circle class="perch-eye" cx="15" cy="-38" r="1.7" fill="' + eye + '" filter="url(#fGlowS)" style="animation-delay:' + delay + 's"/>' +
+      '</g></g>';
+  }
+
+  // Резной тотем: три лика с горящими глазами, олений череп с рогами, перья и кости на нитках, ворон наверху
+  function totem(x, y, R) {
+    var wood = '#1d1914', wood2 = '#28211a', cut = '#0b0907', bone = '#b9b098';
+    var s = '<g class="totem egg" data-egg="totem" transform="translate(' + x + ' ' + y + ')">';
+    s += '<path d="M-15 4L-13-236L13-236L15 4Z" fill="' + wood + '"/>';
+    s += '<path d="M-27-128Q-58-150-66-112Q-48-122-27-104Z" fill="' + wood2 + '" stroke="' + cut + '" stroke-width="1.5"/>' +
+      '<path d="M27-128Q58-150 66-112Q48-122 27-104Z" fill="' + wood2 + '" stroke="' + cut + '" stroke-width="1.5"/>';
+    [-58, -120, -182].forEach(function (cy, k) {
+      s += '<path d="M-27 ' + (cy + 27) + 'Q-32 ' + cy + ' -25 ' + (cy - 25) + 'L25 ' + (cy - 25) + 'Q32 ' + cy + ' 27 ' + (cy + 27) + 'Z" fill="' + wood2 + '" stroke="' + cut + '" stroke-width="2"/>';
+      s += '<path d="M-20 ' + (cy - 14) + 'L-4 ' + (cy - 8) + 'M20 ' + (cy - 14) + 'L4 ' + (cy - 8) + '" stroke="' + cut + '" stroke-width="2.5" stroke-linecap="round"/>';
+      s += '<g class="t-eye" style="animation-delay:' + n(-R() * 5) + 's" filter="url(#fGlowS)">' +
+        '<path d="M-18 ' + (cy - 5) + 'L-5 ' + (cy - 2) + 'L-17 ' + (cy + 1) + 'Z" fill="#b3263f"/>' +
+        '<path d="M18 ' + (cy - 5) + 'L5 ' + (cy - 2) + 'L17 ' + (cy + 1) + 'Z" fill="#b3263f"/></g>';
+      if (k === 0) s += '<path d="M-15 ' + (cy + 10) + 'L-10 ' + (cy + 18) + 'L-5 ' + (cy + 10) + 'L0 ' + (cy + 18) + 'L5 ' + (cy + 10) + 'L10 ' + (cy + 18) + 'L15 ' + (cy + 10) + '" fill="none" stroke="' + cut + '" stroke-width="2.2" stroke-linejoin="round"/>';
+      else if (k === 1) s += '<ellipse cx="0" cy="' + (cy + 13) + '" rx="7" ry="9" fill="' + cut + '"/>';
+      else s += '<path d="M-13 ' + (cy + 13) + 'H13M-9 ' + (cy + 9) + 'V' + (cy + 17) + 'M-3 ' + (cy + 9) + 'V' + (cy + 17) + 'M3 ' + (cy + 9) + 'V' + (cy + 17) + 'M9 ' + (cy + 9) + 'V' + (cy + 17) + '" stroke="' + cut + '" stroke-width="1.8"/>';
+    });
+    s += '<path d="M-10-266Q-22-282-36-300M-28-290Q-40-292-46-304M-30-294Q-28-306-32-316M10-266Q22-282 36-300M28-290Q40-292 46-304M30-294Q28-306 32-316" stroke="' + bone + '" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".85"/>';
+    s += '<path d="M-14-236Q-18-266 0-272Q18-266 14-236Q8-224 0-218Q-8-224-14-236Z" fill="' + bone + '" opacity=".88"/>';
+    s += '<ellipse cx="-6" cy="-250" rx="4" ry="5" fill="' + cut + '"/><ellipse cx="6" cy="-250" rx="4" ry="5" fill="' + cut + '"/>';
+    s += '<g class="t-eye" filter="url(#fGlowS)"><circle cx="-6" cy="-249" r="1.4" fill="#e0344f"/><circle cx="6" cy="-249" r="1.4" fill="#e0344f"/></g>';
+    s += '<path d="M-2-238L0-230L2-238Z" fill="' + cut + '"/>';
+    [[-36, 50], [-22, 72], [24, 60], [38, 44]].forEach(function (h, k) {
+      var hx = h[0], top = n(-296 + Math.abs(hx) * 0.2), len = h[1];
+      s += '<g class="dangle" style="transform-origin:' + hx + 'px ' + top + 'px;animation-delay:' + n(-R() * 4) + 's">' +
+        '<path d="M' + hx + ' ' + top + 'V' + n(top + len) + '" stroke="#4a3d2e" stroke-width=".8"/>' +
+        (k % 2 ? '<rect x="' + (hx - 1.5) + '" y="' + n(top + len) + '" width="3" height="11" rx="1.5" fill="' + bone + '"/>' :
+          '<path d="M' + hx + ' ' + n(top + len) + 'q-4 10 0 24q4-12 0-24Z" fill="#050706"/>') +
+        '</g>';
+    });
+    s += perchedRaven(2, -272, 0.85, true, '#C9A35A', -3);
+    return s + '</g>';
+  }
+
+  // Колдовской круг на земле (семиконечная звезда), сплюснутый — как будто лежит
+  function groundSigil(x, y) {
+    var p = [];
+    for (var k = 0; k < 7; k++) { var a = (k * 3 * 360 / 7 - 90) * Math.PI / 180; p.push(n(Math.cos(a) * 104) + ',' + n(Math.sin(a) * 104)); }
+    return '<g transform="translate(' + x + ' ' + y + ') scale(1 .28)"><g class="sigil-ring" filter="url(#fGlowS)">' +
+      '<circle r="125" fill="none" stroke="#8A1F3D" stroke-width="2.5"/>' +
+      '<circle r="108" fill="none" stroke="#8A1F3D" stroke-width="1.5" stroke-dasharray="10 6 2 6"/>' +
+      '<polygon points="' + p.join(' ') + '" fill="none" stroke="#b3263f" stroke-width="1.8"/>' +
+      '</g></g>';
+  }
+
+  // Знаки, вырезанные на стволах: иногда вспыхивают
+  var SIGILS = [
+    'M0-13L12 9L-12 9ZM-6 3Q0-3 6 3Q0 8-6 3Z',                               // глаз в треугольнике
+    'M0-15V15M0-7L8-14M0-7L-8-14M0 5L8 12M0 5L-8 12',                         // связанная руна
+    'M-12 0A12 12 0 1 0 12 0A12 12 0 1 0-12 0M0 12V-11M0-1L-8-9M0-1L8-9',     // руна защиты в круге
+    'M-14 2A8 8 0 0 1-6-9M14 2A8 8 0 0 0 6-9M-5 0A5 5 0 1 0 5 0A5 5 0 1 0-5 0', // тройная луна
+    'M0 0Q4-2 2-6Q-3-9-7-3Q-10 4-3 9Q6 13 11 4Q14-6 6-12'                    // спираль
+  ];
+  function treeSigil(x, y, k, delay, dur) {
+    return '<g class="tsigil" style="animation-delay:' + delay + 's;animation-duration:' + dur + 's" filter="url(#fGlowS)">' +
+      '<path d="' + SIGILS[k % SIGILS.length] + '" transform="translate(' + n(x) + ' ' + n(y) + ')" fill="none" stroke="#c2304d" stroke-width="1.7" stroke-linecap="round"/></g>';
+  }
+
+  // Фигурка из веток на нитке; (x, y) — где нитка привязана
+  function stickWard(x, y, len, sc) {
+    return '<g class="ward" style="transform-origin:' + x + 'px ' + y + 'px">' +
+      '<path d="M' + x + ' ' + y + 'V' + (y + len) + '" stroke="#4a3d2e" stroke-width="1"/>' +
+      '<g transform="translate(' + x + ' ' + (y + len) + ') scale(' + sc + ')" stroke="#2e261c" stroke-width="3" stroke-linecap="round" fill="none">' +
+      '<path d="M0 0V58M-18 14H18M0 58L-14 86M0 58L14 86M-16 0L16 36M16 0L-16 36"/>' +
+      '<g stroke="none" fill="#8A1F3D"><ellipse cx="0" cy="14" rx="4" ry="3"/><ellipse cx="0" cy="19" rx="3" ry="2.4"/><ellipse cx="0" cy="58" rx="3.5" ry="2.6"/></g>' +
+      '</g></g>';
+  }
+
+  // Оберег: диск с руной, кости и перо на нитках
+  function boneCharm(x, y, len) {
+    var bone = '#b9b098', cy = y + len;
+    var s = '<g class="ward slow" style="transform-origin:' + x + 'px ' + y + 'px">' +
+      '<path d="M' + x + ' ' + y + 'V' + cy + '" stroke="#4a3d2e" stroke-width="1"/>' +
+      '<circle cx="' + x + '" cy="' + (cy + 12) + '" r="12" fill="#1d1914" stroke="' + bone + '" stroke-width="1.5"/>' +
+      '<text class="charm-rune" x="' + x + '" y="' + (cy + 18) + '" font-size="15" text-anchor="middle" fill="#C9A35A" style="font-family:' + RUNE_FONT.replace(/'/g, '&#39;') + '">ᛟ</text>';
+    [-10, 0, 10].forEach(function (dx, k) {
+      var by = cy + 24, l = 22 + k * 8;
+      s += '<path d="M' + (x + dx) + ' ' + by + 'V' + (by + l) + '" stroke="#4a3d2e" stroke-width=".7"/>';
+      if (k === 1) s += '<path d="M' + (x + dx) + ' ' + (by + l) + 'q-5 13 0 30q5-15 0-30Z" fill="#050706"/>';
+      else s += '<rect x="' + (x + dx - 1.6) + '" y="' + (by + l) + '" width="3.2" height="14" rx="1.6" fill="' + bone + '"/>' +
+        '<circle cx="' + (x + dx) + '" cy="' + (by + l + 1) + '" r="2.2" fill="' + bone + '"/><circle cx="' + (x + dx) + '" cy="' + (by + l + 13) + '" r="2.2" fill="' + bone + '"/>';
+    });
+    return s + '</g>';
+  }
+
+  // Огромные глаза, которые открываются, когда лес затихает
+  function bigEyes(x, y) {
+    function eye(d) {
+      return '<path d="M' + (x + d * 70) + ' ' + y + 'Q' + (x + d * 45) + ' ' + (y - 16) + ' ' + (x + d * 22) + ' ' + y + 'Q' + (x + d * 45) + ' ' + (y + 9) + ' ' + (x + d * 70) + ' ' + y + 'Z" fill="#c22a45"/>' +
+        '<ellipse cx="' + (x + d * 46) + '" cy="' + y + '" rx="2" ry="6" fill="#0a0506"/>';
+    }
+    return '<g class="bigeyes" filter="url(#fGlowL)">' + eye(-1) + eye(1) + '</g>';
   }
 
   function defs() {
@@ -252,20 +372,31 @@ window.SCENES = SCENES;
 
     // средние деревья, глаза и рунный камень
     s += '<g class="layer" data-depth="0.13">';
-    var midCol = '#122019';
+    var midCol = '#122019', R2 = seeded(777), midTrees = [];
     for (i = 0; i < 11; i++) {
       x = 70 + i * 148 + R() * 60; w = 26 + R() * 22;
-      var base = 865 + R() * 25;
-      s += trunk(x, base, -20, w, (R() - 0.5) * 30, midCol) + roots(x, base, w, midCol, R);
+      var base = 865 + R() * 25, bend = (R() - 0.5) * 30;
+      midTrees.push(x);
+      s += trunk(x, base, -20, w, bend, midCol) + roots(x, base, w, midCol, R);
       for (var b = 0; b < 3; b++) {
         var side = R() < 0.5 ? -1 : 1;
         s += branch(x + side * w * 0.2, 160 + R() * 360, 70 + R() * 130, side > 0 ? -40 + R() * 30 : -140 - R() * 30, 3 + R() * 4, midCol, R);
       }
+      // знаки на стволах
+      if (i % 2 === 0) s += treeSigil(x + bend * 0.8, 430 + R2() * 220, i / 2, n(-R2() * 13), n(11 + R2() * 9));
     }
     s += canopy(70, -30, 110, 28, 70, '#0f1a15', R, moonGap(160));
-    s += eyes(150, 590, '#C9A35A', -2, 19) + eyes(330, 700, '#8A1F3D', -9, 23) + eyes(1260, 610, '#C9A35A', -14, 21) +
+    s += eyes(90, 470, '#C9A35A', -2, 19) + eyes(330, 700, '#8A1F3D', -9, 23) + eyes(1260, 610, '#C9A35A', -14, 21) +
       eyes(1490, 540, '#b5d6c2', -5, 27) + eyes(720, 660, '#8A1F3D', -17, 31) + eyes(1000, 720, '#C9A35A', -24, 29);
-    s += runeStone(1440, 880, R);
+    [[95, 760, '#8A1F3D'], [520, 560, '#C9A35A'], [880, 600, '#8A1F3D'], [1120, 690, '#b5d6c2'], [1380, 560, '#8A1F3D'],
+      [600, 770, '#C9A35A'], [1545, 700, '#8A1F3D'], [260, 450, '#b5d6c2'], [1180, 470, '#C9A35A'], [430, 800, '#8A1F3D']].forEach(function (e) {
+      s += eyes(e[0], e[1], e[2], 0, 1, true);
+    });
+    // ветка с вороном почти посередине (её видно и на телефоне)
+    var tx = midTrees.reduce(function (a, c) { return Math.abs(c - 1010) < Math.abs(a - 1010) ? c : a; });
+    s += branch(tx - 8, 300, 160, -170, 6, midCol, R2) + perchedRaven(tx - 86, 278, 0.75, true, '#8A1F3D', -7);
+    s += stickWard(640, 40, 230, 0.8);
+    s += runeStone(1440, 880, R) + perchedRaven(1432, 702, 0.9, true, '#C9A35A', -11);
     s += '</g>';
 
     s += '<g class="fog slow">';
@@ -285,6 +416,7 @@ window.SCENES = SCENES;
     });
     for (i = 0; i < 22; i++) s += flower(R() * W, 900 + R() * 80, 6 + R() * 5, R);
     s += crystals(1520, 905, 54, R) + crystals(70, 945, 44, R) + crystals(1330, 960, 30, R);
+    s += groundSigil(160, 930) + totem(160, 912, R2);
     s += '</g>';
 
     // ближние огромные деревья, ветви и лианы по краям
@@ -299,6 +431,7 @@ window.SCENES = SCENES;
       var vy = 175 + (x - 100) * -0.2;
       s += '<path d="M' + n(x) + ' ' + n(vy) + ' q' + n((R() - 0.5) * 30) + ' ' + n(60 + R() * 60) + ' ' + n((R() - 0.5) * 12) + ' ' + n(100 + R() * 130) + '" stroke="#1F352D" stroke-width="' + n(1.5 + R() * 2) + '" fill="none" opacity=".75"/>';
     }
+    s += stickWard(462, 116, 110, 1) + perchedRaven(326, 121, 1.25, false, '#8A1F3D', -5);
     s += '</g>';
     s += '<g class="sway r" style="transform-origin:1500px 240px">' +
       branch(1505, 240, 380, -168, 14, near, R) + branch(1520, 470, 260, 172, 9, near, R);
@@ -307,11 +440,15 @@ window.SCENES = SCENES;
       var vy2 = 230 + (1505 - x) * -0.2;
       s += '<path d="M' + n(x) + ' ' + n(vy2) + ' q' + n((R() - 0.5) * 30) + ' ' + n(60 + R() * 60) + ' ' + n((R() - 0.5) * 12) + ' ' + n(90 + R() * 120) + '" stroke="#1F352D" stroke-width="' + n(1.5 + R() * 2) + '" fill="none" opacity=".75"/>';
     }
+    s += boneCharm(1189, 164, 120) + perchedRaven(1319, 167, 1.2, true, '#C9A35A', -9);
     s += '</g>';
     s += canopy(60, -60, 25, 40, 90, '#060a08', R, moonGap(190)) + canopy(110, 15, 70, 9, 24, '#060a08', R, moonGap(175));
     for (i = 0; i < 12; i++) s += fern(R() < 0.5 ? R() * 260 : W - R() * 260, 985 + R() * 20, 70 + R() * 50, '#0d1a13', R);
     s += '</g>';
 
+    // затемнение и огромные глаза по бокам и за блоками (событие hush)
+    s += '<rect class="veil" width="' + W + '" height="' + H + '" fill="#020403"/>' +
+      bigEyes(130, 340) + bigEyes(1470, 360) + bigEyes(800, 720);
     s += '<rect width="' + W + '" height="' + H + '" fill="url(#fVignette)" pointer-events="none"/>';
     return s + '</svg>';
   }
@@ -376,10 +513,11 @@ window.SCENES = SCENES;
     };
   }
   function makeLeaf(w, h, initial) {
+    var feather = Math.random() < 0.25; // каждое четвёртое — воронье перо
     return {
-      x: Math.random() * w, y: initial ? Math.random() * h : -20,
-      vy: 0.35 + Math.random() * 0.55, ph: Math.random() * 6.28, amp: 0.4 + Math.random() * 0.9,
-      rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.03, size: 5 + Math.random() * 5,
+      x: Math.random() * w, y: initial ? Math.random() * h : -20, feather: feather,
+      vy: (0.35 + Math.random() * 0.55) * (feather ? 0.65 : 1), ph: Math.random() * 6.28, amp: 0.4 + Math.random() * 0.9,
+      rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.03, size: feather ? 8 + Math.random() * 5 : 5 + Math.random() * 5,
       col: Math.random() < 0.18 ? '#8A1F3D' : ['#365244', '#2a4538', '#4f6b43', '#7a6536'][Math.floor(Math.random() * 4)]
     };
   }
@@ -400,14 +538,48 @@ window.SCENES = SCENES;
       st.moths.push(m);
     }
   }
-  function spawnRaven() {
-    if (!st || st.raven) return;
-    st.raven = { x: st.w + 60, y: st.h * (0.1 + Math.random() * 0.2), vx: -(3 + Math.random() * 1.5), vy: 0.25, ph: 0, s: 16 + Math.random() * 8 };
+  // Летящий ворон. dir: -1 — влево, 1 — вправо
+  function spawnRaven(o) {
+    if (!st) return;
+    o = o || {};
+    var dir = o.dir || (Math.random() < 0.5 ? -1 : 1);
+    st.ravens.push({
+      x: o.x != null ? o.x : (dir < 0 ? st.w + 60 : -60),
+      y: o.y != null ? o.y : st.h * (0.08 + Math.random() * 0.25),
+      vx: dir * (o.speed || 2.8 + Math.random() * 1.6), vy: o.vy != null ? o.vy : 0.15 + Math.random() * 0.25,
+      ph: Math.random() * 6.28, s: o.s || 15 + Math.random() * 9, dir: dir
+    });
+  }
+  // Стая воронов клином
+  function flock() {
+    var dir = Math.random() < 0.5 ? -1 : 1, k = 3 + Math.floor(Math.random() * 5), y = st.h * (0.08 + Math.random() * 0.2);
+    for (var i = 0; i < k; i++) {
+      var gap = i * (38 + Math.random() * 26);
+      spawnRaven({ dir: dir, x: dir < 0 ? st.w + 60 + gap : -60 - gap, y: y + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 16 + Math.random() * 8, speed: 3.4 + Math.random() * 0.4, vy: 0.1, s: 12 + Math.random() * 8 });
+    }
+  }
+  // Светящаяся руна, которая поднимается и тает
+  function emitGlyph(x, y, burst) {
+    var r = Math.random();
+    st.glyphs.push({
+      x: x, y: y, vx: (Math.random() - 0.5) * (burst ? 1.4 : 0.3), vy: -(0.3 + Math.random() * (burst ? 1.5 : 0.5)),
+      life: 0, max: 220 + Math.random() * 220, ch: RUNES.charAt(Math.floor(Math.random() * RUNES.length)),
+      col: r < 0.55 ? '201,163,90' : r < 0.8 ? '178,140,230' : '194,48,77', size: 12 + Math.random() * 11
+    });
   }
 
   function drawLeaf(g, L) {
     g.save();
     g.translate(L.x, L.y); g.rotate(L.rot);
+    if (L.feather) {
+      g.fillStyle = '#05080a';
+      g.beginPath(); g.moveTo(-L.size * 1.3, 0);
+      g.quadraticCurveTo(0, -L.size * 0.48, L.size * 1.3, 0); g.quadraticCurveTo(0, L.size * 0.3, -L.size * 1.3, 0); g.fill();
+      g.strokeStyle = 'rgba(130,140,155,.4)'; g.lineWidth = 0.6;
+      g.beginPath(); g.moveTo(-L.size * 1.7, 0); g.lineTo(L.size * 1.3, 0); g.stroke();
+      g.restore();
+      return;
+    }
     g.fillStyle = L.col;
     g.beginPath(); g.ellipse(0, 0, L.size, L.size * 0.42, 0, 0, 6.2832); g.fill();
     g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 0.7;
@@ -434,6 +606,7 @@ window.SCENES = SCENES;
     var wing = Math.sin(B.ph) * 0.9, s = B.s;
     g.save();
     g.translate(B.x, B.y);
+    if (B.dir > 0) g.scale(-1, 1); // летит вправо — разворачиваем
     g.fillStyle = '#030504';
     g.beginPath(); g.ellipse(0, 0, s * 0.9, s * 0.3, -0.08, 0, 6.2832); g.fill();           // тело
     g.beginPath(); g.arc(-s * 0.85, -s * 0.12, s * 0.24, 0, 6.2832); g.fill();              // голова
@@ -486,8 +659,19 @@ window.SCENES = SCENES;
       g.globalAlpha = 0.8; drawLeaf(g, L);
     }
 
-    // светлячки
-    var boost = st.boostUntil > t;
+    // что-то большое проходит в темноте (событие shadow)
+    if (st.shadow) {
+      var S = st.shadow;
+      S.x += S.vx * k;
+      var sg = g.createRadialGradient(S.x, S.y, 0, S.x, S.y, S.r);
+      sg.addColorStop(0, 'rgba(2,4,3,.8)'); sg.addColorStop(0.6, 'rgba(2,4,3,.4)'); sg.addColorStop(1, 'rgba(2,4,3,0)');
+      g.globalAlpha = 1; g.fillStyle = sg;
+      g.fillRect(S.x - S.r, S.y - S.r, S.r * 2, S.r * 2);
+      if (S.x - S.r > w) st.shadow = null;
+    }
+
+    // светлячки (во время затишья почти гаснут, от тени разлетаются)
+    var boost = st.boostUntil > t, dim = st.hushUntil > t ? 0.25 : 1;
     g.globalCompositeOperation = 'lighter';
     var list = boost ? st.flies.concat(st.extra) : st.flies;
     for (i = 0; i < list.length; i++) {
@@ -495,12 +679,15 @@ window.SCENES = SCENES;
       F.ph += 0.016 * F.sp * k;
       F.vx += (Math.random() - 0.5) * 0.04 * k; F.vy += (Math.random() - 0.5) * 0.04 * k;
       F.vx *= 0.985; F.vy *= 0.985;
+      if (st.shadow && Math.abs(F.x - st.shadow.x) < st.shadow.r * 0.7 && Math.abs(F.y - st.shadow.y) < st.shadow.r * 0.7) {
+        F.vx += (F.x > st.shadow.x ? 0.12 : -0.12) * k; F.vy += (F.y > st.shadow.y ? 0.08 : -0.08) * k;
+      }
       F.x += F.vx * k; F.y += F.vy * k;
       if (F.x < -20) F.x = w + 20; if (F.x > w + 20) F.x = -20;
       if (F.y < h * 0.15) F.vy += 0.02; if (F.y > h + 10) F.y = h * 0.3;
       var a = Math.pow(Math.max(0, Math.sin(F.ph)), 2) * (boost ? 1 : 0.85);
       if (a < 0.02) continue;
-      g.globalAlpha = a;
+      g.globalAlpha = a * dim;
       var sz = F.sz * (boost ? 1.4 : 1);
       g.drawImage(st.spr[F.spr], F.x - sz, F.y - sz, sz * 2, sz * 2);
     }
@@ -516,16 +703,73 @@ window.SCENES = SCENES;
       drawMoth(g, M);
     }
 
-    // ворон
-    if (t > st.nextRaven) { spawnRaven(); st.nextRaven = t + 40000 + Math.random() * 40000; }
-    if (st.raven) {
-      var B = st.raven;
-      B.ph += 0.22 * k; B.x += B.vx * k; B.y += (B.vy + Math.sin(B.ph * 0.5) * 0.3) * k;
-      g.globalAlpha = 0.95; drawRaven(g, B);
-      if (B.x < -80) st.raven = null;
+    // руны, поднимающиеся от земли
+    if (t > st.nextGlyph) {
+      emitGlyph(Math.random() < 0.5 ? Math.random() * w * 0.25 : w - Math.random() * w * 0.25, h * (0.78 + Math.random() * 0.18), false);
+      st.nextGlyph = t + 900 + Math.random() * 1400;
     }
+    g.textAlign = 'center';
+    for (i = st.glyphs.length - 1; i >= 0; i--) {
+      var G = st.glyphs[i];
+      G.life += k; G.x += G.vx * k; G.y += G.vy * k; G.vx *= 0.995;
+      if (G.life > G.max) { st.glyphs.splice(i, 1); continue; }
+      g.globalAlpha = Math.sin(G.life / G.max * Math.PI) * 0.75 * dim;
+      g.font = G.size + 'px ' + RUNE_FONT;
+      g.shadowColor = 'rgba(' + G.col + ',1)'; g.shadowBlur = 10;
+      g.fillStyle = 'rgba(' + G.col + ',1)';
+      g.fillText(G.ch, G.x, G.y);
+    }
+    g.shadowBlur = 0;
+
+    // вороны
+    if (t > st.nextRaven) { spawnRaven(); st.nextRaven = t + 14000 + Math.random() * 16000; }
+    for (i = st.ravens.length - 1; i >= 0; i--) {
+      var B = st.ravens[i];
+      B.ph += 0.22 * k; B.x += B.vx * k; B.y += (B.vy + Math.sin(B.ph * 0.5) * 0.3) * k;
+      if (B.x < -120 || B.x > w + 120 || B.y < -120 || B.y > h + 120) { st.ravens.splice(i, 1); continue; }
+      g.globalAlpha = 0.95; drawRaven(g, B);
+    }
+
+    // случайные события: в лесу никогда не знаешь, что будет дальше
+    if (t > st.nextEvent) {
+      var pickFrom = EVENTS.filter(function (ev) { return ev !== st.lastEvent; });
+      forestEvent(pickFrom[Math.floor(Math.random() * pickFrom.length)]);
+      st.nextEvent = t + 18000 + Math.random() * 24000;
+    }
+
     g.globalAlpha = 1;
     st.raf = window.requestAnimationFrame(frame);
+  }
+
+  /* ---------- события леса ---------- */
+
+  var EVENTS = ['flock', 'watchers', 'awaken', 'shadow', 'runes', 'hush'];
+  function forestEvent(kind) {
+    if (!st) return;
+    var root = st.root;
+    function pulse(cls, ms) {
+      root.classList.add(cls);
+      setTimeout(function () { root.classList.remove(cls); }, ms);
+    }
+    if (kind === 'flock') flock();                                   // пролетает стая воронов
+    else if (kind === 'watchers') pulse('watching', 4500);           // из темноты смотрят десятки глаз
+    else if (kind === 'awaken') { pulse('awaken', 4200); wakeRunes(); } // вспыхивают знаки, тотем и колдовской круг
+    else if (kind === 'shadow') {                                    // мимо проходит что-то огромное
+      st.shadow = { x: -st.w * 0.35, y: st.h * (0.35 + Math.random() * 0.3), r: Math.max(st.w, st.h) * 0.38, vx: st.w / 260 };
+    } else if (kind === 'runes') {                                   // из круга поднимаются руны
+      var p = sigilPoint();
+      for (var i = 0; i < 28; i++) emitGlyph(p.x + (Math.random() - 0.5) * 140, p.y, true);
+    } else if (kind === 'hush') {                                    // лес затихает и открываются огромные глаза
+      pulse('hush', 6500);
+      st.hushUntil = performance.now() + 6500;
+    }
+    st.lastEvent = kind;
+  }
+  function sigilPoint() {
+    var el = st.root.querySelector('.sigil-ring');
+    var b = el && el.getBoundingClientRect();
+    if (b && b.width && b.right > 0 && b.left < st.w) return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+    return { x: st.w * (0.2 + Math.random() * 0.6), y: st.h * 0.92 };
   }
 
   /* ---------- пасхалки ---------- */
@@ -555,6 +799,14 @@ window.SCENES = SCENES;
       swarm(b.left + b.width / 2, b.top + b.height / 2);
     } else if (kind === 'runes') {
       wakeRunes();
+    } else if (kind === 'perch') {                    // ворон взлетает с ветки и через 20 секунд возвращается
+      if (egg.classList.contains('gone')) return;
+      var r = egg.getBoundingClientRect();
+      egg.classList.add('gone');
+      spawnRaven({ x: r.left + r.width / 2, y: r.top + r.height / 2, vy: -1.3, speed: 3, s: Math.max(14, Math.min(30, r.width * 0.4)) });
+      setTimeout(function () { egg.classList.remove('gone'); }, 20000);
+    } else if (kind === 'totem') {
+      forestEvent('awaken');
     }
   }
   function onKey(e) {
@@ -603,9 +855,10 @@ window.SCENES = SCENES;
         stage: stage, root: root, c: c, g: c.getContext('2d'), reduce: reduce,
         layers: Array.prototype.map.call(root.querySelectorAll('.layer'), function (el) { return { el: el, depth: parseFloat(el.getAttribute('data-depth')) }; }),
         spr: [glowSprite('236,208,130'), glowSprite('170,232,180'), glowSprite('196,160,245')],
-        flies: [], extra: [], leaves: [], moths: [], raven: null,
-        mx: 0, my: 0, tx: 0, ty: 0, typed: '', boostUntil: 0,
-        nextMoth: performance.now() + 4000, nextRaven: performance.now() + 25000
+        flies: [], extra: [], leaves: [], moths: [], ravens: [], glyphs: [], shadow: null,
+        mx: 0, my: 0, tx: 0, ty: 0, typed: '', boostUntil: 0, hushUntil: 0, lastEvent: '',
+        nextMoth: performance.now() + 4000, nextRaven: performance.now() + 5000, nextGlyph: 0,
+        nextEvent: performance.now() + 12000 + Math.random() * 8000
       };
       resize();
       for (var i = 0; i < 14; i++) st.leaves.push(makeLeaf(st.w, st.h, true));
