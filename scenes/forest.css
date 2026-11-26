@@ -37,13 +37,22 @@
 .forest svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .forest canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* каждый слой — отдельный svg, браузер двигает его видеокартой */
-.forest .layer { transform-origin: 50% 70%; will-change: transform; }
+.forest .layer { position: absolute; inset: 0; transform-origin: 50% 70%; will-change: transform; }
+/* Глубина при прокрутке: двигает сам браузер синхронно с прокруткой, без задержки.
+   Где так не умеют (старые браузеры), это делает скрипт. */
+@supports (animation-timeline: scroll()) {
+  .forest .layer { animation: depthScroll linear both; animation-timeline: scroll(root); animation-range: 0px 1000px; }
+}
+@keyframes depthScroll {
+  from { translate: 0 0; scale: 1; }
+  to { translate: 0 calc(var(--d) * -800px); scale: calc(1 + var(--d) * .5); }
+}
 .forest .egg { pointer-events: auto; cursor: pointer; }
 
 .forest .fog { animation: fogDrift 70s ease-in-out infinite alternate; will-change: transform; }
 .forest .fog.slow { animation-duration: 110s; animation-direction: alternate-reverse; }
 .forest .rays { transform-origin: 85% 0; mix-blend-mode: screen; animation: rays 17s ease-in-out infinite alternate; will-change: transform, opacity; }
-.forest .sway { transform-box: view-box; animation: sway 12s ease-in-out infinite alternate; }
+.forest .sway { will-change: transform; animation: sway 12s ease-in-out infinite alternate; } /* ось качания ставит скрипт */
 .forest .sway.r { animation-duration: 14s; animation-direction: alternate-reverse; }
 .forest .star { animation: twinkle 4s ease-in-out infinite alternate; }
 .forest .shroom, .forest .crystal { animation: breathe 6s ease-in-out infinite alternate; }
@@ -114,8 +123,7 @@
   position: absolute; left: 50%; top: 0; width: 270px; height: 270px; margin-left: -135px;
   pointer-events: none; z-index: 0; opacity: .85; transition: filter .6s ease, opacity .6s ease;
 }
-.forest-circle svg { width: 100%; height: 100%; overflow: visible; }
-.forest-circle g { transform-box: view-box; transform-origin: 0 0; } /* центр круга — точка 0,0 */
+.forest-circle svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; will-change: transform; }
 .forest-circle .fc-outer { animation: fcSpin 150s linear infinite; }
 .forest-circle .fc-mid { animation: fcSpin 95s linear infinite reverse; }
 .forest-circle .fc-inner { animation: fcSpin 60s linear infinite; }
@@ -138,12 +146,10 @@
   font-weight: 700; letter-spacing: .02em; font-size: clamp(2.3rem, 8vw, 4.4rem); line-height: 1.15;
   font-variant-ligatures: none; font-feature-settings: "liga" 0, "dlig" 0, "calt" 0;
   background: linear-gradient(100deg, #C9A35A 0%, #efe2bd 30%, #D8D2C5 45%, #8FA39A 65%, #C9A35A 100%);
-  background-size: 220% 100%;
+  background-size: 100% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 0 16px rgba(201, 163, 90, .22)) drop-shadow(0 0 34px rgba(86, 52, 120, .4));
-  animation: shimmer 12s ease-in-out infinite alternate;
 }
-@keyframes shimmer { from { background-position: 0% 0; } to { background-position: 100% 0; } }
 .scene-forest .hero .real { color: var(--f-mist); font-style: italic; font-size: 1.1em; }
 .scene-forest .profile-link { color: var(--f-gold); text-decoration-color: rgba(201, 163, 90, .45); }
 .scene-forest .profile-link[href]:hover { color: var(--f-cream); text-shadow: 0 0 12px rgba(201, 163, 90, .6); }

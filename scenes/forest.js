@@ -117,7 +117,7 @@ window.SCENES = SCENES;
 
   function shroom(x, y, size, col, delay) {
     var cap = 'M' + n(x - size * 0.55) + ' ' + n(y - size * 0.55) + ' Q' + n(x) + ' ' + n(y - size * 1.3) + ' ' + n(x + size * 0.55) + ' ' + n(y - size * 0.55) + 'Z';
-    return '<g>' +
+    return '<g>' + halo(x, y - size * 0.7, size * 1.2, size * 1, col, 0.9) +
       '<rect x="' + n(x - size * 0.11) + '" y="' + n(y - size * 0.62) + '" width="' + n(size * 0.22) + '" height="' + n(size * 0.62) + '" rx="' + n(size * 0.1) + '" fill="#cfd8c6" opacity=".75"/>' +
       '<path d="' + cap + '" fill="' + col + '"/>' +
       '<circle cx="' + n(x - size * 0.18) + '" cy="' + n(y - size * 0.8) + '" r="' + n(size * 0.06) + '" fill="#f2f7e8" opacity=".8"/>' +
@@ -126,7 +126,7 @@ window.SCENES = SCENES;
   }
 
   function shroomCluster(x, y, s, col, R) {
-    var out = '<g class="shroom" filter="url(#fGlowS)" style="animation-delay:' + n(-R() * 6) + 's">';
+    var out = '<g class="shroom" style="animation-delay:' + n(-R() * 6) + 's">';
     var k = 2 + Math.floor(R() * 3);
     for (var i = 0; i < k; i++) out += shroom(x + (R() - 0.5) * s * 2.2, y + R() * 6, s * (0.55 + R() * 0.6), col, 0);
     return out + '</g>';
@@ -143,7 +143,7 @@ window.SCENES = SCENES;
   }
 
   function crystals(x, y, s, R) {
-    var out = '<g class="crystal" filter="url(#fGlowS)" style="animation-delay:' + n(-R() * 8) + 's">';
+    var out = '<g class="crystal" style="animation-delay:' + n(-R() * 8) + 's">' + halo(x, y - s * 0.45, s * 1.1, s * 0.9, '#b892ea', 0.8);
     var k = 3 + Math.floor(R() * 2);
     for (var i = 0; i < k; i++) {
       var cx = x + (i - k / 2) * s * 0.35 + (R() - 0.5) * 6, h = s * (0.6 + R() * 0.8), w = s * (0.12 + R() * 0.08);
@@ -159,10 +159,9 @@ window.SCENES = SCENES;
   function eyes(x, y, col, delay, dur, extra) {
     return '<g class="eyes egg' + (extra ? ' extra' : '') + '" data-egg="eyes" style="animation-delay:' + delay + 's;animation-duration:' + dur + 's">' +
       '<rect x="' + (x - 22) + '" y="' + (y - 14) + '" width="44" height="28" fill="transparent"/>' +
-      '<g filter="url(#fGlowS)">' +
+      halo(x, y, 26, 12, col, 0.9) +
       '<ellipse cx="' + (x - 7) + '" cy="' + y + '" rx="4.6" ry="2.5" fill="' + col + '"/>' +
       '<ellipse cx="' + (x + 7) + '" cy="' + y + '" rx="4.6" ry="2.5" fill="' + col + '"/>' +
-      '</g>' +
       '<ellipse cx="' + (x - 7) + '" cy="' + y + '" rx=".8" ry="2.2" fill="#070b09"/>' +
       '<ellipse cx="' + (x + 7) + '" cy="' + y + '" rx=".8" ry="2.2" fill="#070b09"/>' +
       '</g>';
@@ -186,7 +185,7 @@ window.SCENES = SCENES;
     s += '<path d="M-44-20Q-20-34 0-26Q20-18 40-30L42-6Q10 4-42 2Z" fill="#2d4a3a" opacity=".85"/>';
     s += '<path d="M-8-180L22-168L18-160Q4-170-10-168Z" fill="#365244" opacity=".9"/>';
     for (var i = 0; i < 5; i++) {
-      s += '<text x="' + n((R() - 0.5) * 6) + '" y="' + (-142 + i * 25) + '" font-size="21" text-anchor="middle" fill="#C9A35A" filter="url(#fGlowS)" ' +
+      s += '<text x="' + n((R() - 0.5) * 6) + '" y="' + (-142 + i * 25) + '" font-size="21" text-anchor="middle" fill="#C9A35A" stroke="#C9A35A" stroke-opacity=".28" stroke-width="5" paint-order="stroke" ' +
         'style="font-family:' + RUNE_FONT.replace(/'/g, '&#39;') + ';animation-delay:' + n(-R() * 5) + 's">' + pick(R, RUNES) + '</text>';
     }
     return s + '</g>';
@@ -203,7 +202,7 @@ window.SCENES = SCENES;
       '<path d="M-16-6C-22-20-14-34 0-36C6-44 16-46 22-40L33-37L22-33C22-22 14-10 0-6Z" fill="#030504"/>' +
       '<path d="M-12-20C-4-29 8-29 13-22" fill="none" stroke="#2a3138" stroke-width="1.3" opacity=".7"/>' +
       '<path d="M-3-7L-5 2M4-8L4 2" stroke="#030504" stroke-width="1.8" stroke-linecap="round"/>' +
-      '<circle class="perch-eye" cx="15" cy="-38" r="1.7" fill="' + eye + '" filter="url(#fGlowS)" style="animation-delay:' + delay + 's"/>' +
+      '<g class="perch-eye" style="animation-delay:' + delay + 's">' + halo(15, -38, 7, 6, eye, 1) + '<circle cx="15" cy="-38" r="1.7" fill="' + eye + '"/></g>' +
       '</g></g>';
   }
 
@@ -217,7 +216,7 @@ window.SCENES = SCENES;
     [-58, -120, -182].forEach(function (cy, k) {
       s += '<path d="M-27 ' + (cy + 27) + 'Q-32 ' + cy + ' -25 ' + (cy - 25) + 'L25 ' + (cy - 25) + 'Q32 ' + cy + ' 27 ' + (cy + 27) + 'Z" fill="' + wood2 + '" stroke="' + cut + '" stroke-width="2"/>';
       s += '<path d="M-20 ' + (cy - 14) + 'L-4 ' + (cy - 8) + 'M20 ' + (cy - 14) + 'L4 ' + (cy - 8) + '" stroke="' + cut + '" stroke-width="2.5" stroke-linecap="round"/>';
-      s += '<g class="t-eye" style="animation-delay:' + n(-R() * 5) + 's" filter="url(#fGlowS)">' +
+      s += '<g class="t-eye" style="animation-delay:' + n(-R() * 5) + 's">' + halo(-11, cy - 2, 14, 8, '#b3263f', 0.9) + halo(11, cy - 2, 14, 8, '#b3263f', 0.9) +
         '<path d="M-18 ' + (cy - 5) + 'L-5 ' + (cy - 2) + 'L-17 ' + (cy + 1) + 'Z" fill="#b3263f"/>' +
         '<path d="M18 ' + (cy - 5) + 'L5 ' + (cy - 2) + 'L17 ' + (cy + 1) + 'Z" fill="#b3263f"/></g>';
       if (k === 0) s += '<path d="M-15 ' + (cy + 10) + 'L-10 ' + (cy + 18) + 'L-5 ' + (cy + 10) + 'L0 ' + (cy + 18) + 'L5 ' + (cy + 10) + 'L10 ' + (cy + 18) + 'L15 ' + (cy + 10) + '" fill="none" stroke="' + cut + '" stroke-width="2.2" stroke-linejoin="round"/>';
@@ -227,7 +226,7 @@ window.SCENES = SCENES;
     s += '<path d="M-10-266Q-22-282-36-300M-28-290Q-40-292-46-304M-30-294Q-28-306-32-316M10-266Q22-282 36-300M28-290Q40-292 46-304M30-294Q28-306 32-316" stroke="' + bone + '" stroke-width="3.2" fill="none" stroke-linecap="round" opacity=".85"/>';
     s += '<path d="M-14-236Q-18-266 0-272Q18-266 14-236Q8-224 0-218Q-8-224-14-236Z" fill="' + bone + '" opacity=".88"/>';
     s += '<ellipse cx="-6" cy="-250" rx="4" ry="5" fill="' + cut + '"/><ellipse cx="6" cy="-250" rx="4" ry="5" fill="' + cut + '"/>';
-    s += '<g class="t-eye" filter="url(#fGlowS)"><circle cx="-6" cy="-249" r="1.4" fill="#e0344f"/><circle cx="6" cy="-249" r="1.4" fill="#e0344f"/></g>';
+    s += '<g class="t-eye">' + halo(0, -249, 16, 8, '#e0344f', 0.9) + '<circle cx="-6" cy="-249" r="1.4" fill="#e0344f"/><circle cx="6" cy="-249" r="1.4" fill="#e0344f"/></g>';
     s += '<path d="M-2-238L0-230L2-238Z" fill="' + cut + '"/>';
     [[-36, 50], [-22, 72], [24, 60], [38, 44]].forEach(function (h, k) {
       var hx = h[0], top = n(-296 + Math.abs(hx) * 0.2), len = h[1];
@@ -245,7 +244,9 @@ window.SCENES = SCENES;
   function groundSigil(x, y) {
     var p = [];
     for (var k = 0; k < 7; k++) { var a = (k * 3 * 360 / 7 - 90) * Math.PI / 180; p.push(n(Math.cos(a) * 104) + ',' + n(Math.sin(a) * 104)); }
-    return '<g transform="translate(' + x + ' ' + y + ') scale(1 .28)"><g class="sigil-ring" filter="url(#fGlowS)">' +
+    return '<g transform="translate(' + x + ' ' + y + ') scale(1 .28)"><g class="sigil-ring">' +
+      '<circle r="125" fill="none" stroke="#d8304f" stroke-opacity=".18" stroke-width="14"/>' +
+      '<polygon points="' + p.join(' ') + '" fill="none" stroke="#d8304f" stroke-opacity=".16" stroke-width="10"/>' +
       '<circle r="125" fill="none" stroke="#8A1F3D" stroke-width="2.5"/>' +
       '<circle r="108" fill="none" stroke="#8A1F3D" stroke-width="1.5" stroke-dasharray="10 6 2 6"/>' +
       '<polygon points="' + p.join(' ') + '" fill="none" stroke="#b3263f" stroke-width="1.8"/>' +
@@ -261,8 +262,10 @@ window.SCENES = SCENES;
     'M0 0Q4-2 2-6Q-3-9-7-3Q-10 4-3 9Q6 13 11 4Q14-6 6-12'                    // спираль
   ];
   function treeSigil(x, y, k, delay, dur) {
-    return '<g class="tsigil" style="animation-delay:' + delay + 's;animation-duration:' + dur + 's" filter="url(#fGlowS)">' +
-      '<path d="' + SIGILS[k % SIGILS.length] + '" transform="translate(' + n(x) + ' ' + n(y) + ')" fill="none" stroke="#c2304d" stroke-width="1.7" stroke-linecap="round"/></g>';
+    var t = ' transform="translate(' + n(x) + ' ' + n(y) + ')"';
+    return '<g class="tsigil" style="animation-delay:' + delay + 's;animation-duration:' + dur + 's">' + halo(x, y, 30, 30, '#8A1F3D', 0.7) +
+      '<path d="' + SIGILS[k % SIGILS.length] + '"' + t + ' fill="none" stroke="#d8304f" stroke-opacity=".3" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="' + SIGILS[k % SIGILS.length] + '"' + t + ' fill="none" stroke="#c2304d" stroke-width="1.7" stroke-linecap="round"/></g>';
   }
 
   // Фигурка из веток на нитке; (x, y) — где нитка привязана
@@ -301,8 +304,18 @@ window.SCENES = SCENES;
     return '<g class="bigeyes" filter="url(#fGlowL)">' + eye(-1) + eye(1) + '</g>';
   }
 
+  // Ореол вместо фильтра размытия: обычный градиент, браузеру почти ничего не стоит
+  var HALO = { '#C9A35A': 'hGold', '#e2c47e': 'hGold', '#8A1F3D': 'hCrimson', '#b3263f': 'hCrimson', '#e0344f': 'hCrimson', '#b5d6c2': 'hMist', '#9fe0bd': 'hTeal', '#b892ea': 'hViolet' };
+  function halo(x, y, rx, ry, col, op) {
+    return '<ellipse cx="' + n(x) + '" cy="' + n(y) + '" rx="' + n(rx) + '" ry="' + n(ry) + '" fill="url(#' + (HALO[col] || 'hGold') + ')" opacity="' + (op || 1) + '"/>';
+  }
+  function haloGrad(id, c) {
+    return '<radialGradient id="' + id + '"><stop offset="0" stop-color="' + c + '" stop-opacity=".75"/><stop offset=".35" stop-color="' + c + '" stop-opacity=".3"/><stop offset="1" stop-color="' + c + '" stop-opacity="0"/></radialGradient>';
+  }
+
   function defs() {
     return '<defs>' +
+      haloGrad('hGold', '#e8c77a') + haloGrad('hCrimson', '#d8304f') + haloGrad('hMist', '#c4e3d0') + haloGrad('hTeal', '#9fe0bd') + haloGrad('hViolet', '#b892ea') +
       '<linearGradient id="fSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2f27"/><stop offset=".5" stop-color="#14221d"/><stop offset="1" stop-color="#0b120f"/></linearGradient>' +
       '<radialGradient id="fGlow" cx=".82" cy=".1" r=".6"><stop offset="0" stop-color="#C9A35A" stop-opacity=".28"/><stop offset=".4" stop-color="#C9A35A" stop-opacity=".07"/><stop offset="1" stop-color="#C9A35A" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="fHaze" cx=".25" cy=".65" r=".6"><stop offset="0" stop-color="#563478" stop-opacity=".38"/><stop offset="1" stop-color="#563478" stop-opacity="0"/></radialGradient>' +
@@ -322,146 +335,146 @@ window.SCENES = SCENES;
   // просвет в кронах, через который видно луну
   function moonGap(d) { return function (cx) { return Math.abs(cx - 1405) < d; }; }
 
-  // Каждый слой — отдельный <svg>: браузер двигает их видеокартой и не перерисовывает весь лес каждый кадр
-  function svg(cls, depth) {
-    return '<svg class="fl' + (cls ? ' ' + cls : '') + '"' + (depth ? ' data-depth="' + depth + '"' : '') +
+  // Каждый кусок леса — отдельный <svg>. Неподвижное браузер рисует один раз,
+  // а слои глубины (div.layer) двигает видеокарта — без перерисовки каждый кадр.
+  function svg(cls, extra) {
+    return '<svg class="fl' + (cls ? ' ' + cls : '') + '"' + (extra || '') +
       ' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+  }
+  function layer(depth, parts) {
+    return '<div class="layer" data-depth="' + depth + '" style="--d:' + depth + '">' +
+      parts.map(function (p) { return svg(p[0], p[2]) + p[1] + '</svg>'; }).join('') + '</div>';
   }
 
   function buildForest() {
-    var R = seeded(20261126);
-    var i, x, w, s = svg('sky') + defs();
+    var R = seeded(20261126), R2 = seeded(777);
+    var i, x, w, s = '';
 
     // небо и свечение
-    s += '<rect width="' + W + '" height="' + H + '" fill="url(#fSky)"/>' +
+    s += svg('') + defs() +
+      '<rect width="' + W + '" height="' + H + '" fill="url(#fSky)"/>' +
       '<rect width="' + W + '" height="' + H + '" fill="url(#fGlow)"/>' +
       '<rect width="' + W + '" height="' + H + '" fill="url(#fHaze)"/>' +
-      '<rect width="' + W + '" height="' + H + '" fill="url(#fHaze2)"/>';
+      '<rect width="' + W + '" height="' + H + '" fill="url(#fHaze2)"/></svg>';
 
     // звёзды и луна
-    s += '</svg>' + svg('layer', 0.02);
+    var stars = '';
     for (i = 0; i < 34; i++) {
-      s += '<circle class="star" cx="' + n(R() * W) + '" cy="' + n(R() * 280) + '" r="' + n(0.6 + R() * 1.2) + '" fill="#efe6cf" style="animation-delay:' + n(-R() * 4) + 's;animation-duration:' + n(3 + R() * 4) + 's"/>';
+      stars += '<circle class="star" cx="' + n(R() * W) + '" cy="' + n(R() * 280) + '" r="' + n(0.6 + R() * 1.2) + '" fill="#efe6cf" style="animation-delay:' + n(-R() * 4) + 's;animation-duration:' + n(3 + R() * 4) + 's"/>';
     }
-    s += '<g class="egg" data-egg="moon" transform="translate(1405 128)">' +
+    var moon = '<g class="egg" data-egg="moon" transform="translate(1405 128)">' +
       '<circle r="70" fill="transparent"/>' +
       '<circle r="58" fill="none" stroke="#C9A35A" stroke-opacity=".18" stroke-width="1"/>' +
       '<circle r="66" fill="none" stroke="#C9A35A" stroke-opacity=".1" stroke-width="1" stroke-dasharray="2 6"/>' +
       '<g filter="url(#fGlowL)"><circle r="36" fill="#e9e2cf" mask="url(#fMoonMask)"/></g>' +
       '</g>';
-    s += '</svg>';
+    s += layer(0.02, [['', stars], ['', moon]]);
 
     // лучи света сквозь кроны
-    s += svg('rays');
+    var rays = '';
     for (i = 0; i < 7; i++) {
       var tx = 1080 + i * 70 + R() * 40, tw = 30 + R() * 60, bx = tx - 520 - R() * 380, bw = tw * (3 + R() * 2);
-      s += '<polygon points="' + n(tx) + ',-20 ' + n(tx + tw) + ',-20 ' + n(bx + bw) + ',' + H + ' ' + n(bx) + ',' + H + '" fill="url(#fRay)" opacity="' + n(0.45 + R() * 0.5) + '"/>';
+      rays += '<polygon points="' + n(tx) + ',-20 ' + n(tx + tw) + ',-20 ' + n(bx + bw) + ',' + H + ' ' + n(bx) + ',' + H + '" fill="url(#fRay)" opacity="' + n(0.45 + R() * 0.5) + '"/>';
     }
-    s += '</svg>';
+    s += svg('rays') + rays + '</svg>';
 
-    // дальние деревья в дымке
-    s += svg('layer', 0.06) + '<g filter="url(#fBlur)" opacity=".8">';
+    // дальние деревья в дымке и существа между ними
+    var far = '<g filter="url(#fBlur)" opacity=".8">';
     for (i = 0; i < 26; i++) {
       x = i * 64 + R() * 40 - 20; w = 10 + R() * 14;
-      s += trunk(x, 800 + R() * 40, -20, w, (R() - 0.5) * 22, '#1f332a');
+      far += trunk(x, 800 + R() * 40, -20, w, (R() - 0.5) * 22, '#1f332a');
     }
-    s += canopy(30, -30, 110, 40, 95, '#18281f', R, moonGap(150));
-    s += '</g>' + silhouette(250, 805, 1, -8) + silhouette(1330, 790, 0.82, -31) + '</svg>';
+    far += canopy(30, -30, 110, 40, 95, '#18281f', R, moonGap(150)) + '</g>';
+    s += layer(0.06, [['', far], ['', silhouette(250, 805, 1, -8) + silhouette(1330, 790, 0.82, -31)]]);
 
-    // туман и существа в глубине
-    s += svg('fog');
+    // туман
+    var fog = '';
     for (i = 0; i < 6; i++) {
-      s += '<ellipse cx="' + n(R() * W) + '" cy="' + n(560 + R() * 200) + '" rx="' + n(300 + R() * 260) + '" ry="' + n(60 + R() * 60) + '" fill="url(#' + (i % 2 ? 'fFogV' : 'fFogG') + ')"/>';
+      fog += '<ellipse cx="' + n(R() * W) + '" cy="' + n(560 + R() * 200) + '" rx="' + n(300 + R() * 260) + '" ry="' + n(60 + R() * 60) + '" fill="url(#' + (i % 2 ? 'fFogV' : 'fFogG') + ')"/>';
     }
-    s += '</svg>';
+    s += svg('fog') + fog + '</svg>';
 
-    // средние деревья, глаза и рунный камень
-    s += svg('layer', 0.13);
-    var midCol = '#122019', R2 = seeded(777), midTrees = [];
+    // средние деревья (неподвижное) и глаза, знаки, вороны, камень (анимированное)
+    var midCol = '#122019', midTrees = [], mid = '', midAnim = '';
     for (i = 0; i < 11; i++) {
       x = 70 + i * 148 + R() * 60; w = 26 + R() * 22;
       var base = 865 + R() * 25, bend = (R() - 0.5) * 30;
       midTrees.push(x);
-      s += trunk(x, base, -20, w, bend, midCol) + roots(x, base, w, midCol, R);
+      mid += trunk(x, base, -20, w, bend, midCol) + roots(x, base, w, midCol, R);
       for (var b = 0; b < 3; b++) {
         var side = R() < 0.5 ? -1 : 1;
-        s += branch(x + side * w * 0.2, 160 + R() * 360, 70 + R() * 130, side > 0 ? -40 + R() * 30 : -140 - R() * 30, 3 + R() * 4, midCol, R);
+        mid += branch(x + side * w * 0.2, 160 + R() * 360, 70 + R() * 130, side > 0 ? -40 + R() * 30 : -140 - R() * 30, 3 + R() * 4, midCol, R);
       }
       // знаки на стволах
-      if (i % 2 === 0) s += treeSigil(x + bend * 0.8, 430 + R2() * 220, i / 2, n(-R2() * 13), n(11 + R2() * 9));
+      if (i % 2 === 0) midAnim += treeSigil(x + bend * 0.8, 430 + R2() * 220, i / 2, n(-R2() * 13), n(11 + R2() * 9));
     }
-    s += canopy(70, -30, 110, 28, 70, '#0f1a15', R, moonGap(160));
-    s += eyes(90, 470, '#C9A35A', -2, 19) + eyes(330, 700, '#8A1F3D', -9, 23) + eyes(1260, 610, '#C9A35A', -14, 21) +
+    mid += canopy(70, -30, 110, 28, 70, '#0f1a15', R, moonGap(160));
+    midAnim += eyes(90, 470, '#C9A35A', -2, 19) + eyes(330, 700, '#8A1F3D', -9, 23) + eyes(1260, 610, '#C9A35A', -14, 21) +
       eyes(1490, 540, '#b5d6c2', -5, 27) + eyes(720, 660, '#8A1F3D', -17, 31) + eyes(1000, 720, '#C9A35A', -24, 29);
     [[95, 760, '#8A1F3D'], [520, 560, '#C9A35A'], [880, 600, '#8A1F3D'], [1120, 690, '#b5d6c2'], [1380, 560, '#8A1F3D'],
       [600, 770, '#C9A35A'], [1545, 700, '#8A1F3D'], [260, 450, '#b5d6c2'], [1180, 470, '#C9A35A'], [430, 800, '#8A1F3D']].forEach(function (e) {
-      s += eyes(e[0], e[1], e[2], 0, 1, true);
+      midAnim += eyes(e[0], e[1], e[2], 0, 1, true);
     });
     // ветка с вороном почти посередине (её видно и на телефоне)
-    var tx = midTrees.reduce(function (a, c) { return Math.abs(c - 1010) < Math.abs(a - 1010) ? c : a; });
-    s += branch(tx - 8, 300, 160, -170, 6, midCol, R2) + perchedRaven(tx - 86, 278, 0.75, true, '#8A1F3D', -7);
-    s += stickWard(640, 40, 230, 0.8);
-    s += runeStone(1440, 880, R) + perchedRaven(1432, 702, 0.9, true, '#C9A35A', -11);
-    s += '</svg>';
+    var bx2 = midTrees.reduce(function (a, c) { return Math.abs(c - 1010) < Math.abs(a - 1010) ? c : a; });
+    mid += branch(bx2 - 8, 300, 160, -170, 6, midCol, R2);
+    midAnim += perchedRaven(bx2 - 86, 278, 0.75, true, '#8A1F3D', -7) + stickWard(640, 40, 230, 0.8);
+    midAnim += runeStone(1440, 880, R) + perchedRaven(1432, 702, 0.9, true, '#C9A35A', -11);
+    s += layer(0.13, [['', mid], ['', midAnim]]);
 
-    s += svg('fog slow');
+    var fog2 = '';
     for (i = 0; i < 5; i++) {
-      s += '<ellipse cx="' + n(R() * W) + '" cy="' + n(820 + R() * 120) + '" rx="' + n(360 + R() * 300) + '" ry="' + n(50 + R() * 50) + '" fill="url(#' + (i % 2 ? 'fFogG' : 'fFogV') + ')"/>';
+      fog2 += '<ellipse cx="' + n(R() * W) + '" cy="' + n(820 + R() * 120) + '" rx="' + n(360 + R() * 300) + '" ry="' + n(50 + R() * 50) + '" fill="url(#' + (i % 2 ? 'fFogG' : 'fFogV') + ')"/>';
     }
-    s += '</svg>';
+    s += svg('fog slow') + fog2 + '</svg>';
 
-    // земля: мох, папоротники, грибы, цветы, кристаллы
-    s += svg('layer', 0.2);
-    s += '<path d="M0 868C200 838 380 888 600 866C820 846 1000 890 1200 864C1380 846 1500 874 1600 856L1600 1000L0 1000Z" fill="#0c1611"/>';
-    s += '<path d="M0 868C200 838 380 888 600 866C820 846 1000 890 1200 864C1380 846 1500 874 1600 856" fill="none" stroke="#2d4a3a" stroke-width="3" opacity=".55"/>';
-    for (i = 0; i < 26; i++) s += fern(R() * W, 880 + R() * 70, 40 + R() * 55, pick(R, ['#1F352D', '#2a4538', '#365244']), R);
+    // земля: мох, папоротники, цветы (неподвижное); грибы, кристаллы, круг, тотем (анимированное)
+    var ground = '<path d="M0 868C200 838 380 888 600 866C820 846 1000 890 1200 864C1380 846 1500 874 1600 856L1600 1000L0 1000Z" fill="#0c1611"/>' +
+      '<path d="M0 868C200 838 380 888 600 866C820 846 1000 890 1200 864C1380 846 1500 874 1600 856" fill="none" stroke="#2d4a3a" stroke-width="3" opacity=".55"/>';
+    var groundAnim = '';
+    for (i = 0; i < 26; i++) ground += fern(R() * W, 880 + R() * 70, 40 + R() * 55, pick(R, ['#1F352D', '#2a4538', '#365244']), R);
     var shroomCols = ['#9fe0bd', '#b892ea', '#e2c47e'];
     [[120, 905], [420, 935], [610, 900], [905, 940], [1180, 915], [1350, 950], [1530, 920]].forEach(function (p, k) {
-      s += shroomCluster(p[0], p[1], 14 + R() * 8, shroomCols[k % 3], R);
+      groundAnim += shroomCluster(p[0], p[1], 14 + R() * 8, shroomCols[k % 3], R);
     });
-    for (i = 0; i < 22; i++) s += flower(R() * W, 900 + R() * 80, 6 + R() * 5, R);
-    s += crystals(1520, 905, 54, R) + crystals(70, 945, 44, R) + crystals(1330, 960, 30, R);
-    s += groundSigil(160, 930) + totem(160, 912, R2);
-    s += '</svg>';
+    for (i = 0; i < 22; i++) ground += flower(R() * W, 900 + R() * 80, 6 + R() * 5, R);
+    groundAnim += crystals(1520, 905, 54, R) + crystals(70, 945, 44, R) + crystals(1330, 960, 30, R);
+    groundAnim += groundSigil(160, 930) + totem(160, 912, R2);
+    s += layer(0.2, [['', ground], ['', groundAnim]]);
 
-    // ближние огромные деревья, ветви и лианы по краям
-    s += svg('layer', 0.32);
-    var near = '#070c0a';
-    s += trunk(40, 1000, -30, 175, 26, near) + roots(40, 1000, 175, near, R);
-    s += trunk(1565, 1000, -30, 160, -24, near) + roots(1565, 1000, 160, near, R);
-    s += '<g class="sway" style="transform-origin:110px 200px">' +
-      branch(100, 200, 420, -12, 15, near, R) + branch(90, 420, 300, 8, 10, near, R);
+    // ближние огромные деревья; ветви с лианами качаются отдельными слоями
+    var near = '#070c0a', nearBack = '', swayL = '', swayR = '', nearFront = '';
+    nearBack += trunk(40, 1000, -30, 175, 26, near) + roots(40, 1000, 175, near, R);
+    nearBack += trunk(1565, 1000, -30, 160, -24, near) + roots(1565, 1000, 160, near, R);
+    swayL += branch(100, 200, 420, -12, 15, near, R) + branch(90, 420, 300, 8, 10, near, R);
     for (i = 0; i < 7; i++) {
       x = 160 + i * 52 + R() * 20;
       var vy = 175 + (x - 100) * -0.2;
-      s += '<path d="M' + n(x) + ' ' + n(vy) + ' q' + n((R() - 0.5) * 30) + ' ' + n(60 + R() * 60) + ' ' + n((R() - 0.5) * 12) + ' ' + n(100 + R() * 130) + '" stroke="#1F352D" stroke-width="' + n(1.5 + R() * 2) + '" fill="none" opacity=".75"/>';
+      swayL += '<path d="M' + n(x) + ' ' + n(vy) + ' q' + n((R() - 0.5) * 30) + ' ' + n(60 + R() * 60) + ' ' + n((R() - 0.5) * 12) + ' ' + n(100 + R() * 130) + '" stroke="#1F352D" stroke-width="' + n(1.5 + R() * 2) + '" fill="none" opacity=".75"/>';
     }
-    s += stickWard(462, 116, 110, 1) + perchedRaven(326, 121, 1.25, false, '#8A1F3D', -5);
-    s += '</g>';
-    s += '<g class="sway r" style="transform-origin:1500px 240px">' +
-      branch(1505, 240, 380, -168, 14, near, R) + branch(1520, 470, 260, 172, 9, near, R);
+    swayL += stickWard(462, 116, 110, 1) + perchedRaven(326, 121, 1.25, false, '#8A1F3D', -5);
+    swayR += branch(1505, 240, 380, -168, 14, near, R) + branch(1520, 470, 260, 172, 9, near, R);
     for (i = 0; i < 6; i++) {
       x = 1440 - i * 50 - R() * 20;
       var vy2 = 230 + (1505 - x) * -0.2;
-      s += '<path d="M' + n(x) + ' ' + n(vy2) + ' q' + n((R() - 0.5) * 30) + ' ' + n(60 + R() * 60) + ' ' + n((R() - 0.5) * 12) + ' ' + n(90 + R() * 120) + '" stroke="#1F352D" stroke-width="' + n(1.5 + R() * 2) + '" fill="none" opacity=".75"/>';
+      swayR += '<path d="M' + n(x) + ' ' + n(vy2) + ' q' + n((R() - 0.5) * 30) + ' ' + n(60 + R() * 60) + ' ' + n((R() - 0.5) * 12) + ' ' + n(90 + R() * 120) + '" stroke="#1F352D" stroke-width="' + n(1.5 + R() * 2) + '" fill="none" opacity=".75"/>';
     }
-    s += boneCharm(1189, 164, 120) + perchedRaven(1319, 167, 1.2, true, '#C9A35A', -9);
-    s += '</g>';
-    s += canopy(60, -60, 25, 40, 90, '#060a08', R, moonGap(190)) + canopy(110, 15, 70, 9, 24, '#060a08', R, moonGap(175));
-    for (i = 0; i < 12; i++) s += fern(R() < 0.5 ? R() * 260 : W - R() * 260, 985 + R() * 20, 70 + R() * 50, '#0d1a13', R);
-    s += '</svg>';
+    swayR += boneCharm(1189, 164, 120) + perchedRaven(1319, 167, 1.2, true, '#C9A35A', -9);
+    nearFront += canopy(60, -60, 25, 40, 90, '#060a08', R, moonGap(190)) + canopy(110, 15, 70, 9, 24, '#060a08', R, moonGap(175));
+    for (i = 0; i < 12; i++) nearFront += fern(R() < 0.5 ? R() * 260 : W - R() * 260, 985 + R() * 20, 70 + R() * 50, '#0d1a13', R);
+    s += layer(0.32, [['', nearBack], ['sway', swayL, ' data-ox="110" data-oy="200"'], ['sway r', swayR, ' data-ox="1500" data-oy="240"'], ['', nearFront]]);
 
     // затемнение и огромные глаза по бокам и за блоками (событие hush)
     s += svg('top') + '<rect class="veil" width="' + W + '" height="' + H + '" fill="#020403"/>' +
-      bigEyes(130, 340) + bigEyes(1470, 360) + bigEyes(800, 720);
-    s += '<rect width="' + W + '" height="' + H + '" fill="url(#fVignette)" pointer-events="none"/>';
-    return s + '</svg>';
+      bigEyes(130, 340) + bigEyes(1470, 360) + bigEyes(800, 720) +
+      '<rect width="' + W + '" height="' + H + '" fill="url(#fVignette)" pointer-events="none"/></svg>';
+    return s;
   }
 
   // Магический круг за аватаркой
   function circleSVG() {
-    var i, a, s = '<svg viewBox="-135 -135 270 270" aria-hidden="true">';
-    s += '<g class="fc-outer">' +
+    var VB = ' viewBox="-135 -135 270 270" aria-hidden="true">';
+    var i, a, s = '<svg class="fc-outer"' + VB +
       '<circle r="128" fill="none" stroke="#C9A35A" stroke-opacity=".38" stroke-width="1"/>' +
       '<circle r="114" fill="none" stroke="#C9A35A" stroke-opacity=".28" stroke-width=".8"/>';
     for (i = 0; i < 24; i++) {
@@ -473,14 +486,14 @@ window.SCENES = SCENES;
       var r1 = i % 6 === 0 ? 128 : 131;
       s += '<line x1="' + n(Math.cos(a) * r1) + '" y1="' + n(Math.sin(a) * r1) + '" x2="' + n(Math.cos(a) * 134) + '" y2="' + n(Math.sin(a) * 134) + '" stroke="#C9A35A" stroke-opacity=".35" stroke-width=".8"/>';
     }
-    s += '</g><g class="fc-mid">';
+    s += '</svg><svg class="fc-mid"' + VB;
     function tri(rot) {
       var p = [];
       for (var k = 0; k < 3; k++) { var t = (rot + k * 120 - 90) * Math.PI / 180; p.push(n(Math.cos(t) * 100) + ',' + n(Math.sin(t) * 100)); }
       return '<polygon points="' + p.join(' ') + '" fill="none" stroke="#9b77cc" stroke-opacity=".5" stroke-width="1"/>';
     }
     s += tri(0) + tri(180) + '<circle r="100" fill="none" stroke="#8A1F3D" stroke-opacity=".45" stroke-width="1" stroke-dasharray="6 4 1 4"/>';
-    s += '</g><g class="fc-inner">' + '<circle r="84" fill="none" stroke="#8FA39A" stroke-opacity=".35" stroke-width="1" stroke-dasharray="1 6"/>';
+    s += '</svg><svg class="fc-inner"' + VB + '<circle r="84" fill="none" stroke="#8FA39A" stroke-opacity=".35" stroke-width="1" stroke-dasharray="1 6"/>';
     for (i = 0; i < 4; i++) {
       a = i * 90;
       // полумесяцы по сторонам света
@@ -488,7 +501,7 @@ window.SCENES = SCENES;
       // звёздочки между ними
       s += '<g transform="rotate(' + (a + 45) + ') translate(0 -92)"><path d="M0-5L1.2-1.2L5 0L1.2 1.2L0 5L-1.2 1.2L-5 0L-1.2-1.2Z" fill="#C9A35A" fill-opacity=".8"/></g>';
     }
-    return s + '</g></svg>';
+    return s + '</svg>';
   }
 
   /* ---------- светлячки, листья, мотыльки, ворон ---------- */
@@ -633,6 +646,11 @@ window.SCENES = SCENES;
     st.w = window.innerWidth; st.h = window.innerHeight;
     st.c.width = Math.round(st.w * d); st.c.height = Math.round(st.h * d);
     st.g.setTransform(d, 0, 0, d, 0, 0);
+    // оси, вокруг которых качаются ветки, — из координат леса в пиксели экрана
+    var vs = Math.max(st.w / W, st.h / H), ox = (st.w - W * vs) / 2, oy = (st.h - H * vs) / 2;
+    Array.prototype.forEach.call(st.root.querySelectorAll('[data-ox]'), function (el) {
+      el.style.transformOrigin = n(el.getAttribute('data-ox') * vs + ox) + 'px ' + n(el.getAttribute('data-oy') * vs + oy) + 'px';
+    });
     var want = Math.max(18, Math.min(60, Math.round(st.w / 28)));
     if (st.lowQ) want = Math.ceil(want / 2);
     while (st.flies.length < want) st.flies.push(makeFirefly(st.w, st.h));
@@ -659,8 +677,9 @@ window.SCENES = SCENES;
     st.my += (st.ty - st.my) * 0.05;
     st.layers.forEach(function (L) {
       var d = L.depth;
-      var sc = 1 + Math.min(sy, 1600) * d * 0.0005;
-      var v = 'translate(' + n(-st.mx * d * 70) + 'px,' + n(-sy * d * 0.8 - st.my * d * 35) + 'px) scale(' + sc.toFixed(4) + ')';
+      // если браузер умеет сам двигать слои при прокрутке (CSS), скрипт отвечает только за мышь
+      var v = st.cssScroll ? 'translate(' + n(-st.mx * d * 70) + 'px,' + n(-st.my * d * 35) + 'px)' :
+        'translate(' + n(-st.mx * d * 70) + 'px,' + n(-sy * d * 0.8 - st.my * d * 35) + 'px) scale(' + (1 + Math.min(sy, 1600) * d * 0.0005).toFixed(4) + ')';
       if (v !== L.last) { L.el.style.transform = v; L.last = v; } // трогаем только если что-то сдвинулось
     });
   }
@@ -882,6 +901,7 @@ window.SCENES = SCENES;
         layers: Array.prototype.map.call(root.querySelectorAll('.layer'), function (el) { return { el: el, depth: parseFloat(el.getAttribute('data-depth')) }; }),
         spr: [glowSprite('236,208,130'), glowSprite('170,232,180'), glowSprite('196,160,245'), glowSprite('214,60,90')],
         avg: 16, frames: 0, lowQ: false,
+        cssScroll: !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()')),
         flies: [], extra: [], leaves: [], moths: [], ravens: [], glyphs: [], shadow: null,
         mx: 0, my: 0, tx: 0, ty: 0, typed: '', boostUntil: 0, hushUntil: 0, lastEvent: '',
         nextMoth: performance.now() + 4000, nextRaven: performance.now() + 5000, nextGlyph: 0,
@@ -891,7 +911,7 @@ window.SCENES = SCENES;
       for (var i = 0; i < 14; i++) st.leaves.push(makeLeaf(st.w, st.h, true));
 
       st.onResize = function () { resize(); };
-      st.onScroll = function () { if (st.reduce) parallax(); };
+      st.onScroll = function () { if (st.reduce && !st.cssScroll) parallax(); };
       window.addEventListener('resize', st.onResize);
       window.addEventListener('scroll', st.onScroll, { passive: true });
       root.addEventListener('click', onClick);
