@@ -101,7 +101,8 @@ var MEMBERS = [
     ]
   },
   { nick: 'Кислота',  rank: 'founders', roblox: 8360800077, mains: ['Raiquazok', 'Sarchias'],
-    music: { src: 'music/heaven-pierce-her.mp3', title: 'The Fire Is Gone — Heaven Pierce Her' } },
+    avatar: 'img/members/thekucjlota/avatar.jpg',
+    music: { src: 'music/hear-the-siren-song-call-of-death.mp3', title: 'Hear! the Siren Song Call of Death' } },
 
   // ---- Первый состав ----
   { nick: 'DasMotheus', name: 'Макс', rank: 'first', roblox: 4777103475,
@@ -122,8 +123,10 @@ var MEMBERS = [
   // ---- Основной состав ----
   { nick: 'Солди',    rank: 'core', roblox: 3152451005 },
   { nick: 'Патрошка', rank: 'core', roblox: 6003203279, mains: ['Ani', 'Momola', 'Wewuix', 'Militrua', 'Frigilinx'],
-    music: { src: 'music/mogeko-castle.mp3', title: 'Mogeko Castle — Soundtrack' } },
-  { nick: 'Азазель',  rank: 'core', roblox: 5060839528 },
+    avatar: 'img/members/patroshka/avatar.jpg',
+    music: { src: 'music/purgatorygarden-moonshimmeringonthewater.mp3', title: 'MoonShimmeringOnTheWater — PurgatoryGarden' } },
+  { nick: 'Азазель',  rank: 'core', roblox: 5060839528,
+    music: { src: 'music/faouzia-unethical.mp3', title: 'Unethical — Faouzia' } },
   { nick: 'Азраэль',  rank: 'core', roblox: 2957131871 },
   { nick: 'Изума',    rank: 'core', roblox: 2795585946 },
   { nick: 'Лаура',    rank: 'core', roblox: 5041421769 },
