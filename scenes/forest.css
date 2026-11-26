@@ -51,13 +51,13 @@
 
 .forest .fog { animation: fogDrift 70s ease-in-out infinite alternate; will-change: transform; }
 .forest .fog.slow { animation-duration: 110s; animation-direction: alternate-reverse; }
-.forest .rays { transform-origin: 85% 0; animation: rays 17s ease-in-out infinite alternate; will-change: transform, opacity; }
+.forest .rays { transform-origin: 85% 0; mix-blend-mode: screen; animation: rays 17s ease-in-out infinite alternate; will-change: transform, opacity; }
 .forest .sway { will-change: transform; animation: sway 12s ease-in-out infinite alternate; } /* ось качания ставит скрипт */
 .forest .sway.r { animation-duration: 14s; animation-direction: alternate-reverse; }
-/* Постоянные мерцания стоят перерисовки каждый кадр, поэтому мерцает только часть звёзд и рывками-«вспышками» */
-.forest .star { opacity: .55; }
-.forest .star:nth-child(4n) { animation: twinkle 4s steps(6) infinite alternate; }
-.forest .runes text { animation: runeFlicker 5s steps(8) infinite alternate; }
+.forest .star { animation: twinkle 4s ease-in-out infinite alternate; }
+.forest .shroom, .forest .crystal { animation: breathe 6s ease-in-out infinite alternate; }
+.forest .crystal { animation-duration: 8s; }
+.forest .runes text { animation: runeFlicker 5s ease-in-out infinite alternate; }
 .forest .runes.awake text { animation: none; opacity: 1; fill: #f3d58f; }
 .forest .eyes { opacity: 0; transform-box: fill-box; transform-origin: center; animation: eyes 19s infinite; }
 .forest .eyes.shut { animation: none; opacity: .9; transform: scaleY(.08); }
@@ -84,14 +84,14 @@
 .forest .perch { transition: opacity .25s ease; }
 .forest .perch.gone { opacity: 0; pointer-events: none; }
 .forest .perch-body { transform-box: fill-box; transform-origin: 50% 100%; animation: ruffle 14s ease-in-out infinite; }
-.forest .perch-eye { opacity: .85; }
-.forest .t-eye { opacity: .7; }
+.forest .perch-eye { animation: eyeGlow 6s ease-in-out infinite alternate; }
+.forest .t-eye { animation: eyeGlow 3.5s ease-in-out infinite alternate; }
 .forest .ward { transform-box: view-box; animation: pendulum 5.5s ease-in-out infinite alternate; }
 .forest .ward.slow { animation-duration: 7.5s; animation-direction: alternate-reverse; }
 .forest .dangle { transform-box: view-box; animation: pendulum 3.8s ease-in-out infinite alternate; }
 .forest .tsigil { opacity: 0; animation: sigil 13s ease-in-out infinite; }
-.forest .sigil-ring { animation: ringPulse 7s steps(8) infinite alternate; }
-.forest .charm-rune { opacity: .8; }
+.forest .sigil-ring { animation: ringPulse 7s ease-in-out infinite alternate; }
+.forest .charm-rune { animation: runeFlicker 4s ease-in-out infinite alternate; }
 
 @keyframes ruffle {
   0%, 84%, 100% { transform: none; }
@@ -167,7 +167,8 @@
 .scene-forest .pager a,
 .scene-forest .pill,
 .scene-forest .chips li {
-  background: rgba(15, 23, 20, .78);
+  background: rgba(15, 23, 20, .62);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   border: 1px solid rgba(201, 163, 90, .32);
   transition: transform .25s ease, box-shadow .35s ease, border-color .35s ease, color .25s ease;
 }
@@ -188,7 +189,8 @@
 /* ---------- блоки: асимметричные «природные» формы и веточки по углам ---------- */
 .scene-forest .panel {
   position: relative;
-  background: linear-gradient(160deg, rgba(31, 53, 45, .78), rgba(15, 23, 20, .86) 55%, rgba(44, 26, 58, .74));
+  background: linear-gradient(160deg, rgba(31, 53, 45, .6), rgba(15, 23, 20, .74) 55%, rgba(44, 26, 58, .55));
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
   border: 1px solid rgba(201, 163, 90, .26);
   border-radius: 30px 8px 34px 10px / 12px 30px 10px 28px;
   box-shadow: 0 18px 50px rgba(0, 0, 0, .45), inset 0 0 50px rgba(86, 52, 120, .12);
@@ -216,5 +218,15 @@
 .scene-forest .skin-note { color: var(--f-mist); }
 
 /* облегчённый режим: включается сам, если компьютер не успевает */
-.forest.lite .star, .forest.lite .shroom, .forest.lite .crystal, .forest.lite .sway,
-.forest.lite .perch-body, .forest.lite .dangle, .forest.lite .rays { animation: none; }
+.forest.lite .star, .forest.lite .shroom, .forest.lite .crystal, .forest.lite .sway, .forest.lite .rays,
+.forest.lite .perch-body, .forest.lite .perch-eye, .forest.lite .t-eye, .forest.lite .dangle, .forest.lite .ward,
+.forest.lite .runes text, .forest.lite .sigil-ring, .forest.lite .charm-rune { animation: none; }
+.forest.lite .rays { mix-blend-mode: normal; }
+.scene-forest.forest-lite .hero h1 { animation: none; }
+.scene-forest.forest-lite .back, .scene-forest.forest-lite .pager a, .scene-forest.forest-lite .pill, .scene-forest.forest-lite .chips li {
+  -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(15, 23, 20, .82);
+}
+.scene-forest.forest-lite .panel {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: linear-gradient(160deg, rgba(31, 53, 45, .8), rgba(15, 23, 20, .88) 55%, rgba(44, 26, 58, .76));
+}

@@ -642,7 +642,7 @@ window.SCENES = SCENES;
   }
 
   function resize() {
-    var d = Math.min(window.devicePixelRatio || 1, 1.25); // частицы мягкие, высокая чёткость им не нужна, а рисовать в разы дороже
+    var d = st.lowQ ? 1 : Math.min(window.devicePixelRatio || 1, 2); // в облегчённом режиме — без высокой чёткости
     st.w = window.innerWidth; st.h = window.innerHeight;
     st.c.width = Math.round(st.w * d); st.c.height = Math.round(st.h * d);
     st.g.setTransform(d, 0, 0, d, 0, 0);
@@ -659,15 +659,17 @@ window.SCENES = SCENES;
 
   // Если компьютер не успевает (меньше ~40 кадров в секунду), тихо убираем часть эффектов
   function adapt(dt) {
-    if (st.lowQ || dt > 250) return; // длинная пауза — это свёрнутая вкладка, а не тормоза
-    st.avg = st.avg * 0.96 + dt * 0.04;
-    st.frames++;
-    if (st.frames > 150 && st.avg > 24) {
+    if (st.lowQ || dt > 400) return; // длинная пауза — это свёрнутая вкладка, а не тормоза
+    st.avg = st.avg * 0.92 + dt * 0.08;
+    st.measured += dt;
+    if (st.measured > 3000 && st.avg > 24) {
       st.lowQ = true;
       st.flies.length = Math.ceil(st.flies.length / 2);
       st.leaves.length = 8;
       st.tx = st.ty = 0;
       st.root.classList.add('lite');
+      st.stage.classList.add('forest-lite');
+      resize();
     }
   }
 
@@ -691,9 +693,9 @@ window.SCENES = SCENES;
     adapt(dt);
     if (st.meter) st.meter.n++;
     parallax(); // движение за мышью — каждый кадр, это дёшево
-    // частицы медленные, им хватает 30 кадров в секунду: экономим половину работы
+    // в облегчённом режиме частицы рисуются 30 раз в секунду вместо 60
     st.acc += dt;
-    if (st.acc < 30 && st.drawn) { st.raf = window.requestAnimationFrame(frame); return; }
+    if (st.lowQ && st.acc < 30 && st.drawn) { st.raf = window.requestAnimationFrame(frame); return; }
     var k = Math.min(3, st.acc / 16.67 || 1);
     st.acc = 0; st.drawn = true;
     var g = st.g, w = st.w, h = st.h, i;
@@ -905,7 +907,7 @@ window.SCENES = SCENES;
         stage: stage, root: root, c: c, g: c.getContext('2d'), reduce: reduce,
         layers: Array.prototype.map.call(root.querySelectorAll('.layer'), function (el) { return { el: el, depth: parseFloat(el.getAttribute('data-depth')) }; }),
         spr: [glowSprite('236,208,130'), glowSprite('170,232,180'), glowSprite('196,160,245'), glowSprite('214,60,90')],
-        avg: 16, frames: 0, lowQ: false, acc: 0, drawn: false, meter: null,
+        avg: 16, measured: 0, lowQ: false, acc: 0, drawn: false, meter: null,
         cssScroll: !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()')),
         flies: [], extra: [], leaves: [], moths: [], ravens: [], glyphs: [], shadow: null,
         mx: 0, my: 0, tx: 0, ty: 0, typed: '', boostUntil: 0, hushUntil: 0, lastEvent: '',
@@ -968,7 +970,7 @@ window.SCENES = SCENES;
       window.removeEventListener('pointermove', onMouse);
       document.removeEventListener('click', onEmblem);
       document.removeEventListener('keydown', onKey);
-      st.stage.classList.remove('scene-forest');
+      st.stage.classList.remove('scene-forest', 'forest-lite');
       if (st.root.parentNode) st.root.parentNode.removeChild(st.root);
       st = null;
     }
