@@ -184,9 +184,12 @@ window.SCENES = SCENES;
     s += '<path d="M-46-62L-32-150L-8-180L4-176L-18-150L-30-70Z" fill="#26372f"/>';
     s += '<path d="M-44-20Q-20-34 0-26Q20-18 40-30L42-6Q10 4-42 2Z" fill="#2d4a3a" opacity=".85"/>';
     s += '<path d="M-8-180L22-168L18-160Q4-170-10-168Z" fill="#365244" opacity=".9"/>';
+    var STONE = ['ᚹ', 'ᚱ', 'ᚾ', 'ᚨ', 'ᛖ']; // руны загадки, перемешаны
     for (var i = 0; i < 5; i++) {
-      s += '<text x="' + n((R() - 0.5) * 6) + '" y="' + (-142 + i * 25) + '" font-size="21" text-anchor="middle" fill="#C9A35A" stroke="#C9A35A" stroke-opacity=".28" stroke-width="5" paint-order="stroke" ' +
-        'style="font-family:' + RUNE_FONT.replace(/'/g, '&#39;') + ';animation-delay:' + n(-R() * 5) + 's">' + pick(R, RUNES) + '</text>';
+      var ty = -142 + i * 25, tx = n((R() - 0.5) * 6), dl = n(-R() * 5); R();
+      s += '<g class="rune-key" data-ch="' + STONE[i] + '"><rect x="-18" y="' + (ty - 20) + '" width="36" height="25" fill="transparent"/>' +
+        '<text x="' + tx + '" y="' + ty + '" font-size="21" text-anchor="middle" fill="#C9A35A" stroke="#C9A35A" stroke-opacity=".28" stroke-width="5" paint-order="stroke" ' +
+        'style="font-family:' + RUNE_FONT.replace(/'/g, '&#39;') + ';animation-delay:' + dl + 's">' + STONE[i] + '</text></g>';
     }
     return s + '</g>';
   }
@@ -367,7 +370,7 @@ window.SCENES = SCENES;
       '<circle r="70" fill="transparent"/>' +
       '<circle r="58" fill="none" stroke="#C9A35A" stroke-opacity=".18" stroke-width="1"/>' +
       '<circle r="66" fill="none" stroke="#C9A35A" stroke-opacity=".1" stroke-width="1" stroke-dasharray="2 6"/>' +
-      '<g filter="url(#fGlowL)"><circle r="36" fill="#e9e2cf" mask="url(#fMoonMask)"/></g>' +
+      '<g filter="url(#fGlowL)"><circle class="moon-disc" r="36" fill="#e9e2cf" mask="url(#fMoonMask)"/></g>' +
       '</g>';
     s += layer(0.02, [['', stars], ['', moon]]);
 
@@ -468,6 +471,7 @@ window.SCENES = SCENES;
     // затемнение и огромные глаза по бокам и за блоками (событие hush)
     s += svg('top') + '<rect class="veil" width="' + W + '" height="' + H + '" fill="#020403"/>' +
       bigEyes(130, 340) + bigEyes(1470, 360) + bigEyes(800, 720) +
+      '<rect class="blood" width="' + W + '" height="' + H + '" fill="#3d0710"/>' +
       '<rect width="' + W + '" height="' + H + '" fill="url(#fVignette)" pointer-events="none"/></svg>';
     return s;
   }
@@ -645,7 +649,7 @@ window.SCENES = SCENES;
       x: o.x != null ? o.x : (dir < 0 ? st.w + 60 : -60),
       y: o.y != null ? o.y : st.h * (0.08 + Math.random() * 0.25),
       vx: dir * (o.speed || 2.8 + Math.random() * 1.6), vy: o.vy != null ? o.vy : 0.15 + Math.random() * 0.25,
-      ph: Math.random() * 6.28, s: o.s || 15 + Math.random() * 9, dir: dir
+      ph: Math.random() * 6.28, s: o.s || 15 + Math.random() * 9, dir: dir, orbit: o.orbit || null
     });
   }
   // Стая воронов клином
@@ -826,7 +830,7 @@ window.SCENES = SCENES;
       if (a < 0.02) continue;
       g.globalAlpha = a * dim;
       var sz = F.sz * (boost ? 1.4 : 1);
-      g.drawImage(st.spr[F.spr], F.x - sz, F.y - sz, sz * 2, sz * 2);
+      g.drawImage(st.spr[st.bloodUntil > t && F.spr === 0 ? 3 : F.spr], F.x - sz, F.y - sz, sz * 2, sz * 2);
     }
     g.globalCompositeOperation = 'source-over';
 
@@ -863,6 +867,20 @@ window.SCENES = SCENES;
     if (t > st.nextRaven) { spawnRaven(); st.nextRaven = t + 14000 + Math.random() * 16000; }
     for (i = st.ravens.length - 1; i >= 0; i--) {
       var B = st.ravens[i];
+      if (B.orbit) {
+        var O = B.orbit;
+        if (t > O.until) { B.orbit = null; B.vx = B.dir * (3 + Math.random()); B.vy = -0.5 - Math.random(); }
+        else {
+          O.a += O.va * k;
+          var ocx = O.cx != null ? O.cx : st.wx, ocy = O.cy != null ? O.cy : st.wy;
+          var nx = B.x + (ocx + Math.cos(O.a) * O.r - B.x) * Math.min(1, 0.07 * k);
+          B.y += (ocy + Math.sin(O.a) * O.r * O.squash - B.y) * Math.min(1, 0.07 * k);
+          if (Math.abs(nx - B.x) > 0.05) B.dir = nx > B.x ? 1 : -1;
+          B.x = nx; B.ph += 0.22 * k;
+          g.globalAlpha = 0.95; drawRaven(g, B);
+          continue;
+        }
+      }
       B.ph += 0.22 * k; B.x += B.vx * k; B.y += (B.vy + Math.sin(B.ph * 0.5) * 0.3) * k;
       if (B.x < -120 || B.x > w + 120 || B.y < -120 || B.y > h + 120) { st.ravens.splice(i, 1); continue; }
       g.globalAlpha = 0.95; drawRaven(g, B);
@@ -930,18 +948,24 @@ window.SCENES = SCENES;
     var egg = e.target.closest && e.target.closest('[data-egg]');
     if (!egg) return;
     var kind = egg.getAttribute('data-egg');
+    var key = e.target.closest('.rune-key');
+    if (key) { found('runestone'); riddle(key); return; }
     if (kind === 'eyes') {
+      found('eyes');
       egg.classList.add('shut');
       setTimeout(function () { egg.classList.remove('shut'); }, 2600);
       spawnRaven();
     } else if (kind === 'moon') {
       var b = egg.getBoundingClientRect();
       swarm(b.left + b.width / 2, b.top + b.height / 2);
+      found('moon');
     } else if (kind === 'runes') {
+      found('runestone');
       wakeRunes();
     } else if (kind === 'perch') {
       flyOff(egg);
     } else if (kind === 'totem') {
+      found('totem');
       forestEvent('awaken');
     }
   }
@@ -950,14 +974,18 @@ window.SCENES = SCENES;
     if (egg.classList.contains('gone')) return;
     var r = egg.getBoundingClientRect();
     egg.classList.add('gone');
+    found('raven');
     spawnRaven({ x: r.left + r.width / 2, y: r.top + r.height / 2, vy: -1.3, speed: 3, s: Math.max(14, Math.min(30, r.width * 0.4)) });
     setTimeout(function () { egg.classList.remove('gone'); }, 20000);
   }
 
   function onKey(e) {
     if (!e.key || e.key.length !== 1) return;
-    st.typed = (st.typed + e.key.toLowerCase()).slice(-5);
-    if (st.typed === 'lumos' || st.typed === 'дгьщы') { // «lumos», даже если раскладка русская
+    st.typed = (st.typed + e.key.toLowerCase()).slice(-9);
+    if (/(nevermore|тумукьщку)$/.test(st.typed)) { st.typed = ''; nevermore(); return; } // и в русской раскладке
+    if (/(lumos|дгьщы)$/.test(st.typed)) { // «lumos», даже если раскладка русская
+      st.typed = '';
+      found('lumos');
       st.extra = [];
       for (var i = 0; i < 70; i++) st.extra.push(makeFirefly(st.w, st.h));
       st.boostUntil = performance.now() + 12000;
@@ -981,7 +1009,7 @@ window.SCENES = SCENES;
   /* ---------- блуждающий огонёк ---------- */
 
   // Над этим показывается обычный курсор, а огонёк кружит рядом (совпадает с правилами cursor в forest.css)
-  var UI = '.panel, .topbar, .hero-text, a[href], .hero .emblem';
+  var UI = '.panel, .back, .pager a, .hero h1, .hero .real, .hero .eyebrow, .profile-link, .pill, .hero .emblem, .forest-secrets, a[href]';
   function isUI(el) { return !!(el && el.closest && el.closest(UI)); }
 
   function softSprite(rgb, stops) {
@@ -1045,6 +1073,9 @@ window.SCENES = SCENES;
     tg.globalCompositeOperation = 'source-over';
     tg.clearRect(0, 0, D, D);
     var lp = layerPoint(st.wx, st.wy, 0.13), r = R0 / lp.sc;
+    var vs = Math.max(st.w / W, st.h / H), wdx = lp.x - (1010 * vs + (st.w - W * vs) / 2), wdy = lp.y - (770 * vs + (st.h - H * vs) / 2);
+    if (wdx * wdx + wdy * wdy < 90 * 90) { if (!st.watchT) st.watchT = performance.now(); else if (performance.now() - st.watchT > 1200) found('watcher'); }
+    else st.watchT = 0;
     tg.drawImage(st.hiddenImg, lp.x - r, lp.y - r, r * 2, r * 2, 0, 0, D, D);
     tg.globalCompositeOperation = 'destination-in';
     tg.drawImage(st.mask, 0, 0, D, D);
@@ -1077,6 +1108,7 @@ window.SCENES = SCENES;
       var c = document.createElement('canvas');
       c.width = w; c.height = h;
       c.getContext('2d').drawImage(img, 0, 0, w, h);
+      drawRiddleHint(c, w, h);
       st.hiddenImg = c;
     };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(hiddenSVG().replace('<svg ', '<svg width="' + w + '" height="' + h + '" '));
@@ -1124,6 +1156,147 @@ window.SCENES = SCENES;
       dx = st.px - P.x; dy = st.py - P.y;
       if (st.speed > 2.2 && dx * dx + dy * dy < 95 * 95) flyOff(P.el);
     }
+  }
+
+  /* ---------- тайны леса: счётчик, подсказки, кровавая луна, стая, час ведьм ---------- */
+
+  var SECRETS = [
+    ['raven', 'Спугнуть ворона', 'Кто-то сидит на ветках…'],
+    ['eyes', 'Заставить глаза зажмуриться', 'Из темноты на тебя смотрят'],
+    ['moon', 'Выпустить мотыльков из луны', 'Луна полна крыльев'],
+    ['totem', 'Разбудить тотем', 'Старое дерево спит'],
+    ['runestone', 'Коснуться рунного камня', 'Камень помнит руки'],
+    ['watcher', 'Найти того, кто уже рядом', 'Он уже рядом. Посвети'],
+    ['lumos', 'Произнести заклинание света', 'Скажи слово света'],
+    ['nevermore', 'Призвать стаю', 'Скажи то, что каркал ворон'],
+    ['bloodmoon', 'Назвать его по имени', 'Назови его по имени. Руны подскажут'],
+    ['witching', 'Прийти в час ведьм', 'Приходи, когда все спят']
+  ];
+  var STORE = 'cws-forest-secrets';
+  var RIDDLE = ['ᚱ', 'ᚨ', 'ᚹ', 'ᛖ', 'ᚾ']; // RAVEN
+
+  function loadFound() { try { return JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) { return []; } }
+  function saveFound(list) { try { localStorage.setItem(STORE, JSON.stringify(list)); } catch (e) {} }
+
+  function buildSecretsUI(stage) {
+    var box = document.createElement('div');
+    box.className = 'forest-secrets';
+    box.innerHTML = '<button type="button" class="fs-btn" aria-expanded="false"></button><ol class="fs-list"></ol>';
+    stage.appendChild(box);
+    var toast = document.createElement('div');
+    toast.className = 'forest-toast';
+    toast.setAttribute('role', 'status');
+    stage.appendChild(toast);
+    box.querySelector('.fs-btn').addEventListener('click', function () {
+      var open = box.classList.toggle('open');
+      this.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    st.secretsEl = box; st.toastEl = toast;
+    renderSecrets();
+  }
+  function renderSecrets() {
+    var f = loadFound(), box = st.secretsEl;
+    box.querySelector('.fs-btn').textContent = '✦ Тайны леса · ' + f.length + ' / ' + SECRETS.length;
+    box.querySelector('.fs-list').innerHTML = SECRETS.map(function (s) {
+      var ok = f.indexOf(s[0]) >= 0;
+      return '<li class="' + (ok ? 'ok' : '') + '">' + (ok ? '✦ ' + s[1] : '· ' + s[2]) + '</li>';
+    }).join('');
+    box.classList.toggle('all', f.length === SECRETS.length);
+  }
+  function toast(text) {
+    var el = st.toastEl;
+    el.textContent = text;
+    el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+    clearTimeout(st.toastT);
+    st.toastT = setTimeout(function () { el.classList.remove('show'); }, 3600);
+  }
+  function found(id) {
+    if (!st) return;
+    var f = loadFound();
+    if (f.indexOf(id) >= 0) return;
+    f.push(id); saveFound(f); renderSecrets();
+    var s = SECRETS.filter(function (x) { return x[0] === id; })[0];
+    toast(f.length === SECRETS.length ? '✦ Все тайны леса открыты. Лес признал тебя ✦' : '✦ Тайна найдена: ' + s[1] + ' (' + f.length + '/' + SECRETS.length + ')');
+  }
+
+  // nevermore: стая слетается и кружит вокруг огонька
+  function nevermore() {
+    found('nevermore');
+    var until = performance.now() + 5500;
+    for (var i = 0; i < 14; i++) {
+      var left = Math.random() < 0.5;
+      spawnRaven({ x: left ? -60 : st.w + 60, y: Math.random() * st.h * 0.7, s: 12 + Math.random() * 9,
+        orbit: { a: Math.random() * 6.28, va: 0.035 + Math.random() * 0.025, r: 70 + Math.random() * 110, squash: 0.6, until: until + Math.random() * 1200 } });
+    }
+  }
+
+  // Руническая загадка на камне: руны RAVEN по порядку
+  function riddle(key) {
+    var stone = st.root.querySelector('.runes');
+    var ch = key.getAttribute('data-ch');
+    if (ch === RIDDLE[st.seq.length]) {
+      st.seq.push(ch); key.classList.add('lit');
+      if (st.seq.length === RIDDLE.length) { st.seq = []; setTimeout(resetRiddle, 1500); bloodMoon(); }
+    } else {
+      st.seq = [];
+      stone.classList.add('wrong');
+      setTimeout(function () { stone.classList.remove('wrong'); resetRiddle(); }, 600);
+    }
+  }
+  function resetRiddle() {
+    if (!st) return;
+    Array.prototype.forEach.call(st.root.querySelectorAll('.rune-key.lit'), function (el) { el.classList.remove('lit'); });
+  }
+
+  // Кровавая луна: луна краснеет, лес темнеет багровым, вороны кружат у луны, все глаза открыты
+  function bloodMoon() {
+    found('bloodmoon');
+    var dur = 60000, until = performance.now() + dur;
+    st.root.classList.add('bloodmoon'); st.stage.classList.add('bloodmoon');
+    st.bloodUntil = until;
+    clearTimeout(st.bloodT);
+    st.bloodT = setTimeout(function () { if (!st) return; st.root.classList.remove('bloodmoon'); st.stage.classList.remove('bloodmoon'); }, dur);
+    var mb = st.root.querySelector('[data-egg="moon"]').getBoundingClientRect();
+    var mx = mb.left + mb.width / 2, my = mb.top + mb.height / 2;
+    for (var i = 0; i < 9; i++) {
+      spawnRaven({ x: Math.random() < 0.5 ? -60 : st.w + 60, y: Math.random() * st.h * 0.4, s: 13 + Math.random() * 8,
+        orbit: { cx: mx, cy: my, a: i * 0.7, va: 0.012 + Math.random() * 0.01, r: 90 + i * 16, squash: 0.45, until: until } });
+    }
+    forestEvent('watchers');
+    toast('✦ Взошла кровавая луна ✦');
+  }
+
+  // Час ведьм: с полуночи до 4 утра лес темнее и глаз больше, а в 3 часа ночи луна сама становится кровавой
+  function witchingHour() {
+    var hr = new Date().getHours();
+    if (hr >= 4) return;
+    st.root.classList.add('witching');
+    setTimeout(function () {
+      if (!st) return;
+      found('witching');
+      if (hr === 3) { st.root.classList.add('bloodmoon'); st.stage.classList.add('bloodmoon'); toast('✦ Три часа ночи. Лес не спит ✦'); }
+    }, 2500);
+  }
+
+  // Подсказка к загадке — видна только в свете огонька, рядом с рунным камнем
+  function drawRiddleHint(c, w, h) {
+    var vs = Math.max(w / W, h / H), ox = (w - W * vs) / 2, oy = (h - H * vs) / 2;
+    var g = c.getContext('2d'), x = 1440 * vs + ox, y = 640 * vs + oy;
+    var draw = function () {
+      g.save();
+      g.textAlign = 'center';
+      g.shadowColor = 'rgba(232,199,122,.9)'; g.shadowBlur = 10;
+      g.fillStyle = '#e8c77a';
+      g.font = Math.round(26 * vs) + "px 'Noto Sans Runic', 'Segoe UI Historic', serif";
+      g.fillText(RIDDLE.join(' '), x, y);
+      g.shadowColor = 'rgba(196,176,230,.8)';
+      g.fillStyle = '#d8d2c5';
+      g.font = 'italic ' + Math.round(17 * vs) + "px Georgia, 'Times New Roman', serif";
+      g.fillText('назови его по имени', x, y + 26 * vs);
+      g.restore();
+    };
+    if (document.fonts && document.fonts.load) document.fonts.load("26px 'Noto Sans Runic'", RIDDLE.join('')).then(draw, draw);
+    else draw();
   }
 
   /* ---------- подключение к сайту ---------- */
@@ -1191,6 +1364,9 @@ window.SCENES = SCENES;
         st.raf = window.requestAnimationFrame(frame);
       }
       requestAnimationFrame(function () { root.classList.add('on'); });
+      st.seq = []; st.bloodUntil = 0;
+      buildSecretsUI(stage);
+      witchingHour();
 
       // Счётчик кадров для проверки: добавь к адресу ?fps, например index.html?fps#m/DasMotheus
       // (?fps&full — то же, но облегчённый режим не включится никогда)
@@ -1227,6 +1403,9 @@ window.SCENES = SCENES;
       if (!st) return;
       window.cancelAnimationFrame(st.raf);
       if (st.meter) { clearInterval(st.meterT); st.meter.el.remove(); }
+      clearTimeout(st.bloodT); clearTimeout(st.toastT);
+      st.secretsEl.remove(); st.toastEl.remove();
+      st.stage.classList.remove('bloodmoon');
       clearTimeout(st.flareT);
       window.removeEventListener('resize', st.onResize);
       window.removeEventListener('scroll', st.onScroll);

@@ -107,11 +107,58 @@
 
 /* ---------- огонёк вместо курсора, глаза и вороны ---------- */
 .scene-forest.wisp-on, .scene-forest.wisp-on .forest .egg { cursor: none; }
-.scene-forest.wisp-on .panel, .scene-forest.wisp-on .topbar, .scene-forest.wisp-on .hero-text { cursor: auto; }
-.scene-forest.wisp-on a[href], .scene-forest.wisp-on .hero .emblem { cursor: pointer; }
+/* обычный курсор — только над самими надписями и кнопками, а не над пустыми коробками вокруг них */
+.scene-forest .hero h1, .scene-forest .hero .real, .scene-forest .hero .eyebrow { width: fit-content; margin-left: auto; margin-right: auto; }
+.scene-forest.wisp-on .panel, .scene-forest.wisp-on .back, .scene-forest.wisp-on .pager a, .scene-forest.wisp-on .hero h1,
+.scene-forest.wisp-on .hero .real, .scene-forest.wisp-on .hero .eyebrow, .scene-forest.wisp-on .pill { cursor: auto; }
+.scene-forest.wisp-on a[href], .scene-forest.wisp-on .hero .emblem, .scene-forest.wisp-on .forest-secrets .fs-btn { cursor: pointer; }
 .forest .perch-face { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .22s ease; }
 .forest .perch-face.turned { transform: scaleX(-1); }
 .forest .pupil { transition: transform .25s ease-out; }
+
+/* ---------- тайны леса ---------- */
+.forest .rune-key { cursor: inherit; }
+.forest .rune-key.lit text { animation: none; opacity: 1; fill: #ffe39a; stroke-opacity: .6; }
+.forest .runes.wrong text { animation: none; opacity: 1; fill: #e0344f; stroke: #e0344f; }
+.forest .moon-disc { transition: fill 3s ease; }
+.forest.bloodmoon .moon-disc { fill: #c8283f; }
+.forest .blood { opacity: 0; pointer-events: none; transition: opacity 3s ease; }
+.forest.bloodmoon .blood { opacity: .38; }
+.forest.bloodmoon .eyes { animation-duration: 7s !important; }
+.scene-forest.bloodmoon .forest-circle { filter: drop-shadow(0 0 6px #c22a45) drop-shadow(0 0 18px #8A1F3D); }
+.scene-forest.bloodmoon .hero h1::before { text-shadow: 0 0 18px rgba(200, 40, 63, .7), 0 0 40px rgba(138, 31, 61, .7); }
+.forest.witching .veil { opacity: .3; }
+.forest.witching .eyes { animation-duration: 9s !important; }
+
+.forest-secrets {
+  position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 20;
+  font-family: var(--font-body); font-size: 14px; color: var(--f-cream);
+}
+.forest-secrets .fs-btn {
+  font: inherit; color: var(--f-gold); cursor: pointer; padding: 6px 12px;
+  background: rgba(15, 23, 20, .72); border: 1px solid rgba(201, 163, 90, .35); border-radius: 12px 4px 12px 4px;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: box-shadow .3s ease, border-color .3s ease;
+}
+.forest-secrets .fs-btn:hover, .forest-secrets.open .fs-btn { border-color: rgba(201, 163, 90, .8); box-shadow: 0 0 14px rgba(201, 163, 90, .3), 0 0 26px rgba(86, 52, 120, .4); }
+.forest-secrets.all .fs-btn { color: #ffe39a; box-shadow: 0 0 16px rgba(201, 163, 90, .5); }
+.forest-secrets .fs-list {
+  display: none; margin: 0 0 8px; padding: 10px 14px 10px 14px; list-style: none; min-width: 260px; max-width: min(340px, 80vw);
+  position: absolute; left: 0; bottom: 100%;
+  background: rgba(15, 23, 20, .88); border: 1px solid rgba(86, 52, 120, .6); border-radius: 14px 4px 14px 4px;
+}
+.forest-secrets.open .fs-list { display: block; }
+.forest-secrets .fs-list li { padding: 3px 0; color: var(--f-mist); font-style: italic; opacity: .75; }
+.forest-secrets .fs-list li.ok { color: var(--f-gold); font-style: normal; opacity: 1; }
+.forest-toast {
+  position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom, 0px)); z-index: 21; pointer-events: none;
+  transform: translate(-50%, 20px); opacity: 0; transition: opacity .5s ease, transform .5s ease;
+  padding: 10px 18px; max-width: 90vw; text-align: center;
+  font-family: 'Kurale', Georgia, serif; font-size: 16px; color: #ffe39a;
+  background: rgba(15, 23, 20, .9); border: 1px solid rgba(201, 163, 90, .6); border-radius: 16px 4px 16px 4px;
+  box-shadow: 0 0 22px rgba(201, 163, 90, .35), 0 0 40px rgba(86, 52, 120, .45);
+}
+.forest-toast.show { opacity: 1; transform: translate(-50%, 0); }
 
 /* ---------- события леса ---------- */
 .forest .eyes.extra { animation: none; opacity: 0; transition: opacity .8s ease; }
