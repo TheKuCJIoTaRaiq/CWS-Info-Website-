@@ -108,6 +108,7 @@ var MEMBERS = [
   { nick: 'DasMotheus', name: 'Макс', rank: 'first', roblox: 4777103475,
     colors: ['#365244', '#C9A35A'],
     scene: 'forest',
+    music: { src: 'music/trobar-de-morte-summoning-the-gods.mp3', title: 'Summoning the Gods — Trobar de Morte' },
     avatar: 'img/members/dasmotheus/avatar.webp',
     gallery: [
       { src: 'img/members/dasmotheus/art-1.webp', ratio: 0.774, alt: 'Арт: ворон с красным глазом на фоне луны' },
