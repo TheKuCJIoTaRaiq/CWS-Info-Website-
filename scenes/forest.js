@@ -162,8 +162,8 @@ window.SCENES = SCENES;
       halo(x, y, 26, 12, col, 0.9) +
       '<ellipse cx="' + (x - 7) + '" cy="' + y + '" rx="4.6" ry="2.5" fill="' + col + '"/>' +
       '<ellipse cx="' + (x + 7) + '" cy="' + y + '" rx="4.6" ry="2.5" fill="' + col + '"/>' +
-      '<ellipse cx="' + (x - 7) + '" cy="' + y + '" rx=".8" ry="2.2" fill="#070b09"/>' +
-      '<ellipse cx="' + (x + 7) + '" cy="' + y + '" rx=".8" ry="2.2" fill="#070b09"/>' +
+      '<ellipse class="pupil" cx="' + (x - 7) + '" cy="' + y + '" rx=".8" ry="2.2" fill="#070b09"/>' +
+      '<ellipse class="pupil" cx="' + (x + 7) + '" cy="' + y + '" rx=".8" ry="2.2" fill="#070b09"/>' +
       '</g>';
   }
 
@@ -195,15 +195,15 @@ window.SCENES = SCENES;
 
   // Сидящий ворон; (x, y) — где лапы, flip — смотрит влево. Если кликнуть — улетит и потом вернётся
   function perchedRaven(x, y, sc, flip, eye, delay) {
-    return '<g class="perch egg" data-egg="perch" transform="translate(' + x + ' ' + y + ') scale(' + (flip ? -sc : sc) + ' ' + sc + ')">' +
-      '<rect x="-36" y="-52" width="74" height="58" fill="transparent"/>' +
+    return '<g class="perch egg" data-egg="perch" data-flip="' + (flip ? 1 : 0) + '" transform="translate(' + x + ' ' + y + ') scale(' + (flip ? -sc : sc) + ' ' + sc + ')">' +
+      '<g class="perch-face"><rect x="-36" y="-52" width="74" height="58" fill="transparent"/>' +
       '<g class="perch-body" style="animation-delay:' + delay + 's">' +
       '<path d="M-13-8L-34 5L-30 10L-7-2Z" fill="#030504"/>' +
       '<path d="M-16-6C-22-20-14-34 0-36C6-44 16-46 22-40L33-37L22-33C22-22 14-10 0-6Z" fill="#030504"/>' +
       '<path d="M-12-20C-4-29 8-29 13-22" fill="none" stroke="#2a3138" stroke-width="1.3" opacity=".7"/>' +
       '<path d="M-3-7L-5 2M4-8L4 2" stroke="#030504" stroke-width="1.8" stroke-linecap="round"/>' +
       '<g class="perch-eye" style="animation-delay:' + delay + 's">' + halo(15, -38, 7, 6, eye, 1) + '<circle cx="15" cy="-38" r="1.7" fill="' + eye + '"/></g>' +
-      '</g></g>';
+      '</g></g></g>';
   }
 
   // Резной тотем: три лика с горящими глазами, олений череп с рогами, перья и кости на нитках, ворон наверху
@@ -348,6 +348,7 @@ window.SCENES = SCENES;
 
   function buildForest() {
     var R = seeded(20261126), R2 = seeded(777);
+    TREES = [];
     var i, x, w, s = '';
 
     // небо и свечение
@@ -399,7 +400,7 @@ window.SCENES = SCENES;
     for (i = 0; i < 11; i++) {
       x = 70 + i * 148 + R() * 60; w = 26 + R() * 22;
       var base = 865 + R() * 25, bend = (R() - 0.5) * 30;
-      midTrees.push(x);
+      midTrees.push(x); TREES.push({ x: x + bend * 0.8, w: w });
       mid += trunk(x, base, -20, w, bend, midCol) + roots(x, base, w, midCol, R);
       for (var b = 0; b < 3; b++) {
         var side = R() < 0.5 ? -1 : 1;
@@ -469,6 +470,85 @@ window.SCENES = SCENES;
       bigEyes(130, 340) + bigEyes(1470, 360) + bigEyes(800, 720) +
       '<rect width="' + W + '" height="' + H + '" fill="url(#fVignette)" pointer-events="none"/></svg>';
     return s;
+  }
+
+  /* ---------- то, что видно только в свете огонька ---------- */
+
+  var TREES = []; // где стоят средние деревья (заполняет buildForest)
+  // Руны, нарисованные линиями: в картинке-«тайнике» веб-шрифты недоступны
+  var RUNEP = [
+    'M0-9V9M0-9L6-4M0-3L6 2', 'M-3-9V9M-3-9L4-3L4 9', 'M-3-9V9M-3-5L3 0L-3 5', 'M-3-9V9M-3-9L4-5L-3 0L4 9',
+    'M4-9L-3 0L4 9', 'M-5-9L5 9M5-9L-5 9', 'M-3-9V9M-3-9L4-5L-3-1', 'M0-9V9M-5-9L0-3L5-9', 'M-4-9V9M4-9V9M-4-3L4 3',
+    'M-5 9V-9L0-3L5-9V9', 'M0-9V9M0-9L6-3', 'M0-9L-6 0L0 9L6 0Z', 'M-5-9L5 9V-9L-5 9Z', 'M-5 9L0 2L5 9M0 2L-5-4L0-9L5-4Z'
+  ];
+  function runeColumn(x, y, count, col, seed) {
+    var s = '';
+    for (var i = 0; i < count; i++) {
+      s += '<path d="' + RUNEP[(seed * 7 + i * 5) % RUNEP.length] + '" transform="translate(' + n(x) + ' ' + (y + i * 26) + ')" stroke="' + col + '" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    }
+    return '<g filter="url(#hGlow)">' + s + '</g>';
+  }
+  function claws(x, y) {
+    var s = '';
+    for (var j = 0; j < 3; j++) s += '<path d="M' + n(x - 10 + j * 9) + ' ' + (y - 34) + 'q7 32-2 68" stroke="#c22a45" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+    return '<g filter="url(#hGlow)" opacity=".9">' + s + '</g>';
+  }
+  function barkFace(x, y) {
+    return '<g filter="url(#hGlow)" opacity=".85">' +
+      '<ellipse cx="' + n(x - 9) + '" cy="' + y + '" rx="6" ry="8" fill="#050605" stroke="#9b77cc" stroke-width="1.6"/>' +
+      '<ellipse cx="' + n(x + 9) + '" cy="' + y + '" rx="6" ry="8" fill="#050605" stroke="#9b77cc" stroke-width="1.6"/>' +
+      '<circle cx="' + n(x - 9) + '" cy="' + (y + 1) + '" r="1.6" fill="#e0344f"/><circle cx="' + n(x + 9) + '" cy="' + (y + 1) + '" r="1.6" fill="#e0344f"/>' +
+      '<path d="M' + n(x - 12) + ' ' + (y + 22) + 'Q' + n(x) + ' ' + (y + 34) + ' ' + n(x + 12) + ' ' + (y + 22) + 'Q' + n(x) + ' ' + (y + 27) + ' ' + n(x - 12) + ' ' + (y + 22) + 'Z" fill="#050605" stroke="#9b77cc" stroke-width="1.2"/>' +
+      '</g>';
+  }
+  function whisper(x, y, text, rot, size, col) {
+    return '<text x="' + x + '" y="' + y + '" transform="rotate(' + rot + ' ' + x + ' ' + y + ')" text-anchor="middle" font-family="Georgia, \'Times New Roman\', serif" font-style="italic" font-size="' + size + '" fill="' + col + '" opacity=".85" filter="url(#hGlow)">' + text + '</text>';
+  }
+  function manyEyed(x, y) {
+    var s = '<g transform="translate(' + x + ' ' + y + ')">' +
+      '<path d="M-22 0C-26-90-30-170-18-230Q0-262 18-230C30-170 26-90 22 0Z" fill="#020302" opacity=".92"/>' +
+      '<path d="M-10-246q-16-30-40-40M-26-270q-6-14-20-18M10-246q16-30 40-40M26-270q6-14 20-18" stroke="#020302" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M-18-200q-22 60-14 170M18-200q22 60 14 170" stroke="#020302" stroke-width="5" fill="none" stroke-linecap="round"/>';
+    [[-7, -236], [7, -236], [0, -222], [-10, -208], [10, -208], [0, -194], [-6, -180], [6, -180]].forEach(function (e) {
+      s += '<ellipse cx="' + e[0] + '" cy="' + e[1] + '" rx="2.6" ry="1.5" fill="#e0344f" filter="url(#hGlow)"/>';
+    });
+    return s + '</g>';
+  }
+  function footprints(x0, y0, x1, y1, count) {
+    var s = '';
+    for (var i = 0; i < count; i++) {
+      var t = i / (count - 1), x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t + (i % 2 ? 8 : -8);
+      s += '<g transform="translate(' + n(x) + ' ' + n(y) + ') rotate(80)" fill="#8A1F3D">' +
+        '<ellipse rx="5" ry="6"/><ellipse cx="-6" cy="-9" rx="1.8" ry="3.4" transform="rotate(-20 -6 -9)"/><ellipse cx="0" cy="-11" rx="1.8" ry="3.6"/><ellipse cx="6" cy="-9" rx="1.8" ry="3.4" transform="rotate(20 6 -9)"/></g>';
+    }
+    return '<g opacity=".8" filter="url(#hGlow)">' + s + '</g>';
+  }
+  function hiddenSigil(x, y) {
+    var s = '<g transform="translate(' + x + ' ' + y + ') scale(1 .24)" fill="none" stroke="#9b77cc" stroke-width="3" filter="url(#hGlow)">' +
+      '<circle r="190"/><circle r="160" stroke-dasharray="14 8"/>';
+    for (var k = 0; k < 5; k++) {
+      var a = (k * 144 - 90) * Math.PI / 180, b = ((k + 1) * 144 - 90) * Math.PI / 180;
+      s += '<path d="M' + n(Math.cos(a) * 150) + ' ' + n(Math.sin(a) * 150) + 'L' + n(Math.cos(b) * 150) + ' ' + n(Math.sin(b) * 150) + '"/>';
+    }
+    return s + '</g>';
+  }
+  function hiddenSVG() {
+    var T = TREES, s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice">' +
+      '<defs><filter id="hGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+    [[1, 250, '#e8c77a'], [3, 300, '#b892ea'], [6, 230, '#e8c77a'], [9, 280, '#b892ea']].forEach(function (c, k) {
+      if (T[c[0]]) s += runeColumn(T[c[0]].x, c[1], 6, c[2], k + 1);
+    });
+    if (T[2]) s += claws(T[2].x, 620);
+    if (T[8]) s += claws(T[8].x + 4, 560);
+    if (T[5]) s += barkFace(T[5].x, 420);
+    if (T[10]) s += barkFace(T[10].x, 520);
+    if (T[0]) s += barkFace(T[0].x, 600);
+    s += whisper(300, 360, 'не оборачивайся', -4, 24, '#d8d2c5');
+    s += whisper(800, 640, 'лес помнит тебя', 0, 26, '#c4b0e6');
+    s += whisper(1290, 300, 'вороны всё видят', 3, 24, '#d8d2c5');
+    s += whisper(1000, 560, 'он уже рядом', -2, 22, '#e0344f');
+    s += hiddenSigil(800, 948) + footprints(330, 975, 1260, 945, 14) + manyEyed(1010, 880);
+    return s + '</svg>';
   }
 
   // Магический круг за аватаркой
@@ -721,8 +801,12 @@ window.SCENES = SCENES;
       if (S.x - S.r > w) st.shadow = null;
     }
 
-    // светлячки (во время затишья почти гаснут, от тени разлетаются)
     var boost = st.boostUntil > t, dim = st.hushUntil > t ? 0.25 : 1;
+    moveWisp(t, k);
+    drawReveal(g, dim);
+    track(t);
+
+    // светлячки (во время затишья почти гаснут, от тени разлетаются, к огоньку тянутся)
     g.globalCompositeOperation = 'lighter';
     var list = boost ? st.flies.concat(st.extra) : st.flies;
     for (i = 0; i < list.length; i++) {
@@ -733,6 +817,8 @@ window.SCENES = SCENES;
       if (st.shadow && Math.abs(F.x - st.shadow.x) < st.shadow.r * 0.7 && Math.abs(F.y - st.shadow.y) < st.shadow.r * 0.7) {
         F.vx += (F.x > st.shadow.x ? 0.12 : -0.12) * k; F.vy += (F.y > st.shadow.y ? 0.08 : -0.08) * k;
       }
+      var fdx = st.wx - F.x, fdy = st.wy - F.y, fd = Math.sqrt(fdx * fdx + fdy * fdy);
+      if (fd < 190 && fd > 30) { F.vx += fdx / fd * 0.025 * k; F.vy += fdy / fd * 0.025 * k; }
       F.x += F.vx * k; F.y += F.vy * k;
       if (F.x < -20) F.x = w + 20; if (F.x > w + 20) F.x = -20;
       if (F.y < h * 0.15) F.vy += 0.02; if (F.y > h + 10) F.y = h * 0.3;
@@ -781,6 +867,8 @@ window.SCENES = SCENES;
       if (B.x < -120 || B.x > w + 120 || B.y < -120 || B.y > h + 120) { st.ravens.splice(i, 1); continue; }
       g.globalAlpha = 0.95; drawRaven(g, B);
     }
+
+    drawWisp(g, k, dim);
 
     // случайные события: в лесу никогда не знаешь, что будет дальше
     if (t > st.nextEvent) {
@@ -851,16 +939,21 @@ window.SCENES = SCENES;
       swarm(b.left + b.width / 2, b.top + b.height / 2);
     } else if (kind === 'runes') {
       wakeRunes();
-    } else if (kind === 'perch') {                    // ворон взлетает с ветки и через 20 секунд возвращается
-      if (egg.classList.contains('gone')) return;
-      var r = egg.getBoundingClientRect();
-      egg.classList.add('gone');
-      spawnRaven({ x: r.left + r.width / 2, y: r.top + r.height / 2, vy: -1.3, speed: 3, s: Math.max(14, Math.min(30, r.width * 0.4)) });
-      setTimeout(function () { egg.classList.remove('gone'); }, 20000);
+    } else if (kind === 'perch') {
+      flyOff(egg);
     } else if (kind === 'totem') {
       forestEvent('awaken');
     }
   }
+  // Ворон взлетает с ветки и через 20 секунд возвращается
+  function flyOff(egg) {
+    if (egg.classList.contains('gone')) return;
+    var r = egg.getBoundingClientRect();
+    egg.classList.add('gone');
+    spawnRaven({ x: r.left + r.width / 2, y: r.top + r.height / 2, vy: -1.3, speed: 3, s: Math.max(14, Math.min(30, r.width * 0.4)) });
+    setTimeout(function () { egg.classList.remove('gone'); }, 20000);
+  }
+
   function onKey(e) {
     if (!e.key || e.key.length !== 1) return;
     st.typed = (st.typed + e.key.toLowerCase()).slice(-5);
@@ -874,9 +967,150 @@ window.SCENES = SCENES;
     if (e.target.closest && e.target.closest('.hero .emblem')) { wakeRunes(); }
   }
   function onMouse(e) {
-    if (st.lowQ) return;
-    st.tx = (e.clientX / st.w - 0.5) * 2;
-    st.ty = (e.clientY / st.h - 0.5) * 2;
+    var now = performance.now();
+    if (st.px != null) st.speed = Math.sqrt(Math.pow(e.clientX - st.px, 2) + Math.pow(e.clientY - st.py, 2)) / Math.max(8, now - st.pt);
+    st.px = e.clientX; st.py = e.clientY; st.pt = now; st.active = now; st.moved = true;
+    st.overEgg = !!(e.target && e.target.closest && e.target.closest('[data-egg]'));
+    if (!st.lowQ) {
+      st.tx = (e.clientX / st.w - 0.5) * 2;
+      st.ty = (e.clientY / st.h - 0.5) * 2;
+    }
+  }
+
+  /* ---------- блуждающий огонёк ---------- */
+
+  function softSprite(rgb, stops) {
+    var c = document.createElement('canvas');
+    c.width = c.height = 256;
+    var g = c.getContext('2d'), gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    stops.forEach(function (s) { gr.addColorStop(s[0], 'rgba(' + rgb + ',' + s[1] + ')'); });
+    g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+    return c;
+  }
+
+  function moveWisp(t, k) {
+    // без мыши (или на телефоне, пока не коснулись) огонёк сам блуждает по лесу
+    var idle = !st.active || t - st.active > 5000;
+    var gx = idle ? st.w * (0.5 + 0.3 * Math.sin(t / 5200)) : st.px;
+    var gy = idle ? st.h * (0.34 + 0.14 * Math.sin(t / 3700 + 1)) : st.py;
+    var ease = Math.min(1, (idle ? 0.015 : 0.2) * k);
+    var ox = st.wx, oy = st.wy;
+    st.wx += (gx - st.wx) * ease;
+    st.wy += (gy - st.wy) * ease + Math.sin(t / 420) * 0.25 * k;
+    var mv = Math.abs(st.wx - ox) + Math.abs(st.wy - oy);
+    var emit = Math.min(4, mv * 0.25) + (Math.random() < 0.15 ? 1 : 0);
+    for (var i = 0; i < emit && st.sparks.length < 140; i++) {
+      st.sparks.push({ x: st.wx + (Math.random() - 0.5) * 8, y: st.wy + (Math.random() - 0.5) * 8,
+        vx: (Math.random() - 0.5) * 0.5, vy: -0.15 - Math.random() * 0.45, life: 0, max: 35 + Math.random() * 40, s: 2 + Math.random() * 3,
+        spr: Math.random() < 0.7 ? 0 : 1 });
+    }
+  }
+
+  // Где точка экрана находится в «скрытом» слое (он двигается вместе со средними деревьями)
+  function layerPoint(sx, sy, d) {
+    var y0 = window.scrollY || 0, ox = st.w * 0.5, oy = st.h * 0.7;
+    var jx = -st.mx * d * 70, jy = -st.my * d * 35;
+    if (st.cssScroll) {
+      var p = Math.min(Math.max(y0 / 1000, 0), 1), sc = 1 + p * d * 0.5, ty = -p * d * 800;
+      return { x: (sx - ox) / sc + ox - jx, y: (sy - ty - oy) / sc + oy - jy, sc: sc };
+    }
+    var sc2 = 1 + Math.min(y0, 1600) * d * 0.0005;
+    return { x: (sx - ox - jx) / sc2 + ox, y: (sy - oy - jy + y0 * d * 0.8) / sc2 + oy, sc: sc2 };
+  }
+
+  function drawReveal(g, dim) {
+    var R0 = st.overEgg ? 175 : 150, D = R0 * 2;
+    // тёплый свет вокруг огонька
+    g.globalCompositeOperation = 'lighter';
+    g.globalAlpha = (st.overEgg ? 0.75 : 0.5) * dim;
+    g.drawImage(st.light, st.wx - R0 * 1.3, st.wy - R0 * 1.3, R0 * 2.6, R0 * 2.6);
+    g.globalCompositeOperation = 'source-over';
+    // спрятанное: вырезаем кусок вокруг огонька и мягко гасим к краям
+    if (!st.hiddenImg) return;
+    var tg = st.tmpG;
+    if (st.tmp.width !== D) { st.tmp.width = st.tmp.height = D; }
+    tg.globalCompositeOperation = 'source-over';
+    tg.clearRect(0, 0, D, D);
+    var lp = layerPoint(st.wx, st.wy, 0.13), r = R0 / lp.sc;
+    tg.drawImage(st.hiddenImg, lp.x - r, lp.y - r, r * 2, r * 2, 0, 0, D, D);
+    tg.globalCompositeOperation = 'destination-in';
+    tg.drawImage(st.mask, 0, 0, D, D);
+    g.globalAlpha = 0.95 * dim;
+    g.drawImage(st.tmp, st.wx - R0, st.wy - R0);
+  }
+
+  function drawWisp(g, k, dim) {
+    g.globalCompositeOperation = 'lighter';
+    for (var i = st.sparks.length - 1; i >= 0; i--) {
+      var S = st.sparks[i];
+      S.life += k; S.x += S.vx * k; S.y += S.vy * k;
+      if (S.life > S.max) { st.sparks.splice(i, 1); continue; }
+      g.globalAlpha = (1 - S.life / S.max) * 0.9;
+      g.drawImage(st.spr[S.spr], S.x - S.s * 2, S.y - S.s * 2, S.s * 4, S.s * 4);
+    }
+    var pulse = 1 + Math.sin(performance.now() / 260) * 0.12 + (st.overEgg ? 0.35 : 0);
+    g.globalAlpha = 0.9;
+    g.drawImage(st.spr[1], st.wx - 26 * pulse, st.wy - 26 * pulse, 52 * pulse, 52 * pulse);
+    g.globalAlpha = 1;
+    g.drawImage(st.spr[0], st.wx - 11 * pulse, st.wy - 11 * pulse, 22 * pulse, 22 * pulse);
+    g.globalCompositeOperation = 'source-over';
+  }
+
+  // Рисуем тайник в картинку один раз (и заново при смене размера окна)
+  function renderHidden() {
+    var w = st.w, h = st.h, img = new Image(), mine = st;
+    img.onload = function () {
+      if (st !== mine) return;
+      var c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      st.hiddenImg = c;
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(hiddenSVG().replace('<svg ', '<svg width="' + w + '" height="' + h + '" '));
+  }
+
+  /* ---------- глаза следят, вороны оборачиваются ---------- */
+
+  function cacheTargets(t) {
+    st.cacheT = t;
+    st.eyeC = Array.prototype.map.call(st.root.querySelectorAll('.eyes'), function (el) {
+      var b = el.getBoundingClientRect();
+      return { el: el, x: b.left + b.width / 2, y: b.top + b.height / 2, p: el.querySelectorAll('.pupil') };
+    });
+    st.perchC = Array.prototype.map.call(st.root.querySelectorAll('.perch'), function (el) {
+      var b = el.getBoundingClientRect();
+      return { el: el, x: b.left + b.width / 2, y: b.top + b.height / 2, flip: el.getAttribute('data-flip') === '1', face: el.querySelector('.perch-face'), turned: false };
+    });
+  }
+
+  function track(t) {
+    if (t - st.trackT < 60) return;
+    st.trackT = t;
+    if (!st.eyeC || t - st.cacheT > 800) cacheTargets(t);
+    var i, E, dx, dy, d;
+    // глаза: зрачки смотрят на огонёк, а если он подлетел близко — глаза прячутся
+    for (i = 0; i < st.eyeC.length; i++) {
+      E = st.eyeC[i];
+      dx = st.wx - E.x; dy = st.wy - E.y; d = Math.sqrt(dx * dx + dy * dy) || 1;
+      if (d < 115 && !E.el.classList.contains('flee')) {
+        (function (el) { el.classList.add('flee'); setTimeout(function () { el.classList.remove('flee'); }, 4000); })(E.el);
+      }
+      if (st.moved) {
+        var v = 'translate(' + n(dx / d * 1.5) + 'px,' + n(dy / d * 0.9) + 'px)';
+        E.p[0].style.transform = v; E.p[1].style.transform = v;
+      }
+    }
+    if (!st.moved || st.px == null) return;
+    st.moved = false;
+    // вороны: поворачиваются к курсору, а от резкого движения рядом взлетают
+    for (i = 0; i < st.perchC.length; i++) {
+      var P = st.perchC[i];
+      if (P.el.classList.contains('gone')) continue;
+      var wantLeft = st.px < P.x, turned = wantLeft !== P.flip;
+      if (turned !== P.turned) { P.turned = turned; P.face.classList.toggle('turned', turned); }
+      dx = st.px - P.x; dy = st.py - P.y;
+      if (st.speed > 2.2 && dx * dx + dy * dy < 95 * 95) flyOff(P.el);
+    }
   }
 
   /* ---------- подключение к сайту ---------- */
@@ -914,12 +1148,19 @@ window.SCENES = SCENES;
         flies: [], extra: [], leaves: [], moths: [], ravens: [], glyphs: [], shadow: null,
         mx: 0, my: 0, tx: 0, ty: 0, typed: '', boostUntil: 0, hushUntil: 0, lastEvent: '',
         nextMoth: performance.now() + 4000, nextRaven: performance.now() + 5000, nextGlyph: 0,
-        nextEvent: performance.now() + 12000 + Math.random() * 8000
+        nextEvent: performance.now() + 12000 + Math.random() * 8000,
+        wx: window.innerWidth * 0.5, wy: window.innerHeight * 0.3, px: null, py: null, pt: 0, speed: 0, active: 0, moved: false,
+        overEgg: false, sparks: [], trackT: 0, cacheT: 0, eyeC: null, perchC: null, hiddenImg: null,
+        light: softSprite('236,208,130', [[0, 0.32], [0.35, 0.12], [1, 0]]),
+        mask: softSprite('0,0,0', [[0, 1], [0.55, 0.85], [1, 0]]),
+        tmp: document.createElement('canvas')
       };
+      st.tmpG = st.tmp.getContext('2d');
       resize();
       for (var i = 0; i < 14; i++) st.leaves.push(makeLeaf(st.w, st.h, true));
 
-      st.onResize = function () { resize(); };
+      renderHidden();
+      st.onResize = function () { resize(); st.eyeC = null; clearTimeout(st.hidT); st.hidT = setTimeout(renderHidden, 300); };
       st.onScroll = function () { if (st.reduce && !st.cssScroll) parallax(); };
       window.addEventListener('resize', st.onResize);
       window.addEventListener('scroll', st.onScroll, { passive: true });
@@ -928,6 +1169,8 @@ window.SCENES = SCENES;
       document.addEventListener('keydown', onKey);
       if (!reduce) {
         window.addEventListener('pointermove', onMouse);
+        window.addEventListener('pointerdown', onMouse);
+        stage.classList.add('wisp-on'); // курсор-огонёк
         st.raf = window.requestAnimationFrame(frame);
       }
       requestAnimationFrame(function () { root.classList.add('on'); });
@@ -971,9 +1214,11 @@ window.SCENES = SCENES;
       window.removeEventListener('resize', st.onResize);
       window.removeEventListener('scroll', st.onScroll);
       window.removeEventListener('pointermove', onMouse);
+      window.removeEventListener('pointerdown', onMouse);
+      clearTimeout(st.hidT);
       document.removeEventListener('click', onEmblem);
       document.removeEventListener('keydown', onKey);
-      st.stage.classList.remove('scene-forest', 'forest-lite');
+      st.stage.classList.remove('scene-forest', 'forest-lite', 'wisp-on');
       if (st.root.parentNode) st.root.parentNode.removeChild(st.root);
       st = null;
     }
