@@ -927,6 +927,8 @@ window.SCENES = SCENES;
     // Вызывается после каждой отрисовки страницы участника
     decorate: function (app) {
       var hero = app.querySelector('.hero');
+      var h1 = hero && hero.querySelector('h1');
+      if (h1) h1.setAttribute('data-text', h1.textContent); // для свечения позади ника
       var emblem = hero && hero.querySelector('.emblem');
       if (!emblem || hero.querySelector('.forest-circle')) return;
       var c = document.createElement('div');

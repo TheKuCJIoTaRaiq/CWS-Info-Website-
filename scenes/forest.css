@@ -145,11 +145,19 @@
 .scene-forest .hero h1 {
   font-weight: 700; letter-spacing: .02em; font-size: clamp(2.3rem, 8vw, 4.4rem); line-height: 1.15;
   font-variant-ligatures: none; font-feature-settings: "liga" 0, "dlig" 0, "calt" 0;
+  position: relative;
   background: linear-gradient(100deg, #C9A35A 0%, #efe2bd 30%, #D8D2C5 45%, #8FA39A 65%, #C9A35A 100%);
-  background-size: 100% 100%;
+  background-size: 220% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent;
-  filter: drop-shadow(0 0 16px rgba(201, 163, 90, .22)) drop-shadow(0 0 34px rgba(86, 52, 120, .4));
+  animation: shimmer 12s ease-in-out infinite alternate;
 }
+/* Свечение ника — отдельной неподвижной копией текста позади: перелив сверху перерисовывается без дорогого размытия */
+.scene-forest .hero h1::before {
+  content: attr(data-text); position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  color: transparent; -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 16px rgba(201, 163, 90, .4), 0 0 36px rgba(86, 52, 120, .6);
+}
+@keyframes shimmer { from { background-position: 0% 0; } to { background-position: 100% 0; } }
 .scene-forest .hero .real { color: var(--f-mist); font-style: italic; font-size: 1.1em; }
 .scene-forest .profile-link { color: var(--f-gold); text-decoration-color: rgba(201, 163, 90, .45); }
 .scene-forest .profile-link[href]:hover { color: var(--f-cream); text-shadow: 0 0 12px rgba(201, 163, 90, .6); }

@@ -370,7 +370,8 @@ function setMusic(music) {
 
 // Браузер не даёт включать звук, пока человек ничего не нажал на странице: ждём первого нажатия
 ['pointerdown', 'click', 'keydown', 'touchstart'].forEach(function (evt) {
-  document.addEventListener(evt, function () { if (pendingAutoplay && currentMusic) startMusic(); }, true);
+  // passive: не мешаем браузеру сразу начинать прокрутку пальцем на телефоне
+  document.addEventListener(evt, function () { if (pendingAutoplay && currentMusic) startMusic(); }, { capture: true, passive: true });
 });
 musicEl.addEventListener('click', function () { if (currentMusic && player.paused) startMusic(); });
 musicEl.addEventListener('keydown', function (e) {
