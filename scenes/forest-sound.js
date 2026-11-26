@@ -130,21 +130,40 @@ var ForestSound = (function () {
   /* ---------- вороны ---------- */
 
   var rasp = (function () { var n = 512, c = new Float32Array(n); for (var i = 0; i < n; i++) c[i] = Math.tanh((i / n * 2 - 1) * 4); return c; })();
+  // Одно «кррраа»: низкий голос с хрипом (дребезжание горла), шумом дыхания и дрожащей высотой,
+  // пропущенный через «форманты» — резонансы клюва и горла
   function caw1(t, pan, size) {
-    var f = rnd(470, 620) / (size || 1);
-    var o = ctx.createOscillator(); o.type = 'sawtooth';
-    o.frequency.setValueAtTime(f * 1.2, t);
-    o.frequency.exponentialRampToValueAtTime(f * 0.95, t + 0.06);
-    o.frequency.exponentialRampToValueAtTime(f * 0.7, t + 0.3);
+    var f = rnd(300, 420) / (size || 1), len = rnd(0.22, 0.34), end = t + len + 0.1;
+    var mk = function (type) { var o = ctx.createOscillator(); o.type = type; return o; };
+    var flt = function (type, freq, q, gain) {
+      var b = ctx.createBiquadFilter(); b.type = type; b.frequency.value = freq;
+      if (q != null) b.Q.value = q; if (gain != null) b.gain.value = gain; return b;
+    };
+    // голос: пила + квадрат, высота идёт чуть вверх и потом вниз
+    var o1 = mk('sawtooth'), o2 = mk('square'), o2g = ctx.createGain(); o2g.gain.value = 0.45;
+    [[o1, 1], [o2, 1.006]].forEach(function (p) {
+      p[0].frequency.setValueAtTime(f * 0.92 * p[1], t);
+      p[0].frequency.linearRampToValueAtTime(f * 1.1 * p[1], t + len * 0.3);
+      p[0].frequency.exponentialRampToValueAtTime(f * 0.8 * p[1], t + len);
+    });
+    // дрожание высоты
+    var jit = mk('triangle'), jg = ctx.createGain(); jit.frequency.value = rnd(22, 32); jg.gain.value = f * 0.05;
+    jit.connect(jg); jg.connect(o1.frequency); jg.connect(o2.frequency);
+    // хрип: быстрые «толчки» громкости ~80 раз в секунду
+    var am = ctx.createGain(); am.gain.value = 0.55;
+    var fry = mk('square'), fg = ctx.createGain(); fry.frequency.value = rnd(68, 92); fg.gain.value = 0.45;
+    fry.connect(fg); fg.connect(am.gain);
+    o1.connect(am); o2.connect(o2g); o2g.connect(am);
+    // шум дыхания идёт через тот же хрип
+    var ns = noiseSrc(noise, t, len + 0.1), nbp = flt('bandpass', 2100, 0.7), ng = ctx.createGain(); ng.gain.value = 0.55;
+    ns.connect(nbp); nbp.connect(ng); ng.connect(am);
+    // горло и клюв
     var ws = ctx.createWaveShaper(); ws.curve = rasp;
-    var b1 = ctx.createBiquadFilter(); b1.type = 'bandpass'; b1.frequency.value = 1250; b1.Q.value = 3;
-    var b2 = ctx.createBiquadFilter(); b2.type = 'bandpass'; b2.frequency.value = 2400; b2.Q.value = 5;
-    var g = ctx.createGain(); env(g, t, 0.015, 0.2, 0.12, 0.18);
-    var ns = noiseSrc(noise, t, 0.4), nb = ctx.createBiquadFilter(), ng = ctx.createGain();
-    nb.type = 'bandpass'; nb.frequency.value = 1800; ng.gain.value = 0.35;
-    o.connect(ws); ws.connect(b1); ws.connect(b2); ns.connect(nb); nb.connect(ng); ng.connect(b1);
-    b1.connect(g); b2.connect(g); out(g, pan, 0.45);
-    o.start(t); o.stop(t + 0.4);
+    var hp = flt('highpass', 380, 0.7), p1 = flt('peaking', 1150, 2, 12), p2 = flt('peaking', 2700, 3, 9), lp = flt('lowpass', 4800, 0.7);
+    var g = ctx.createGain(); env(g, t, 0.012, 0.16, Math.max(0.05, len - 0.09), 0.07);
+    am.connect(ws); ws.connect(hp); hp.connect(p1); p1.connect(p2); p2.connect(lp); lp.connect(g);
+    out(g, pan, 0.4);
+    [o1, o2, jit, fry].forEach(function (o) { o.start(t); o.stop(end); });
   }
   function caw(count, pan) {
     if (!ready()) return;
