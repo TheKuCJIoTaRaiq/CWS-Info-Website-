@@ -5,7 +5,7 @@
 
 Что делает со всеми картинками в папке img/:
   • png / jpg / jpeg  →  webp (весит в разы меньше, выглядит так же);
-  • уменьшает слишком большие: существа до 128 px, картинки участников до 800 px, фоны до 1920 px, остальное до 1200 px;
+  • уменьшает слишком большие: существа до 128 px, аватарки до 384 px, картинки участников до 800 px, фоны до 1920 px, остальное до 1200 px;
   • имена делает безопасными для сайта: маленькие латинские буквы, цифры и «-»
     (например «Sang Toare.png» → «sang-toare.webp»). На Netlify «A.png» и «a.png» — разные файлы,
     а пробелы в именах тоже могут подвести;
@@ -32,6 +32,8 @@ CONVERT = ('.png', '.jpg', '.jpeg')
 def max_size(rel):
     if 'background' in os.path.basename(rel).lower():
         return 1920  # фоны во весь экран не уменьшаем сильно
+    if os.path.basename(rel).lower().startswith('avatar'):
+        return 384   # аватарка на сайте не больше 132 px — с запасом на чёткие экраны
     if rel.startswith('img/creatures/'):
         return 128
     if rel.startswith('img/members/'):

@@ -101,7 +101,7 @@ var MEMBERS = [
     ]
   },
   { nick: 'Кислота',  rank: 'founders', roblox: 8360800077, mains: ['Raiquazok', 'Sarchias'],
-    avatar: 'img/members/thekucjlota/avatar.jpg',
+    avatar: 'img/members/thekucjlota/avatar.webp',
     music: { src: 'music/hear-the-siren-song-call-of-death.mp3', title: 'Hear! the Siren Song Call of Death' } },
 
   // ---- Первый состав ----
@@ -123,7 +123,7 @@ var MEMBERS = [
   // ---- Основной состав ----
   { nick: 'Солди',    rank: 'core', roblox: 3152451005 },
   { nick: 'Патрошка', rank: 'core', roblox: 6003203279, mains: ['Ani', 'Momola', 'Wewuix', 'Militrua', 'Frigilinx'],
-    avatar: 'img/members/patroshka/avatar.jpg',
+    avatar: 'img/members/patroshka/avatar.webp',
     music: { src: 'music/purgatorygarden-moonshimmeringonthewater.mp3', title: 'MoonShimmeringOnTheWater — PurgatoryGarden' } },
   { nick: 'Азазель',  rank: 'core', roblox: 5060839528,
     music: { src: 'music/faouzia-unethical.mp3', title: 'Unethical — Faouzia' } },
