@@ -971,6 +971,7 @@ window.SCENES = SCENES;
     if (st.px != null) st.speed = Math.sqrt(Math.pow(e.clientX - st.px, 2) + Math.pow(e.clientY - st.py, 2)) / Math.max(8, now - st.pt);
     st.px = e.clientX; st.py = e.clientY; st.pt = now; st.active = now; st.moved = true;
     st.overEgg = !!(e.target && e.target.closest && e.target.closest('[data-egg]'));
+    st.overUI = isUI(e.target);
     if (!st.lowQ) {
       st.tx = (e.clientX / st.w - 0.5) * 2;
       st.ty = (e.clientY / st.h - 0.5) * 2;
@@ -978,6 +979,10 @@ window.SCENES = SCENES;
   }
 
   /* ---------- блуждающий огонёк ---------- */
+
+  // Над этим показывается обычный курсор, а огонёк кружит рядом (совпадает с правилами cursor в forest.css)
+  var UI = '.panel, .topbar, .hero-text, a[href], .hero .emblem';
+  function isUI(el) { return !!(el && el.closest && el.closest(UI)); }
 
   function softSprite(rgb, stops) {
     var c = document.createElement('canvas');
@@ -994,6 +999,14 @@ window.SCENES = SCENES;
     var gx = idle ? st.w * (0.5 + 0.3 * Math.sin(t / 5200)) : st.px;
     var gy = idle ? st.h * (0.34 + 0.14 * Math.sin(t / 3700 + 1)) : st.py;
     var ease = Math.min(1, (idle ? 0.015 : 0.2) * k);
+    if (!idle && st.overUI) {
+      // над текстом и кнопками огонёк отрывается от курсора и кружит вокруг него, как спутник
+      st.orb += 0.022 * k;
+      var rad = 70 + Math.sin(t / 900) * 14;
+      gx = st.px + Math.cos(st.orb) * rad;
+      gy = st.py + Math.sin(st.orb) * rad * 0.62;
+      ease = Math.min(1, 0.07 * k);
+    }
     var ox = st.wx, oy = st.wy;
     st.wx += (gx - st.wx) * ease;
     st.wy += (gy - st.wy) * ease + Math.sin(t / 420) * 0.25 * k;
@@ -1150,7 +1163,7 @@ window.SCENES = SCENES;
         nextMoth: performance.now() + 4000, nextRaven: performance.now() + 5000, nextGlyph: 0,
         nextEvent: performance.now() + 12000 + Math.random() * 8000,
         wx: window.innerWidth * 0.5, wy: window.innerHeight * 0.3, px: null, py: null, pt: 0, speed: 0, active: 0, moved: false,
-        overEgg: false, sparks: [], trackT: 0, cacheT: 0, eyeC: null, perchC: null, hiddenImg: null,
+        overEgg: false, overUI: false, orb: 0, sparks: [], trackT: 0, cacheT: 0, eyeC: null, perchC: null, hiddenImg: null,
         light: softSprite('236,208,130', [[0, 0.32], [0.35, 0.12], [1, 0]]),
         mask: softSprite('0,0,0', [[0, 1], [0.55, 0.85], [1, 0]]),
         tmp: document.createElement('canvas')
@@ -1161,7 +1174,11 @@ window.SCENES = SCENES;
 
       renderHidden();
       st.onResize = function () { resize(); st.eyeC = null; clearTimeout(st.hidT); st.hidT = setTimeout(renderHidden, 300); };
-      st.onScroll = function () { if (st.reduce && !st.cssScroll) parallax(); };
+      st.onScroll = function () {
+        if (st.reduce && !st.cssScroll) parallax();
+        // при прокрутке под неподвижным курсором проезжает то текст, то лес
+        if (st.px != null) { st.overUI = isUI(document.elementFromPoint(st.px, st.py)); st.overEgg = false; }
+      };
       window.addEventListener('resize', st.onResize);
       window.addEventListener('scroll', st.onScroll, { passive: true });
       root.addEventListener('click', onClick);
