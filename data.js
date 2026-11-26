@@ -28,6 +28,8 @@
      effect:     'rain'                     — эффект на фоне: 'rain' (кровавый дождь) или 'embers' (угольки)
      drips:      true                       — капли крови с нижних рамок галереи
      music:      { src: 'music/файл.mp3', title: 'Песня — Исполнитель' } — музыка на странице
+     scene:      'forest'                   — готовое оформление целиком со своей анимацией
+                 (файлы в папке scenes/, пример — у DasMotheus)
 
    Пустые поля сами заполняются заглушками, ничего не сломается.
    Если в данных ошибка (опечатка в ранге или существе, два одинаковых ника),
@@ -94,7 +96,9 @@ var MEMBERS = [
   { nick: 'Кислота',  rank: 'founders', roblox: 8360800077, mains: ['Raiquazok', 'Sarchias'] },
 
   // ---- Первый состав ----
-  { nick: 'Макс',     rank: 'first', roblox: 4777103475 },
+  { nick: 'DasMotheus', name: 'Макс', rank: 'first', roblox: 4777103475,
+    colors: ['#365244', '#C9A35A'],
+    scene: 'forest' },
   { nick: 'Роза',     rank: 'first', roblox: 2493028657 },
   { nick: 'Ева',      rank: 'first', roblox: 2005206088 },
   { nick: 'Ариша',    rank: 'first', roblox: 6098449998 },

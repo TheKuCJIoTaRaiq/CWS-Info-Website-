@@ -1,0 +1,168 @@
+/* ============================================================
+   СЦЕНА «ЗАЧАРОВАННЫЙ ТЁМНЫЙ ЛЕС» (Enchanted Dark Forest)
+   Включается у участника полем scene: 'forest' в data.js.
+   Здесь: палитра, шрифты, блоки и кнопки страницы.
+   Сам лес (деревья, туман, глаза, руны, светлячки) рисует scenes/forest.js.
+   ============================================================ */
+
+.scene-forest {
+  /* палитра */
+  --f-bg: #0F1714;      /* чёрно-зелёный */
+  --f-forest: #1F352D;  /* лесной зелёный */
+  --f-moss: #365244;    /* мшистый */
+  --f-mist: #8FA39A;    /* туманный */
+  --f-gold: #C9A35A;    /* приглушённое золото */
+  --f-violet: #563478;  /* глубокий фиолетовый */
+  --f-crimson: #8A1F3D; /* багровый */
+  --f-cream: #D8D2C5;   /* светлый кремовый */
+
+  --fg: var(--f-cream);
+  --muted: var(--f-mist);
+  --line: var(--f-moss);
+  --bg-2: var(--f-forest);
+  /* Латиница ника — Cinzel Decorative, кириллица — Kurale (у Cinzel нет русских букв) */
+  --font-display: 'Cinzel Decorative', 'Kurale', Georgia, serif;
+  --font-body: 'Alegreya', Georgia, 'Times New Roman', serif;
+  --fs: 18px;
+}
+.scene-forest::before { display: none; } /* обычное свечение фона не нужно: вместо него лес */
+
+/* ---------- сам лес ---------- */
+.forest {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: var(--f-bg, #0F1714);
+  opacity: 0; transition: opacity 1.6s ease;
+}
+.forest.on { opacity: 1; }
+.forest svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.forest canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.forest .layer { transform-box: view-box; transform-origin: 50% 70%; will-change: transform; }
+.forest .egg { pointer-events: auto; cursor: pointer; }
+
+.forest .fog { animation: fogDrift 70s ease-in-out infinite alternate; }
+.forest .fog.slow { animation-duration: 110s; animation-direction: alternate-reverse; }
+.forest .rays { transform-box: view-box; transform-origin: 85% 0; animation: rays 17s ease-in-out infinite alternate; }
+.forest .sway { transform-box: view-box; animation: sway 12s ease-in-out infinite alternate; }
+.forest .sway.r { animation-duration: 14s; animation-direction: alternate-reverse; }
+.forest .star { animation: twinkle 4s ease-in-out infinite alternate; }
+.forest .shroom, .forest .crystal { animation: breathe 6s ease-in-out infinite alternate; }
+.forest .crystal { animation-duration: 8s; }
+.forest .runes text { animation: runeFlicker 5s ease-in-out infinite alternate; }
+.forest .runes.awake text { animation: none; opacity: 1; fill: #f3d58f; }
+.forest .eyes { opacity: 0; transform-box: fill-box; transform-origin: center; animation: eyes 19s infinite; }
+.forest .eyes.shut { animation: none; opacity: .9; transform: scaleY(.08); }
+.forest .silhouette { opacity: 0; animation: silhouette 46s ease-in-out infinite; }
+
+@keyframes fogDrift { from { transform: translateX(-90px); } to { transform: translateX(90px); } }
+@keyframes rays { from { opacity: .5; transform: rotate(-1.4deg); } to { opacity: 1; transform: rotate(1.4deg); } }
+@keyframes sway { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
+@keyframes twinkle { from { opacity: .15; } to { opacity: .9; } }
+@keyframes breathe { from { opacity: .6; } to { opacity: 1; } }
+@keyframes runeFlicker { 0% { opacity: .2; } 60% { opacity: .55; } 100% { opacity: .9; } }
+@keyframes eyes {
+  0%, 62% { opacity: 0; transform: scaleY(1); }
+  66% { opacity: .95; }
+  72% { opacity: .95; transform: scaleY(1); }
+  73% { transform: scaleY(.1); }
+  74.5% { transform: scaleY(1); }
+  84% { opacity: .85; }
+  90%, 100% { opacity: 0; }
+}
+@keyframes silhouette { 0%, 55% { opacity: 0; } 66%, 78% { opacity: .55; } 90%, 100% { opacity: 0; } }
+
+/* ---------- магический круг за аватаркой ---------- */
+.scene-forest .topbar { position: relative; z-index: 2; }
+.scene-forest .hero { position: relative; }
+.scene-forest .hero .emblem { position: relative; z-index: 1; cursor: pointer; }
+.forest-circle {
+  position: absolute; left: 50%; top: 0; width: 270px; height: 270px; margin-left: -135px;
+  pointer-events: none; z-index: 0; opacity: .85; transition: filter .6s ease, opacity .6s ease;
+}
+.forest-circle svg { width: 100%; height: 100%; overflow: visible; }
+.forest-circle g { transform-box: view-box; transform-origin: 50% 50%; }
+.forest-circle .fc-outer { animation: fcSpin 150s linear infinite; }
+.forest-circle .fc-mid { animation: fcSpin 95s linear infinite reverse; }
+.forest-circle .fc-inner { animation: fcSpin 60s linear infinite; }
+.forest-circle.flare { opacity: 1; filter: drop-shadow(0 0 6px #C9A35A) drop-shadow(0 0 16px #563478); }
+.forest-circle.flare .fc-outer { animation-duration: 7s; }
+.forest-circle.flare .fc-mid { animation-duration: 5s; }
+.forest-circle.flare .fc-inner { animation-duration: 3s; }
+@keyframes fcSpin { to { transform: rotate(360deg); } }
+
+/* ---------- шапка ---------- */
+.scene-forest .hero .emblem {
+  border-radius: 46% 54% 50% 50% / 52% 46% 54% 48%;
+  border: 1px solid rgba(201, 163, 90, .55);
+  background: radial-gradient(circle at 35% 30%, #4d6e5c, var(--f-forest) 55%, var(--f-bg));
+  color: var(--f-cream);
+  box-shadow: 0 0 0 4px rgba(15, 23, 20, .6), 0 0 30px rgba(201, 163, 90, .25), 0 0 60px rgba(86, 52, 120, .45);
+}
+.scene-forest .eyebrow { color: var(--f-mist); letter-spacing: .3em; }
+.scene-forest .hero h1 {
+  font-weight: 700; letter-spacing: .02em; font-size: clamp(2.3rem, 8vw, 4.4rem); line-height: 1.15;
+  font-variant-ligatures: none; font-feature-settings: "liga" 0, "dlig" 0, "calt" 0;
+  background: linear-gradient(100deg, #C9A35A 0%, #efe2bd 30%, #D8D2C5 45%, #8FA39A 65%, #C9A35A 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 16px rgba(201, 163, 90, .22)) drop-shadow(0 0 34px rgba(86, 52, 120, .4));
+  animation: shimmer 12s ease-in-out infinite alternate;
+}
+@keyframes shimmer { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+.scene-forest .hero .real { color: var(--f-mist); font-style: italic; font-size: 1.1em; }
+.scene-forest .profile-link { color: var(--f-gold); text-decoration-color: rgba(201, 163, 90, .45); }
+.scene-forest .profile-link[href]:hover { color: var(--f-cream); text-shadow: 0 0 12px rgba(201, 163, 90, .6); }
+
+/* ---------- кнопки и плашки: тёмное стекло, тонкая рамка, мягкое свечение ---------- */
+.scene-forest .back,
+.scene-forest .pager a,
+.scene-forest .pill,
+.scene-forest .chips li {
+  background: rgba(15, 23, 20, .62);
+  border: 1px solid rgba(201, 163, 90, .32);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: transform .25s ease, box-shadow .35s ease, border-color .35s ease, color .25s ease;
+}
+.scene-forest .back { padding: 8px 14px; border-radius: 14px 4px 14px 4px; }
+.scene-forest .pager a { border-radius: 4px 14px 4px 14px; }
+.scene-forest .pager a:last-child { border-radius: 14px 4px 14px 4px; }
+.scene-forest .pill { border-color: rgba(138, 31, 61, .55); }
+.scene-forest .chips li { border-radius: 12px 4px 12px 4px; border-color: rgba(86, 52, 120, .6); }
+.scene-forest .back:hover,
+.scene-forest .pager a:hover,
+.scene-forest .chips li:hover,
+.scene-forest .pill:hover {
+  color: var(--f-cream);
+  border-color: rgba(201, 163, 90, .8);
+  box-shadow: 0 0 14px rgba(201, 163, 90, .35), 0 0 28px rgba(86, 52, 120, .45), 0 0 46px rgba(138, 31, 61, .25);
+}
+
+/* ---------- блоки: асимметричные «природные» формы и веточки по углам ---------- */
+.scene-forest .panel {
+  position: relative;
+  background: linear-gradient(160deg, rgba(31, 53, 45, .6), rgba(15, 23, 20, .74) 55%, rgba(44, 26, 58, .55));
+  border: 1px solid rgba(201, 163, 90, .26);
+  border-radius: 30px 8px 34px 10px / 12px 30px 10px 28px;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, .45), inset 0 0 50px rgba(86, 52, 120, .12);
+  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+  transition: box-shadow .5s ease, border-color .5s ease;
+}
+.scene-forest .panel:nth-child(even) {
+  border-radius: 8px 32px 10px 30px / 30px 10px 32px 12px;
+  border-color: rgba(138, 31, 61, .34);
+}
+.scene-forest .panel.wide { border-color: rgba(86, 52, 120, .5); border-radius: 40px 12px 40px 12px / 16px 40px 16px 40px; }
+.scene-forest .panel:hover { border-color: rgba(201, 163, 90, .5); box-shadow: 0 18px 50px rgba(0, 0, 0, .45), 0 0 34px rgba(86, 52, 120, .3), inset 0 0 50px rgba(86, 52, 120, .16); }
+.scene-forest .panel::before,
+.scene-forest .panel::after {
+  content: ""; position: absolute; width: 58px; height: 58px; pointer-events: none; opacity: .6;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cg fill='none' stroke='%23C9A35A' stroke-width='1.1' stroke-linecap='round'%3E%3Cpath d='M3 57C9 37 22 20 57 5'/%3E%3Cpath d='M14 41q-9-5-7-16q8 4 7 16z'/%3E%3Cpath d='M23 30q-5-10 1-18q7 8-1 18z'/%3E%3Cpath d='M35 19q2-10 12-12q-2 10-12 12z'/%3E%3Cpath d='M19 47q10-3 17 5q-10 3-17-5z'/%3E%3Cpath d='M30 36q9-4 15 3q-9 4-15-3z'/%3E%3C/g%3E%3Ccircle cx='57' cy='5' r='2' fill='%238A1F3D'/%3E%3Ccircle cx='49' cy='11' r='1.2' fill='%23C9A35A'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+.scene-forest .panel::before { left: -6px; top: -6px; transform: rotate(-90deg) scaleX(-1); }
+.scene-forest .panel::after { right: -6px; bottom: -6px; transform: rotate(90deg) scaleX(-1); opacity: .45; }
+.scene-forest .panel h2 {
+  font-family: 'Kurale', Georgia, serif; font-weight: 400; font-size: 1.35rem; letter-spacing: .05em;
+  color: var(--f-gold); text-shadow: 0 0 14px rgba(201, 163, 90, .3);
+}
+.scene-forest .panel h2::before, .scene-forest .panel h2::after { content: "✦"; font-size: .55em; color: var(--f-crimson); margin: 0 .6em; vertical-align: .3em; }
+.scene-forest .swatch { border-radius: 18px 4px 18px 4px; border-color: rgba(201, 163, 90, .3); }
+.scene-forest .skin-note { color: var(--f-mist); }

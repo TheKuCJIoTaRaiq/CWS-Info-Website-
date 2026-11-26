@@ -15,7 +15,8 @@ var PLACEHOLDER = {
 };
 
 var FIELDS = ['nick', 'rank', 'roblox', 'profile', 'name', 'subrole', 'colors', 'hue', 'about', 'mains', 'skins', 'contact', 'id',
-  'avatar', 'gallery', 'background', 'theme', 'effect', 'drips', 'music'];
+  'avatar', 'gallery', 'background', 'theme', 'effect', 'drips', 'music', 'scene'];
+if (typeof SCENES === 'undefined') var SCENES = {}; // сцены из папки scenes/ (если подключены в index.html)
 var EFFECTS = ['rain', 'embers'];
 var RANK_KEYS = Object.keys(RANKS);
 var PROBLEMS = [];
@@ -67,6 +68,7 @@ function prepare(raw) {
 
     if (src.effect && EFFECTS.indexOf(src.effect) < 0) PROBLEMS.push(where + ': непонятный effect «' + src.effect + '». Можно: ' + EFFECTS.join(', ') + '.');
     if (src.music && !src.music.src) PROBLEMS.push(where + ': в music нет src — пути к mp3-файлу.');
+    if (src.scene && !SCENES[src.scene]) PROBLEMS.push(where + ': сцены «' + src.scene + '» нет. Есть: ' + (Object.keys(SCENES).join(', ') || 'никаких') + '. Подключён ли файл сцены в index.html?');
 
     out.push({
       order: n,
@@ -89,7 +91,8 @@ function prepare(raw) {
       theme: src.theme || null,
       effect: EFFECTS.indexOf(src.effect) >= 0 ? src.effect : '',
       drips: !!src.drips,
-      music: (src.music && src.music.src) ? src.music : null
+      music: (src.music && src.music.src) ? src.music : null,
+      scene: (src.scene && SCENES[src.scene]) ? src.scene : ''
     });
   });
   // Порядок на сайте и в кнопках «← / →»: сначала по рангам, внутри ранга как в data.js
@@ -236,6 +239,15 @@ function applyStage(m) {
   fxStart(m.effect || null);
 }
 function resetStage() { stage.removeAttribute('style'); stage.classList.remove('has-bg'); fxStart('embers'); }
+
+// Сцена — целое оформление страницы со своей анимацией (например, лес у DasMotheus, файлы в scenes/)
+var currentScene = '';
+function setScene(name) {
+  if (currentScene === name) return;
+  if (currentScene) SCENES[currentScene].unmount();
+  currentScene = name || '';
+  if (currentScene) SCENES[currentScene].mount(stage);
+}
 
 /* Эффекты на фоне: 'rain' (тонкий кровавый дождь) и 'embers' (медленные угольки, на главной) */
 var fx = { c: document.createElement('canvas'), mode: null, p: [], raf: 0, last: 0, w: 0, h: 0 };
@@ -399,8 +411,11 @@ function route() {
     app.className = 'wrap' + (m.gallery.length ? ' wrap-wide' : '');
     app.innerHTML = renderProblems() + renderMember(i);
     document.title = m.nick + ' · ' + CLAN;
+    setScene(m.scene);
+    if (m.scene && SCENES[m.scene].decorate) SCENES[m.scene].decorate(app);
     setMusic(m.music);
   } else {
+    setScene('');
     resetStage();
     app.className = 'wrap';
     app.innerHTML = renderProblems() + renderHub();
