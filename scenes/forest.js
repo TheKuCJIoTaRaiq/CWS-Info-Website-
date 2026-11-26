@@ -687,11 +687,16 @@ window.SCENES = SCENES;
   function frame(t) {
     if (!st) return;
     var dt = st.last ? t - st.last : 16;
-    var k = Math.min(3, (t - (st.last || t)) / 16.67 || 1);
     st.last = t;
     adapt(dt);
+    if (st.meter) st.meter.n++;
+    parallax(); // движение за мышью — каждый кадр, это дёшево
+    // частицы медленные, им хватает 30 кадров в секунду: экономим половину работы
+    st.acc += dt;
+    if (st.acc < 30 && st.drawn) { st.raf = window.requestAnimationFrame(frame); return; }
+    var k = Math.min(3, st.acc / 16.67 || 1);
+    st.acc = 0; st.drawn = true;
     var g = st.g, w = st.w, h = st.h, i;
-    parallax();
     g.clearRect(0, 0, w, h);
 
     // листья
@@ -900,7 +905,7 @@ window.SCENES = SCENES;
         stage: stage, root: root, c: c, g: c.getContext('2d'), reduce: reduce,
         layers: Array.prototype.map.call(root.querySelectorAll('.layer'), function (el) { return { el: el, depth: parseFloat(el.getAttribute('data-depth')) }; }),
         spr: [glowSprite('236,208,130'), glowSprite('170,232,180'), glowSprite('196,160,245'), glowSprite('214,60,90')],
-        avg: 16, frames: 0, lowQ: false,
+        avg: 16, frames: 0, lowQ: false, acc: 0, drawn: false, meter: null,
         cssScroll: !!(window.CSS && CSS.supports && CSS.supports('animation-timeline: scroll()')),
         flies: [], extra: [], leaves: [], moths: [], ravens: [], glyphs: [], shadow: null,
         mx: 0, my: 0, tx: 0, ty: 0, typed: '', boostUntil: 0, hushUntil: 0, lastEvent: '',
@@ -922,6 +927,19 @@ window.SCENES = SCENES;
         st.raf = window.requestAnimationFrame(frame);
       }
       requestAnimationFrame(function () { root.classList.add('on'); });
+
+      // Счётчик кадров для проверки: добавь к адресу ?fps, например index.html?fps#m/DasMotheus
+      if (/[?&]fps\b/.test(location.search)) {
+        var m = document.createElement('div');
+        m.style.cssText = 'position:fixed;left:8px;top:8px;z-index:99;padding:4px 8px;border-radius:4px;background:rgba(0,0,0,.7);color:#9fe0bd;font:12px monospace;pointer-events:none';
+        document.body.appendChild(m);
+        st.meter = { el: m, n: 0 };
+        st.meterT = setInterval(function () {
+          if (!st || !st.meter) return;
+          m.textContent = (st.meter.n * 2) + ' кадров/с' + (st.lowQ ? ' · облегчённый режим' : '');
+          st.meter.n = 0;
+        }, 500);
+      }
     },
 
     // Вызывается после каждой отрисовки страницы участника
@@ -943,6 +961,7 @@ window.SCENES = SCENES;
     unmount: function () {
       if (!st) return;
       window.cancelAnimationFrame(st.raf);
+      if (st.meter) { clearInterval(st.meterT); st.meter.el.remove(); }
       clearTimeout(st.flareT);
       window.removeEventListener('resize', st.onResize);
       window.removeEventListener('scroll', st.onScroll);
