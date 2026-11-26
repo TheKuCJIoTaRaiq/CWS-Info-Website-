@@ -117,7 +117,7 @@ window.SCENES = SCENES;
 
   function shroom(x, y, size, col, delay) {
     var cap = 'M' + n(x - size * 0.55) + ' ' + n(y - size * 0.55) + ' Q' + n(x) + ' ' + n(y - size * 1.3) + ' ' + n(x + size * 0.55) + ' ' + n(y - size * 0.55) + 'Z';
-    return '<g class="shroom" filter="url(#fGlowS)" style="animation-delay:' + delay + 's">' +
+    return '<g>' +
       '<rect x="' + n(x - size * 0.11) + '" y="' + n(y - size * 0.62) + '" width="' + n(size * 0.22) + '" height="' + n(size * 0.62) + '" rx="' + n(size * 0.1) + '" fill="#cfd8c6" opacity=".75"/>' +
       '<path d="' + cap + '" fill="' + col + '"/>' +
       '<circle cx="' + n(x - size * 0.18) + '" cy="' + n(y - size * 0.8) + '" r="' + n(size * 0.06) + '" fill="#f2f7e8" opacity=".8"/>' +
@@ -126,10 +126,10 @@ window.SCENES = SCENES;
   }
 
   function shroomCluster(x, y, s, col, R) {
-    var out = '';
+    var out = '<g class="shroom" filter="url(#fGlowS)" style="animation-delay:' + n(-R() * 6) + 's">';
     var k = 2 + Math.floor(R() * 3);
-    for (var i = 0; i < k; i++) out += shroom(x + (R() - 0.5) * s * 2.2, y + R() * 6, s * (0.55 + R() * 0.6), col, -R() * 6);
-    return out;
+    for (var i = 0; i < k; i++) out += shroom(x + (R() - 0.5) * s * 2.2, y + R() * 6, s * (0.55 + R() * 0.6), col, 0);
+    return out + '</g>';
   }
 
   function flower(x, y, size, R) {
@@ -322,9 +322,15 @@ window.SCENES = SCENES;
   // просвет в кронах, через который видно луну
   function moonGap(d) { return function (cx) { return Math.abs(cx - 1405) < d; }; }
 
+  // Каждый слой — отдельный <svg>: браузер двигает их видеокартой и не перерисовывает весь лес каждый кадр
+  function svg(cls, depth) {
+    return '<svg class="fl' + (cls ? ' ' + cls : '') + '"' + (depth ? ' data-depth="' + depth + '"' : '') +
+      ' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">';
+  }
+
   function buildForest() {
     var R = seeded(20261126);
-    var i, x, w, s = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + defs();
+    var i, x, w, s = svg('sky') + defs();
 
     // небо и свечение
     s += '<rect width="' + W + '" height="' + H + '" fill="url(#fSky)"/>' +
@@ -333,7 +339,7 @@ window.SCENES = SCENES;
       '<rect width="' + W + '" height="' + H + '" fill="url(#fHaze2)"/>';
 
     // звёзды и луна
-    s += '<g class="layer" data-depth="0.02">';
+    s += '</svg>' + svg('layer', 0.02);
     for (i = 0; i < 34; i++) {
       s += '<circle class="star" cx="' + n(R() * W) + '" cy="' + n(R() * 280) + '" r="' + n(0.6 + R() * 1.2) + '" fill="#efe6cf" style="animation-delay:' + n(-R() * 4) + 's;animation-duration:' + n(3 + R() * 4) + 's"/>';
     }
@@ -343,35 +349,34 @@ window.SCENES = SCENES;
       '<circle r="66" fill="none" stroke="#C9A35A" stroke-opacity=".1" stroke-width="1" stroke-dasharray="2 6"/>' +
       '<g filter="url(#fGlowL)"><circle r="36" fill="#e9e2cf" mask="url(#fMoonMask)"/></g>' +
       '</g>';
-    s += '</g>';
+    s += '</svg>';
 
     // лучи света сквозь кроны
-    s += '<g class="rays" style="mix-blend-mode:screen">';
+    s += svg('rays');
     for (i = 0; i < 7; i++) {
       var tx = 1080 + i * 70 + R() * 40, tw = 30 + R() * 60, bx = tx - 520 - R() * 380, bw = tw * (3 + R() * 2);
       s += '<polygon points="' + n(tx) + ',-20 ' + n(tx + tw) + ',-20 ' + n(bx + bw) + ',' + H + ' ' + n(bx) + ',' + H + '" fill="url(#fRay)" opacity="' + n(0.45 + R() * 0.5) + '"/>';
     }
-    s += '</g>';
+    s += '</svg>';
 
     // дальние деревья в дымке
-    s += '<g class="layer" data-depth="0.06"><g filter="url(#fBlur)" opacity=".8">';
+    s += svg('layer', 0.06) + '<g filter="url(#fBlur)" opacity=".8">';
     for (i = 0; i < 26; i++) {
       x = i * 64 + R() * 40 - 20; w = 10 + R() * 14;
       s += trunk(x, 800 + R() * 40, -20, w, (R() - 0.5) * 22, '#1f332a');
     }
     s += canopy(30, -30, 110, 40, 95, '#18281f', R, moonGap(150));
-    s += '</g></g>';
+    s += '</g>' + silhouette(250, 805, 1, -8) + silhouette(1330, 790, 0.82, -31) + '</svg>';
 
     // туман и существа в глубине
-    s += '<g class="fog">';
+    s += svg('fog');
     for (i = 0; i < 6; i++) {
       s += '<ellipse cx="' + n(R() * W) + '" cy="' + n(560 + R() * 200) + '" rx="' + n(300 + R() * 260) + '" ry="' + n(60 + R() * 60) + '" fill="url(#' + (i % 2 ? 'fFogV' : 'fFogG') + ')"/>';
     }
-    s += '</g>';
-    s += silhouette(250, 805, 1, -8) + silhouette(1330, 790, 0.82, -31);
+    s += '</svg>';
 
     // средние деревья, глаза и рунный камень
-    s += '<g class="layer" data-depth="0.13">';
+    s += svg('layer', 0.13);
     var midCol = '#122019', R2 = seeded(777), midTrees = [];
     for (i = 0; i < 11; i++) {
       x = 70 + i * 148 + R() * 60; w = 26 + R() * 22;
@@ -397,16 +402,16 @@ window.SCENES = SCENES;
     s += branch(tx - 8, 300, 160, -170, 6, midCol, R2) + perchedRaven(tx - 86, 278, 0.75, true, '#8A1F3D', -7);
     s += stickWard(640, 40, 230, 0.8);
     s += runeStone(1440, 880, R) + perchedRaven(1432, 702, 0.9, true, '#C9A35A', -11);
-    s += '</g>';
+    s += '</svg>';
 
-    s += '<g class="fog slow">';
+    s += svg('fog slow');
     for (i = 0; i < 5; i++) {
       s += '<ellipse cx="' + n(R() * W) + '" cy="' + n(820 + R() * 120) + '" rx="' + n(360 + R() * 300) + '" ry="' + n(50 + R() * 50) + '" fill="url(#' + (i % 2 ? 'fFogG' : 'fFogV') + ')"/>';
     }
-    s += '</g>';
+    s += '</svg>';
 
     // земля: мох, папоротники, грибы, цветы, кристаллы
-    s += '<g class="layer" data-depth="0.2">';
+    s += svg('layer', 0.2);
     s += '<path d="M0 868C200 838 380 888 600 866C820 846 1000 890 1200 864C1380 846 1500 874 1600 856L1600 1000L0 1000Z" fill="#0c1611"/>';
     s += '<path d="M0 868C200 838 380 888 600 866C820 846 1000 890 1200 864C1380 846 1500 874 1600 856" fill="none" stroke="#2d4a3a" stroke-width="3" opacity=".55"/>';
     for (i = 0; i < 26; i++) s += fern(R() * W, 880 + R() * 70, 40 + R() * 55, pick(R, ['#1F352D', '#2a4538', '#365244']), R);
@@ -417,10 +422,10 @@ window.SCENES = SCENES;
     for (i = 0; i < 22; i++) s += flower(R() * W, 900 + R() * 80, 6 + R() * 5, R);
     s += crystals(1520, 905, 54, R) + crystals(70, 945, 44, R) + crystals(1330, 960, 30, R);
     s += groundSigil(160, 930) + totem(160, 912, R2);
-    s += '</g>';
+    s += '</svg>';
 
     // ближние огромные деревья, ветви и лианы по краям
-    s += '<g class="layer" data-depth="0.32">';
+    s += svg('layer', 0.32);
     var near = '#070c0a';
     s += trunk(40, 1000, -30, 175, 26, near) + roots(40, 1000, 175, near, R);
     s += trunk(1565, 1000, -30, 160, -24, near) + roots(1565, 1000, 160, near, R);
@@ -444,10 +449,10 @@ window.SCENES = SCENES;
     s += '</g>';
     s += canopy(60, -60, 25, 40, 90, '#060a08', R, moonGap(190)) + canopy(110, 15, 70, 9, 24, '#060a08', R, moonGap(175));
     for (i = 0; i < 12; i++) s += fern(R() < 0.5 ? R() * 260 : W - R() * 260, 985 + R() * 20, 70 + R() * 50, '#0d1a13', R);
-    s += '</g>';
+    s += '</svg>';
 
     // затемнение и огромные глаза по бокам и за блоками (событие hush)
-    s += '<rect class="veil" width="' + W + '" height="' + H + '" fill="#020403"/>' +
+    s += svg('top') + '<rect class="veil" width="' + W + '" height="' + H + '" fill="#020403"/>' +
       bigEyes(130, 340) + bigEyes(1470, 360) + bigEyes(800, 720);
     s += '<rect width="' + W + '" height="' + H + '" fill="url(#fVignette)" pointer-events="none"/>';
     return s + '</svg>';
@@ -564,7 +569,8 @@ window.SCENES = SCENES;
     st.glyphs.push({
       x: x, y: y, vx: (Math.random() - 0.5) * (burst ? 1.4 : 0.3), vy: -(0.3 + Math.random() * (burst ? 1.5 : 0.5)),
       life: 0, max: 220 + Math.random() * 220, ch: RUNES.charAt(Math.floor(Math.random() * RUNES.length)),
-      col: r < 0.55 ? '201,163,90' : r < 0.8 ? '178,140,230' : '194,48,77', size: 12 + Math.random() * 11
+      col: r < 0.55 ? '201,163,90' : r < 0.8 ? '178,140,230' : '194,48,77', spr: r < 0.55 ? 0 : r < 0.8 ? 2 : 3,
+      size: 12 + Math.random() * 11
     });
   }
 
@@ -623,13 +629,28 @@ window.SCENES = SCENES;
   }
 
   function resize() {
-    var d = Math.min(window.devicePixelRatio || 1, 2);
+    var d = Math.min(window.devicePixelRatio || 1, 1.25); // частицы мягкие, высокая чёткость им не нужна, а рисовать в разы дороже
     st.w = window.innerWidth; st.h = window.innerHeight;
     st.c.width = Math.round(st.w * d); st.c.height = Math.round(st.h * d);
     st.g.setTransform(d, 0, 0, d, 0, 0);
     var want = Math.max(18, Math.min(60, Math.round(st.w / 28)));
+    if (st.lowQ) want = Math.ceil(want / 2);
     while (st.flies.length < want) st.flies.push(makeFirefly(st.w, st.h));
     st.flies.length = want;
+  }
+
+  // Если компьютер не успевает (меньше ~40 кадров в секунду), тихо убираем часть эффектов
+  function adapt(dt) {
+    if (st.lowQ || dt > 250) return; // длинная пауза — это свёрнутая вкладка, а не тормоза
+    st.avg = st.avg * 0.96 + dt * 0.04;
+    st.frames++;
+    if (st.frames > 150 && st.avg > 24) {
+      st.lowQ = true;
+      st.flies.length = Math.ceil(st.flies.length / 2);
+      st.leaves.length = 8;
+      st.tx = st.ty = 0;
+      st.root.classList.add('lite');
+    }
   }
 
   function parallax() {
@@ -639,14 +660,17 @@ window.SCENES = SCENES;
     st.layers.forEach(function (L) {
       var d = L.depth;
       var sc = 1 + Math.min(sy, 1600) * d * 0.0005;
-      L.el.style.transform = 'translate(' + n(-st.mx * d * 70) + 'px,' + n(-sy * d * 0.8 - st.my * d * 35) + 'px) scale(' + sc.toFixed(4) + ')';
+      var v = 'translate(' + n(-st.mx * d * 70) + 'px,' + n(-sy * d * 0.8 - st.my * d * 35) + 'px) scale(' + sc.toFixed(4) + ')';
+      if (v !== L.last) { L.el.style.transform = v; L.last = v; } // трогаем только если что-то сдвинулось
     });
   }
 
   function frame(t) {
     if (!st) return;
+    var dt = st.last ? t - st.last : 16;
     var k = Math.min(3, (t - (st.last || t)) / 16.67 || 1);
     st.last = t;
+    adapt(dt);
     var g = st.g, w = st.w, h = st.h, i;
     parallax();
     g.clearRect(0, 0, w, h);
@@ -706,20 +730,21 @@ window.SCENES = SCENES;
     // руны, поднимающиеся от земли
     if (t > st.nextGlyph) {
       emitGlyph(Math.random() < 0.5 ? Math.random() * w * 0.25 : w - Math.random() * w * 0.25, h * (0.78 + Math.random() * 0.18), false);
-      st.nextGlyph = t + 900 + Math.random() * 1400;
+      st.nextGlyph = t + (900 + Math.random() * 1400) * (st.lowQ ? 2 : 1);
     }
     g.textAlign = 'center';
     for (i = st.glyphs.length - 1; i >= 0; i--) {
       var G = st.glyphs[i];
       G.life += k; G.x += G.vx * k; G.y += G.vy * k; G.vx *= 0.995;
       if (G.life > G.max) { st.glyphs.splice(i, 1); continue; }
-      g.globalAlpha = Math.sin(G.life / G.max * Math.PI) * 0.75 * dim;
+      var ga = Math.sin(G.life / G.max * Math.PI) * 0.75 * dim;
+      g.globalAlpha = ga * 0.45; // свечение — готовой картинкой, это намного дешевле размытия
+      g.drawImage(st.spr[G.spr], G.x - G.size * 1.1, G.y - G.size * 1.45, G.size * 2.2, G.size * 2.2);
+      g.globalAlpha = ga;
       g.font = G.size + 'px ' + RUNE_FONT;
-      g.shadowColor = 'rgba(' + G.col + ',1)'; g.shadowBlur = 10;
       g.fillStyle = 'rgba(' + G.col + ',1)';
       g.fillText(G.ch, G.x, G.y);
     }
-    g.shadowBlur = 0;
 
     // вороны
     if (t > st.nextRaven) { spawnRaven(); st.nextRaven = t + 14000 + Math.random() * 16000; }
@@ -822,6 +847,7 @@ window.SCENES = SCENES;
     if (e.target.closest && e.target.closest('.hero .emblem')) { wakeRunes(); }
   }
   function onMouse(e) {
+    if (st.lowQ) return;
     st.tx = (e.clientX / st.w - 0.5) * 2;
     st.ty = (e.clientY / st.h - 0.5) * 2;
   }
@@ -854,7 +880,8 @@ window.SCENES = SCENES;
       st = {
         stage: stage, root: root, c: c, g: c.getContext('2d'), reduce: reduce,
         layers: Array.prototype.map.call(root.querySelectorAll('.layer'), function (el) { return { el: el, depth: parseFloat(el.getAttribute('data-depth')) }; }),
-        spr: [glowSprite('236,208,130'), glowSprite('170,232,180'), glowSprite('196,160,245')],
+        spr: [glowSprite('236,208,130'), glowSprite('170,232,180'), glowSprite('196,160,245'), glowSprite('214,60,90')],
+        avg: 16, frames: 0, lowQ: false,
         flies: [], extra: [], leaves: [], moths: [], ravens: [], glyphs: [], shadow: null,
         mx: 0, my: 0, tx: 0, ty: 0, typed: '', boostUntil: 0, hushUntil: 0, lastEvent: '',
         nextMoth: performance.now() + 4000, nextRaven: performance.now() + 5000, nextGlyph: 0,
