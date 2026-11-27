@@ -28,6 +28,8 @@
      effect:     'rain'                     — эффект на фоне: 'rain' (кровавый дождь) или 'embers' (угольки)
      drips:      true                       — капли крови с нижних рамок галереи
      music:      { src: 'music/файл.mp3', title: 'Песня — Исполнитель' } — музыка на странице
+     video:      { src: 'video/файл.mp4', eject: 86 } — видео со звуком на фоне; на секунде eject (86 = 1:26)
+                 зрителя выбрасывает на главную, а видео доигрывает до конца (eject необязателен)
      scene:      'forest'                   — готовое оформление целиком со своей анимацией
                  (файлы в папке scenes/, пример — у DasMotheus)
 
@@ -100,10 +102,8 @@ var MEMBERS = [
       { src: 'img/members/vlad/art-6.webp', ratio: 0.666, alt: 'Скетч: маленькое существо с шипастой головой' }
     ]
   },
-  { nick: 'Кислота',  rank: 'founders', roblox: 8360800077, mains: ['Raiquazok', 'Sarchias'],
-    scene: 'ultrakill',
-    avatar: 'img/members/thekucjlota/avatar.webp',
-    music: { src: 'music/hear-the-siren-song-call-of-death.mp3', title: 'Hear! the Siren Song Call of Death' } },
+  { nick: 'TheKuCJloTa', rank: 'founders', roblox: 8360800077, mains: ['Raiquazok', 'Sarchias'],
+    video: { src: 'video/kislota.mp4', eject: 86 } }, // видео на фоне; на 1:26 (86 с) выбрасывает на главную
 
   // ---- Первый состав ----
   { nick: 'DasMotheus', name: 'Макс', rank: 'first', roblox: 4777103475,

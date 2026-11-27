@@ -15,7 +15,7 @@ var PLACEHOLDER = {
 };
 
 var FIELDS = ['nick', 'rank', 'roblox', 'profile', 'name', 'subrole', 'colors', 'hue', 'about', 'mains', 'skins', 'contact', 'id',
-  'avatar', 'gallery', 'background', 'theme', 'effect', 'drips', 'music', 'scene'];
+  'avatar', 'gallery', 'background', 'theme', 'effect', 'drips', 'music', 'scene', 'video'];
 if (typeof SCENES === 'undefined') var SCENES = {}; // сцены из папки scenes/ (если подключены в index.html)
 var EFFECTS = ['rain', 'embers'];
 var RANK_KEYS = Object.keys(RANKS);
@@ -68,6 +68,8 @@ function prepare(raw) {
 
     if (src.effect && EFFECTS.indexOf(src.effect) < 0) PROBLEMS.push(where + ': непонятный effect «' + src.effect + '». Можно: ' + EFFECTS.join(', ') + '.');
     if (src.music && !src.music.src) PROBLEMS.push(where + ': в music нет src — пути к mp3-файлу.');
+    if (src.video && !src.video.src) PROBLEMS.push(where + ': в video нет src — пути к mp4-файлу.');
+    if (src.video && src.video.eject != null && !(Number(src.video.eject) > 0)) PROBLEMS.push(where + ': video.eject — секунды от начала видео, числом (например 86).');
     if (src.scene && !SCENES[src.scene]) PROBLEMS.push(where + ': сцены «' + src.scene + '» нет. Есть: ' + (Object.keys(SCENES).join(', ') || 'никаких') + '. Подключён ли файл сцены в index.html?');
 
     out.push({
@@ -92,6 +94,7 @@ function prepare(raw) {
       effect: EFFECTS.indexOf(src.effect) >= 0 ? src.effect : '',
       drips: !!src.drips,
       music: (src.music && src.music.src) ? src.music : null,
+      video: (src.video && src.video.src) ? src.video : null,
       scene: (src.scene && SCENES[src.scene]) ? src.scene : ''
     });
   });
@@ -318,7 +321,7 @@ var homeVolumeEl = document.getElementById('home-volume');
 var musicVolume = document.getElementById('music-volume');
 var player = new Audio();
 player.loop = true;
-var anyMusic = LIST.some(function (m) { return m.music; });
+var anyMusic = LIST.some(function (m) { return m.music || m.video; });
 var currentMusic = null; // музыка того, чья страница сейчас открыта
 var pendingAutoplay = false;
 
@@ -380,7 +383,137 @@ musicEl.addEventListener('keydown', function (e) {
 });
 musicVolume.addEventListener('input', function () {
   player.volume = volume();
+  if (vid.el) vid.el.volume = volume();
   try { localStorage.setItem('cws-volume', musicVolume.value); } catch (e) {}
+});
+
+/* ---------- видео на фоне ----------
+   У участника поле video: { src: 'video/файл.mp4', eject: 86 }.
+   Видео (со звуком) играет фоном на его странице. На секунде eject зрителя выбрасывает на главную,
+   а видео и звук продолжаются до конца. Если человек сам ушёл со страницы раньше, видео останавливается.
+   Звук идёт через тот же ползунок «Громкость». */
+
+var vid = { el: null, owner: '', cfg: null, ejected: false, blocked: false, ui: false };
+
+function vidActive() { return !!(vid.el && vid.cfg && vid.el.getAttribute('src')); }
+
+function vidEnsure() {
+  if (vid.el) return vid.el;
+  var v = document.createElement('video');
+  v.className = 'bg-video';
+  v.setAttribute('aria-hidden', 'true');
+  v.setAttribute('playsinline', '');
+  v.playsInline = true;
+  v.preload = 'auto';
+  v.disablePictureInPicture = true;
+  v.addEventListener('timeupdate', vidTick);
+  v.addEventListener('ended', vidEnd);
+  v.addEventListener('error', function () {
+    if (vidActive()) addProblem('Видео не воспроизводится: ' + vid.cfg.src + ' (файла нет или формат не подходит; нужен mp4 в кодеке H.264).');
+  });
+  stage.insertBefore(v, stage.firstChild);
+  vid.el = v;
+  return v;
+}
+
+// Плашка «нажми, чтобы включить звук» — когда браузер не разрешил звук без нажатия
+function vidSync() {
+  if (vid.blocked && vidActive()) {
+    vid.ui = true;
+    musicEl.hidden = false;
+    musicTitleEl.textContent = 'Нажми, чтобы включить звук';
+    setMusicBlockedUI(true);
+  } else if (vid.ui) {
+    vid.ui = false;
+    setMusicBlockedUI(false);
+    if (!currentMusic) musicEl.hidden = true;
+  }
+}
+
+function vidUnmute() {
+  if (!vid.blocked || !vid.el) return;
+  vid.blocked = false;
+  vid.el.muted = false;
+  vid.el.volume = volume();
+  if (vid.el.paused) { var p = vid.el.play(); if (p && p.catch) p.catch(function () {}); }
+  vidSync();
+}
+
+function vidStart(m) {
+  var v = vidEnsure();
+  vid.owner = m.id; vid.cfg = m.video; vid.ejected = false; vid.blocked = false;
+  v.src = m.video.src;
+  v.muted = false;
+  v.volume = volume();
+  var p = v.play();
+  if (p && typeof p.catch === 'function') {
+    p.catch(function () {
+      // звук без нажатия не разрешили: играем без звука и ждём первого нажатия
+      if (!vidActive()) return;
+      vid.blocked = true;
+      v.muted = true;
+      var q = v.play(); if (q && q.catch) q.catch(function () {});
+      vidSync();
+    });
+  }
+}
+
+function vidStop() {
+  if (!vid.el) return;
+  vid.el.pause();
+  vid.el.classList.remove('on');
+  vid.el.removeAttribute('src');
+  vid.el.load();
+  vid.owner = ''; vid.cfg = null; vid.ejected = false; vid.blocked = false;
+  stage.classList.remove('has-video');
+  vidSync();
+}
+
+function vidShow(on) {
+  stage.classList.toggle('has-video', on);
+  if (vid.el) vid.el.classList.toggle('on', on);
+}
+
+function vidEnd() {
+  if (vid.el) vid.el.classList.remove('on');
+  stage.classList.remove('has-video');
+  setTimeout(function () { if (vid.el && vid.el.ended) vidStop(); }, 900);
+}
+
+function vidOnOwnerPage() {
+  var i = findIndex(location.hash || '#hub');
+  return i >= 0 && LIST[i].id === vid.owner;
+}
+
+function vidTick() {
+  var v = vid.el;
+  if (!v || !vid.cfg || vid.ejected) return;
+  var at = Number(vid.cfg.eject);
+  if (!(at > 0) || v.currentTime < at) return;
+  vid.ejected = true;
+  if (!vidOnOwnerPage()) return;
+  app.classList.add('eject'); // страницу трясёт и выбрасывает на главную
+  setTimeout(function () {
+    app.classList.remove('eject');
+    if (vidOnOwnerPage()) location.hash = '#hub';
+  }, 520);
+}
+
+// Вызывается при каждом переходе: m — открытый участник или null на главной
+function vidRoute(m) {
+  var playing = vidActive() && !vid.el.ended;
+  if (m && m.video) {
+    if (!(playing && vid.owner === m.id)) vidStart(m);
+  } else if (playing && !vid.ejected) {
+    vidStop(); // человек ушёл сам, не дожидаясь вылета
+  }
+  // картинку видно на главной и на странице хозяина видео; звук продолжается везде
+  vidShow(vidActive() && (!m || vid.owner === m.id));
+  vidSync();
+}
+
+['pointerdown', 'click', 'keydown', 'touchstart'].forEach(function (evt) {
+  document.addEventListener(evt, vidUnmute, { capture: true, passive: true });
 });
 
 /* ---------- переходы между страницами ---------- */
@@ -416,6 +549,7 @@ function route() {
     setScene(m.scene);
     if (m.scene && SCENES[m.scene].decorate) SCENES[m.scene].decorate(app);
     setMusic(m.music);
+    vidRoute(m);
   } else {
     setScene('');
     resetStage();
@@ -423,6 +557,7 @@ function route() {
     app.innerHTML = renderProblems() + renderHub();
     document.title = CLAN;
     setMusic(null);
+    vidRoute(null);
   }
   window.scrollTo(0, 0);
 }
@@ -444,6 +579,7 @@ function checkFiles() {
     if (m.background) files.push([m.background, 'Фон ' + who, 'img']);
     m.gallery.forEach(function (g) { files.push([g.src, 'Арт ' + who, 'img']); });
     if (m.music) files.push([m.music.src, 'Музыка ' + who, 'audio']);
+    if (m.video) files.push([m.video.src, 'Видео ' + who, 'audio']);
   });
   var seen = {};
   files.forEach(function (f) {

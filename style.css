@@ -304,3 +304,28 @@ a { color: inherit; }
   .profile-music { right: 8px; bottom: calc(max(8px, env(safe-area-inset-bottom, 0px)) + 40px); }
   .site-credit { font-size: 9px; left: 8px; bottom: 10px; }
 }
+
+/* Видео на фоне (поле video у участника): играет под страницей, поверх него тёмная подложка */
+.bg-video {
+  position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2;
+  background: #000; opacity: 0; transition: opacity .8s ease; pointer-events: none;
+}
+.bg-video.on { opacity: 1; }
+.stage.has-video::before {
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(0, 0, 0, 0) 30%, rgba(5, 1, 2, .55) 100%),
+    linear-gradient(180deg, rgba(10, 2, 4, .30), rgba(10, 2, 4, .62));
+}
+.has-video .panel, .has-video .tile { background: rgba(16, 5, 8, .62); border-color: color-mix(in srgb, var(--b) 30%, transparent); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px); }
+.has-video .chips li, .has-video .pill, .has-video .pager a { background: rgba(16, 5, 8, .55); border-color: color-mix(in srgb, var(--b) 40%, transparent); }
+.has-video .eyebrow, .has-video .tier-head h2, .has-video .hero .real, .has-video .back { text-shadow: 0 1px 6px rgba(0, 0, 0, .9); }
+
+/* Вылет на главную в конце видео: страницу встряхивает и уносит вверх */
+#app.eject { animation: ejectOut .52s ease-in forwards; }
+@keyframes ejectOut {
+  0%   { transform: none; opacity: 1; filter: none; }
+  15%  { transform: translateX(-6px) skewX(2deg); }
+  30%  { transform: translateX(7px) skewX(-3deg); }
+  45%  { transform: translateX(-4px) skewX(1deg); }
+  100% { transform: translateY(-48px) scale(.96); opacity: 0; filter: blur(6px); }
+}
