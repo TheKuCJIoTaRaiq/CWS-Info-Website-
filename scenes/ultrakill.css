@@ -4,6 +4,9 @@
    ============================================================ */
 
 html.ukm-on, html.ukm-on body { overflow: hidden; }
+/* Шрифт кнопок и текста (логотип и схема на фоне — отдельно, пиксельные).
+   Другие варианты: 'Martian Mono', 'Press Start 2P' (мелкие пиксели), 'Tiny5' (крупные пиксели, как было сначала) */
+html.ukm-on { --ukm-font: 'Geist Mono', 'Consolas', monospace; }
 /* обычная страница участника под меню не нужна; жёлтая плашка ошибок (только у себя на компьютере) остаётся */
 html.ukm-on #app > :not(.warn) { display: none !important; }
 html.ukm-on #app .warn { position: fixed; top: 0; left: 0; right: 0; z-index: 60; margin: 0; }
@@ -14,8 +17,7 @@ html.ukm-playing .stage::before { display: none; }
   --menu-w: min(470px, 38vw);
   position: fixed; inset: 0; z-index: 5; overflow: hidden;
   background: #000; color: var(--w);
-  font-family: 'Tiny5', 'Courier New', monospace; font-size: 18px; line-height: 1.15;
-  -webkit-font-smoothing: none;
+  font-family: var(--ukm-font); font-size: 18px; line-height: 1.15;
 }
 /* белая рамка по краю экрана */
 .ukm::after {
@@ -43,14 +45,14 @@ html.ukm-playing .stage::before { display: none; }
 .ukm-menu { display: flex; flex-direction: column; height: 100%; width: var(--menu-w); }
 .ukm-logo { margin: 0; font-size: 0; }
 .ukm-logo canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; animation: ukmJit 8s steps(1) 3s infinite; }
-.ukm-sub { margin-top: .35em; font-size: clamp(15px, 1.5vw, 21px); letter-spacing: .03em; }
-.ukm-status { display: flex; flex-direction: column; margin-top: clamp(10px, 2.4vh, 26px); font-size: clamp(15px, 1.7vw, 23px); }
+.ukm-sub { margin-top: .5em; font-size: clamp(13px, 1.25vw, 18px); letter-spacing: .03em; }
+.ukm-status { display: flex; flex-direction: column; margin-top: clamp(10px, 2.4vh, 26px); font-size: clamp(14px, 1.4vw, 19px); line-height: 1.3; }
 .ukm-caret { font-style: normal; animation: ukmBlink 1s steps(1) infinite; }
 
 .ukm-btns { display: flex; flex-direction: column; gap: clamp(5px, 1.1vh, 11px); margin-top: clamp(12px, 2.6vh, 28px); }
 .ukm-btn {
   display: block; width: 100%; padding: clamp(4px, .9vh, 9px) 12px;
-  font: clamp(17px, min(2.1vw, 3.1vh), 29px)/1.15 'Tiny5', 'Courier New', monospace;
+  font: 500 clamp(16px, min(1.85vw, 2.8vh), 25px)/1.2 var(--ukm-font);
   text-transform: uppercase; letter-spacing: .03em; text-align: center; text-decoration: none;
   color: var(--w); background: #000; border: 3px solid var(--w); border-radius: 7px;
   cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;
@@ -59,7 +61,7 @@ html.ukm-playing .stage::before { display: none; }
 .ukm-btn.deny { animation: ukmDeny .32s steps(6); border-color: var(--red); }
 .ukm-btn.deny.sel, .ukm-btn.deny:hover { background: var(--red); color: #000; }
 
-.ukm-foot { display: flex; flex-direction: column; gap: 3px; margin-top: auto; padding: 16px 0 clamp(22px, 5vh, 46px); font-size: clamp(14px, 1.45vw, 19px); }
+.ukm-foot { display: flex; flex-direction: column; gap: 3px; margin-top: auto; padding: 16px 0 clamp(22px, 5vh, 46px); font-size: clamp(12px, 1.2vw, 16px); }
 .ukm-console { min-height: 1.15em; color: var(--g); }
 .ukm-console.bad { color: var(--red); }
 
@@ -83,7 +85,7 @@ html.ukm-playing .stage::before { display: none; }
 .ukm-pic i:nth-child(3) { right: 0; top: 0; border-left: 0; border-bottom: 0; }
 .ukm-pic i:nth-child(4) { left: 0; bottom: 0; border-right: 0; border-top: 0; }
 .ukm-pic i:nth-child(5) { right: 0; bottom: 0; border-left: 0; border-top: 0; }
-.ukm-note { position: absolute; display: flex; flex-direction: column; padding: 4px 6px; background: #000; font-size: 13px; line-height: 1.2; color: #b5b5b5; white-space: nowrap; }
+.ukm-note { position: absolute; display: flex; flex-direction: column; padding: 4px 6px; background: #000; font-size: 11px; line-height: 1.3; color: #b5b5b5; white-space: nowrap; }
 .ukm-note b { font-weight: normal; color: var(--w); }
 .ukm-note.n1 { right: calc(100% + 8px); top: 4%; text-align: right; }
 .ukm-note.n2 { left: calc(100% + 8px); top: 12%; }
@@ -102,10 +104,10 @@ html.ukm-playing .stage::before { display: none; }
 .ukm.win-open .ukm-fig-slot { visibility: hidden; }
 .ukm-win-bar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 8px 10px 8px 14px; border-bottom: 3px solid var(--w); font-size: clamp(15px, 1.5vw, 20px);
+  padding: 8px 10px 8px 14px; border-bottom: 3px solid var(--w); font-size: clamp(13px, 1.25vw, 17px);
 }
 .ukm-close, .ukm-stop {
-  font: 15px/1 'Tiny5', 'Courier New', monospace; text-transform: uppercase;
+  font: 500 13px/1 var(--ukm-font); text-transform: uppercase;
   color: var(--w); background: #000; border: 2px solid var(--w); border-radius: 5px;
   padding: 6px 10px; cursor: pointer; outline: none;
 }
@@ -121,17 +123,17 @@ html.ukm-playing .stage::before { display: none; }
 .ukm-cr-pic img:first-child { opacity: 1; } /* точками нарисовать не вышло — показываем как есть */
 .ukm-cr:hover .ukm-cr-pic img, .ukm-cr:focus-visible .ukm-cr-pic img { opacity: 1; }
 .ukm-cr-none { position: absolute; inset: 0; display: grid; place-items: center; font-size: 60px; color: var(--dim); }
-.ukm-cr figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; font-size: 16px; color: var(--g); text-transform: uppercase; }
-.ukm-cr figcaption b { font: clamp(22px, 2.2vw, 30px)/1.1 'Tiny5', 'Courier New', monospace; color: var(--w); text-transform: none; margin-bottom: 4px; }
+.ukm-cr figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; font-size: 13px; line-height: 1.35; color: var(--g); text-transform: uppercase; }
+.ukm-cr figcaption b { font: 700 clamp(20px, 2vw, 27px)/1.1 var(--ukm-font); color: var(--w); text-transform: none; margin-bottom: 4px; }
 .ukm-cr figcaption em { font-style: normal; color: var(--w); }
 
 .ukm-screen { position: relative; aspect-ratio: 16 / 9; border: 2px solid var(--w); border-radius: 4px; overflow: hidden; background: #000; }
 .ukm-nosignal canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
 .ukm-nosignal p {
   position: absolute; inset: 0; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font: clamp(26px, 4vw, 52px)/1 'Tiny5', 'Courier New', monospace; text-transform: uppercase; text-shadow: 0 0 0 #000, 3px 3px 0 #000;
+  font: 700 clamp(24px, 3.6vw, 46px)/1 var(--ukm-font); text-transform: uppercase; text-shadow: 0 0 0 #000, 3px 3px 0 #000;
 }
-.ukm-nosignal small { margin-top: 10px; font: 16px 'Tiny5', 'Courier New', monospace; color: #cfcfcf; }
+.ukm-nosignal small { margin-top: 10px; font: 16px var(--ukm-font); color: #cfcfcf; }
 
 /* ---------- видео на весь экран: меню прячется ---------- */
 .ukm-stop { position: absolute; z-index: 22; top: 18px; right: 18px; display: none; opacity: .75; }
@@ -146,7 +148,7 @@ html.ukm-playing .stage::before { display: none; }
   position: absolute; inset: 0; z-index: 10; display: grid; place-items: center;
   background: #000; cursor: pointer; transform-origin: 50% 50%;
 }
-.ukm-boot-text { width: min(780px, 88vw); font-size: clamp(14px, 2vw, 24px); }
+.ukm-boot-text { width: min(780px, 88vw); font-size: clamp(13px, 1.7vw, 21px); line-height: 1.3; }
 .ukm-line { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 1.15em; visibility: hidden; }
 .ukm-line.on { visibility: visible; }
 .ukm-line.red { color: var(--red); }
@@ -204,7 +206,7 @@ html.ukm-on .stage:has(#app.eject) .ukm { animation: ejectOut .52s ease-in forwa
 html.ukm-on .home-volume, html.ukm-on .profile-music {
   background: #000; color: #f2f2f2; border: 2px solid #f2f2f2; border-radius: 6px;
   box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
-  font: 14px 'Tiny5', 'Courier New', monospace; text-transform: uppercase;
+  font: 12px var(--ukm-font); text-transform: uppercase;
 }
 html.ukm-on .home-volume input[type="range"] { accent-color: #f2f2f2; }
 html.ukm-on .profile-music .music-note, html.ukm-on .profile-music .music-title { color: #f2f2f2; }
@@ -215,16 +217,16 @@ html.ukm-on .profile-music.needs-click { border-color: #e0202a; box-shadow: none
   .ukm { --menu-w: calc(100vw - 48px); }
   .ukm-menu-slot { width: 100%; padding: max(26px, env(safe-area-inset-top, 0px)) 24px 0; background: linear-gradient(180deg, rgba(0,0,0,.92) 0, rgba(0,0,0,.72) 100%); }
   .ukm-menu { width: 100%; max-width: 460px; }
-  .ukm-btn { font-size: clamp(17px, 2.6vh, 22px); padding-block: clamp(6px, 1.2vh, 10px); }
-  .ukm-status { font-size: 15px; }
-  .ukm-foot { padding-bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 52px); font-size: 14px; } /* место под громкость */
+  .ukm-btn { font-size: clamp(15px, 2.3vh, 19px); padding-block: clamp(6px, 1.2vh, 10px); }
+  .ukm-status { font-size: 13px; }
+  .ukm-foot { padding-bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 52px); font-size: 12px; } /* место под громкость */
   .ukm-fig-slot { left: 0; z-index: 0; place-items: end center; padding-bottom: 6vh; opacity: .22; }
   .ukm-figure { width: min(90vw, 420px); }
   .ukm-note { display: none; }
   .ukm-win { top: max(16px, env(safe-area-inset-top, 0px)); left: 14px; right: 14px; bottom: auto; max-height: calc(100% - 90px); }
   .ukm-creatures { grid-template-columns: 1fr 1fr; gap: 10px; }
   .ukm-cr { padding: 8px; }
-  .ukm-cr figcaption { font-size: 13px; }
+  .ukm-cr figcaption { font-size: 11px; }
 }
 @media (max-height: 560px) and (min-width: 821px) {
   .ukm-status { display: none; }

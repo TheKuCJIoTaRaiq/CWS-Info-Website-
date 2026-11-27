@@ -21,7 +21,7 @@ window.SCENES = SCENES;
 
 (function () {
   var TITLE = 'TheKuCJloTa'; // запасной вариант, обычно берётся ник
-  var FONTS = 'https://fonts.googleapis.com/css2?family=Tiny5&display=swap'; // пиксельный шрифт с русскими буквами
+  var FONTS = 'https://fonts.googleapis.com/css2?family=Tiny5&family=Geist+Mono:wght@400;500;700&display=swap'; // Tiny5 — логотип и схема, Geist Mono — кнопки и текст
 
   // act: video | profile | creatures | exit | stub
   var BUTTONS = [
