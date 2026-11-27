@@ -499,10 +499,18 @@ function vidTick() {
   }, 520);
 }
 
+// Для сцен: включить видео участника сейчас / выключить
+function vidPlay(m) { if (m && m.video) { vidStart(m); vidShow(true); vidSync(); } }
+function vidPlaying() { return vidActive() && !vid.el.ended; }
+
 // Вызывается при каждом переходе: m — открытый участник или null на главной
 function vidRoute(m) {
   var playing = vidActive() && !vid.el.ended;
-  if (m && m.video) {
+  // сцена с manualVideo сама решает, когда включать видео (например, по кнопке «Воспроизвести»)
+  var manual = m && m.scene && SCENES[m.scene].manualVideo;
+  if (m && m.video && manual) {
+    if (playing && vid.owner !== m.id && !vid.ejected) vidStop();
+  } else if (m && m.video) {
     if (!(playing && vid.owner === m.id)) vidStart(m);
   } else if (playing && !vid.ejected) {
     vidStop(); // человек ушёл сам, не дожидаясь вылета
@@ -547,7 +555,7 @@ function route() {
     app.innerHTML = renderProblems() + renderMember(i);
     document.title = m.nick + ' · ' + CLAN;
     setScene(m.scene);
-    if (m.scene && SCENES[m.scene].decorate) SCENES[m.scene].decorate(app);
+    if (m.scene && SCENES[m.scene].decorate) SCENES[m.scene].decorate(app, m);
     setMusic(m.music);
     vidRoute(m);
   } else {

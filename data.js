@@ -103,7 +103,8 @@ var MEMBERS = [
     ]
   },
   { nick: 'TheKuCJloTa', rank: 'founders', roblox: 8360800077, mains: ['Raiquazok', 'Sarchias'],
-    video: { src: 'video/kislota.mp4', eject: 86 } }, // видео на фоне; на 1:26 (86 с) выбрасывает на главную
+    scene: 'ultrakill', // страница в виде меню игры (scenes/ultrakill.js)
+    video: { src: 'video/kislota.mp4', eject: 86 } }, // видео по кнопке «Воспроизвести»; на 1:26 (86 с) выбрасывает на главную
 
   // ---- Первый состав ----
   { nick: 'DasMotheus', name: 'Макс', rank: 'first', roblox: 4777103475,
