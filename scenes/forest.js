@@ -367,17 +367,17 @@ window.SCENES = SCENES;
     s += '<ellipse cx="' + x + '" cy="' + (base + 2) + '" rx="74" ry="9" fill="#cfe6f2" opacity=".8"/>' +
       '<ellipse cx="' + (x + 14) + '" cy="' + (base + 10) + '" rx="46" ry="6" fill="#cfe6f2" opacity=".55"/>';
     var tracks = '';
-    for (i = 0; i < 4; i++) {
-      var ty = base - 2 + i * 4, rx = x - 22 - i * 5, owx = x + 10 + i * 7;
-      tracks += 'M' + rx + ' ' + ty + 'l-3 -3M' + rx + ' ' + ty + 'v-4M' + rx + ' ' + ty + 'l3 -3M' + rx + ' ' + ty + 'v2';               // ворон
-      tracks += 'M' + owx + ' ' + ty + 'l-2 -3M' + owx + ' ' + ty + 'l2 -3M' + owx + ' ' + ty + 'l-2 3M' + owx + ' ' + ty + 'l2 3';     // сова
+    for (i = 0; i < 5; i++) { // две цепочки вмятин: поменьше — ворон, покрупнее — сова
+      var ty = base - 3 + i * 3.4;
+      tracks += '<ellipse cx="' + (x - 20 - i * 4 + (i % 2) * 4) + '" cy="' + n(ty) + '" rx="2.2" ry="1.2"/>';
+      tracks += '<ellipse cx="' + (x + 12 + i * 5 + (i % 2) * 5) + '" cy="' + n(ty) + '" rx="2.8" ry="1.6"/>';
     }
-    s += '<path d="' + tracks + '" stroke="#5f7a88" stroke-width="1.1" stroke-linecap="round" fill="none"/>';
+    s += '<g fill="#7d97a6" opacity=".75">' + tracks + '</g>';
     // камни арки: левая опора целая, правая обломана, свод обрушен справа
     var stones = '';
     for (i = 0; i < 6; i++) stones += '<rect x="722" y="' + (802 - i * 20) + '" width="' + (24 + (i % 2) * 4) + '" height="19" rx="3"/>';
     for (i = 0; i < 3; i++) stones += '<rect x="' + (852 - (i % 2) * 2) + '" y="' + (802 - i * 20) + '" width="26" height="19" rx="3"/>';
-    stones += '<path d="M852 742l8-9l6 6l6-8l6 11z"/>';
+    stones += '<path d="M852 762l8-9l6 6l6-8l6 11z"/>'; // обломанный верх правой опоры
     for (var a = 180; a <= 300; a += 24) {
       var r0 = 55, r1 = 80, a0 = (a - 11) * Math.PI / 180, a1 = (a + 11) * Math.PI / 180, cy = 702;
       stones += '<path d="M' + n(x + Math.cos(a0) * r0) + ' ' + n(cy + Math.sin(a0) * r0) + 'L' + n(x + Math.cos(a0) * r1) + ' ' + n(cy + Math.sin(a0) * r1) +
@@ -393,6 +393,83 @@ window.SCENES = SCENES;
     return '<g class="portal egg" data-egg="portal">' + s + '</g>';
   }
 
+  // Булыжник: неровный, сверху светлее и во мху. tone: 0 — вдали (в дымке), 1 — ближе (темнее)
+  function boulder(x, y, r, R, tone) {
+    var pts = [], k = 7 + Math.floor(R() * 3), base = tone ? ['#1c2621', '#29352f', '#2d4a3a'] : ['#2a3832', '#34443d', '#3a5a4a'];
+    for (var i = 0; i < k; i++) {
+      var a = Math.PI + (i / (k - 1)) * Math.PI, rr = r * (0.8 + R() * 0.35);
+      pts.push([x + Math.cos(a) * rr * (1.2 + R() * 0.2), y + Math.sin(a) * rr * (0.75 + R() * 0.2)]);
+    }
+    var d = 'M' + n(x - r * 1.25) + ' ' + n(y + 2) + pts.map(function (p) { return 'L' + n(p[0]) + ' ' + n(p[1]); }).join('') + 'L' + n(x + r * 1.25) + ' ' + n(y + 2) + 'Z';
+    var top = 'M' + n(pts[1][0]) + ' ' + n(pts[1][1] + 2) + pts.slice(2, k - 2).map(function (p) { return 'L' + n(p[0]) + ' ' + n(p[1] + 2); }).join('') + 'L' + n(pts[k - 2][0]) + ' ' + n(pts[k - 2][1] + 2) + 'L' + n(x + r * 0.2) + ' ' + n(y - r * 0.25) + 'Z';
+    var s = '<path d="' + d + '" fill="' + base[0] + '"/><path d="' + top + '" fill="' + base[1] + '"/>';
+    if (R() < 0.6) s += '<path d="M' + n(pts[2][0]) + ' ' + n(pts[2][1] + 1) + 'Q' + n(x) + ' ' + n(y - r * 1.05) + ' ' + n(pts[k - 3][0]) + ' ' + n(pts[k - 3][1] + 1) + '" stroke="' + base[2] + '" stroke-width="' + n(Math.max(2, r * 0.22)) + '" stroke-linecap="round" fill="none"/>';
+    return s;
+  }
+  function boulders(list, R, tone) {
+    return list.map(function (b) { return boulder(b[0], b[1], b[2], R, tone); }).join('');
+  }
+
+  // Огромное старое дерево рядом с аркой: толстый перекрученный ствол, корни ползут по земле к руинам,
+  // одна ветвь нависает над аркой, на коре мох и светящиеся грибы-трутовики
+  function bigTree(x, base) {
+    var c = '#1c2b24', dk = '#0c1511', s = '';
+    // ствол с расширением к корням
+    s += '<path d="M' + (x - 130) + ' ' + (base + 8) + 'C' + (x - 70) + ' ' + (base - 20) + ' ' + (x - 62) + ' ' + (base - 120) + ' ' + (x - 70) + ' ' + (base - 260) +
+      'C' + (x - 80) + ' ' + (base - 420) + ' ' + (x - 40) + ' ' + (base - 560) + ' ' + (x - 56) + ' ' + (base - 720) +
+      'L' + (x - 50) + ' -30L' + (x + 56) + ' -30' +
+      'C' + (x + 40) + ' ' + (base - 600) + ' ' + (x + 76) + ' ' + (base - 420) + ' ' + (x + 60) + ' ' + (base - 250) +
+      'C' + (x + 52) + ' ' + (base - 120) + ' ' + (x + 70) + ' ' + (base - 24) + ' ' + (x + 140) + ' ' + (base + 8) + 'Z" fill="' + c + '"/>';
+    // корни
+    var roots = [[-1, 210, 30, 26], [-1, 120, 14, 18], [1, 180, 18, 24], [1, 260, 34, 18], [0.2, 90, 40, 14]];
+    roots.forEach(function (r) {
+      var ex = x + r[0] * r[1], ey = base + r[2];
+      s += '<path d="M' + (x + r[0] * 30) + ' ' + (base - 30) + 'Q' + n(x + r[0] * r[1] * 0.5) + ' ' + (base - 10) + ' ' + n(ex) + ' ' + ey +
+        'Q' + n(x + r[0] * r[1] * 0.55) + ' ' + (base + 4) + ' ' + (x + r[0] * 10) + ' ' + (base + 6) + 'Z" fill="' + c + '"/>' +
+        '<path d="M' + (x + r[0] * 34) + ' ' + (base - 26) + 'Q' + n(x + r[0] * r[1] * 0.5) + ' ' + (base - 12) + ' ' + n(ex) + ' ' + ey + '" stroke="' + dk + '" stroke-width="2" fill="none" opacity=".7"/>';
+    });
+    // толстые ветви: одна нависает над аркой (вправо), две уходят влево и вверх
+    function limb(x0, y0, x1, y1, cx, cy, w) {
+      return '<path d="M' + x0 + ' ' + (y0 - w) + 'Q' + cx + ' ' + (cy - w) + ' ' + x1 + ' ' + y1 + 'Q' + cx + ' ' + (cy + w * 0.6) + ' ' + x0 + ' ' + (y0 + w) + 'Z" fill="' + c + '"/>';
+    }
+    s += limb(x + 40, base - 560, x + 300, base - 470, x + 170, base - 610, 26) +
+      limb(x + 220, base - 500, x + 330, base - 430, x + 290, base - 500, 10) +
+      limb(x - 40, base - 640, x - 260, base - 760, x - 160, base - 640, 22) +
+      limb(x - 30, base - 420, x - 190, base - 470, x - 110, base - 410, 14) +
+      limb(x + 30, base - 760, x + 160, base - 900, x + 110, base - 790, 16);
+    // кора: глубокие трещины
+    var bark = '';
+    for (var i = 0; i < 9; i++) {
+      var bx = x - 40 + i * 10, wob = (i % 2 ? 8 : -8);
+      bark += 'M' + bx + ' ' + (base - 20) + 'Q' + (bx + wob) + ' ' + (base - 220) + ' ' + (bx - wob * 0.5) + ' ' + (base - 420) + 'T' + (bx + wob * 0.3) + ' ' + (base - 700);
+    }
+    s += '<path d="' + bark + '" stroke="' + dk + '" stroke-width="2.2" fill="none" opacity=".75"/>';
+    // объём: тень с левой стороны ствола и светлые гребни коры
+    s += '<path d="M' + (x - 130) + ' ' + (base + 8) + 'C' + (x - 70) + ' ' + (base - 20) + ' ' + (x - 62) + ' ' + (base - 120) + ' ' + (x - 70) + ' ' + (base - 260) +
+      'C' + (x - 80) + ' ' + (base - 420) + ' ' + (x - 40) + ' ' + (base - 560) + ' ' + (x - 56) + ' ' + (base - 720) + 'L' + (x - 50) + ' -30L' + (x - 22) + ' -30' +
+      'C' + (x - 20) + ' ' + (base - 560) + ' ' + (x - 46) + ' ' + (base - 400) + ' ' + (x - 36) + ' ' + (base - 250) + 'C' + (x - 30) + ' ' + (base - 120) + ' ' + (x - 50) + ' ' + (base - 30) + ' ' + (x - 90) + ' ' + (base + 8) + 'Z" fill="#111c17" opacity=".85"/>';
+    var ridges = '';
+    for (var j = 0; j < 5; j++) {
+      var rx = x + 4 + j * 11;
+      ridges += 'M' + rx + ' ' + (base - 30) + 'Q' + (rx + (j % 2 ? 6 : -6)) + ' ' + (base - 250) + ' ' + (rx - 2) + ' ' + (base - 480) + 'T' + (rx + 4) + ' ' + (base - 760);
+    }
+    s += '<path d="' + ridges + '" stroke="#2a3d33" stroke-width="2.4" fill="none" opacity=".7"/>';
+    // дупло
+    s += '<ellipse cx="' + (x - 6) + '" cy="' + (base - 300) + '" rx="20" ry="34" fill="#070c0a"/><ellipse cx="' + (x - 6) + '" cy="' + (base - 300) + '" rx="24" ry="38" fill="none" stroke="#22322a" stroke-width="5"/>';
+    // мох и холодный отсвет со стороны арки
+    s += '<path d="M' + (x - 66) + ' ' + (base - 160) + 'Q' + (x - 60) + ' ' + (base - 60) + ' ' + (x - 120) + ' ' + (base + 2) + '" stroke="#1f3328" stroke-width="12" stroke-linecap="round" fill="none" opacity=".7"/>' +
+      '<path d="M' + (x + 62) + ' ' + (base - 300) + 'C' + (x + 54) + ' ' + (base - 150) + ' ' + (x + 70) + ' ' + (base - 40) + ' ' + (x + 132) + ' ' + (base + 4) + '" stroke="#7fb8d6" stroke-width="3" fill="none" opacity=".18"/>';
+    return s;
+  }
+  // грибы-трутовики на коре — тлеют бирюзовым (отдельно, чтобы мерцали)
+  function bracketFungi(x, base) {
+    var s = '';
+    [[x + 50, base - 180, 16], [x + 46, base - 160, 12], [x - 58, base - 380, 14], [x + 40, base - 470, 11]].forEach(function (f, i) {
+      s += '<path class="shroom" d="M' + f[0] + ' ' + f[1] + 'q' + (f[0] > x ? f[2] : -f[2]) + ' -4 ' + (f[0] > x ? f[2] * 1.1 : -f[2] * 1.1) + ' 4z" fill="#9fe0bd" opacity=".8" style="animation-delay:' + (-i * 1.3) + 's"/>';
+    });
+    return '<g filter="url(#fGlowS)">' + s + '</g>';
+  }
+
   // Олень с огромными рогами иногда выходит из тумана у арки, смотрит и уходит
   function deer(x, y) {
     var s = '<g class="deer" transform="translate(' + x + ' ' + y + ')">' +
@@ -406,18 +483,89 @@ window.SCENES = SCENES;
     return s;
   }
 
-  // Тропа: петляет от нижнего края вглубь, к каменному кругу и арке; ближе к арке на ней холодный свет
+  // Пучок травы
+  function tuft(x, y, h, col, R) {
+    var d = '';
+    for (var i = 0; i < 6; i++) {
+      var dx = (R() - 0.5) * h * 0.7, lean = (R() - 0.5) * h * 0.9;
+      d += 'M' + n(x + dx) + ' ' + n(y) + 'q' + n(lean * 0.3) + ' ' + n(-h * 0.55) + ' ' + n(lean) + ' ' + n(-h * (0.6 + R() * 0.5));
+    }
+    return '<path d="' + d + '" stroke="' + col + '" stroke-width="1.6" stroke-linecap="round" fill="none"/>';
+  }
+  // Куст: несколько кругов листвы, сверху светлее
+  function bush(x, y, r, cols, R) {
+    var s = '', k = 5 + Math.floor(R() * 3);
+    for (var i = 0; i < k; i++) {
+      var a = Math.PI + (i / (k - 1)) * Math.PI, rr = r * (0.45 + R() * 0.25);
+      s += '<circle cx="' + n(x + Math.cos(a) * r * 0.75) + '" cy="' + n(y + Math.sin(a) * r * 0.55) + '" r="' + n(rr) + '" fill="' + cols[0] + '"/>';
+    }
+    s += '<ellipse cx="' + x + '" cy="' + n(y - r * 0.2) + '" rx="' + n(r * 0.8) + '" ry="' + n(r * 0.55) + '" fill="' + cols[0] + '"/>';
+    for (i = 0; i < 4; i++) s += '<circle cx="' + n(x + (R() - 0.6) * r) + '" cy="' + n(y - r * (0.35 + R() * 0.4)) + '" r="' + n(r * (0.18 + R() * 0.12)) + '" fill="' + cols[1] + '"/>';
+    return s;
+  }
+
+  // Края тропы на высоте y (тропа задана точками левого и правого края)
+  var TRAIL_L = [[740, 1400], [748, 1000], [745, 960], [715, 920], [772, 890], [775, 868], [790, 852]];
+  var TRAIL_R = [[1060, 1400], [1052, 1000], [975, 960], [865, 920], [868, 890], [835, 868], [810, 852]];
+  function trailEdge(side, y) {
+    for (var i = 0; i < side.length - 1; i++) {
+      var a = side[i], b = side[i + 1];
+      if (y <= a[1] && y >= b[1]) return a[0] + (b[0] - a[0]) * (a[1] - y) / (a[1] - b[1]);
+    }
+    return side[side.length - 1][0];
+  }
+
+  // Тропа: утоптанная земля с колеями, камешками, листьями и трещинами; по обочинам трава, папоротники, камни
   function trail() {
-    var L = [[740, 1400], [748, 1000], [745, 960], [715, 920], [772, 890], [775, 868], [790, 852]];
-    var Rr = [[1060, 1400], [1052, 1000], [975, 960], [865, 920], [868, 890], [835, 868], [810, 852]];
+    var R = seeded(3030), L = TRAIL_L, Rr = TRAIL_R;
     var d = 'M' + L[0][0] + ' ' + L[0][1];
     for (var i = 1; i < L.length; i++) d += 'L' + L[i][0] + ' ' + L[i][1];
     for (i = Rr.length - 1; i >= 0; i--) d += 'L' + Rr[i][0] + ' ' + Rr[i][1];
-    var s = '<path d="' + d + 'Z" fill="url(#pPath)"/>';
-    s += '<path d="M900 1000Q860 960 800 924T820 870" stroke="#2a3a32" stroke-width="10" stroke-linecap="round" fill="none" opacity=".45"/>';
-    [[790, 985, 7], [960, 990, 5], [770, 940, 4], [905, 950, 6], [820, 905, 3], [760, 910, 4]].forEach(function (p) {
-      s += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + p[2] * 1.6 + '" ry="' + p[2] + '" fill="#26332c"/>';
+    var s = '<path d="' + d + 'Z" fill="url(#pPath)" stroke="#0e1712" stroke-width="5" stroke-linejoin="round"/>';
+    // колеи и трещины
+    var ruts = '', cracks = '', pebbles = '', leaves = '', edgeL = '', edgeR = '';
+    for (var side = -1; side <= 1; side += 2) {
+      var rp = '';
+      for (var y = 1000; y >= 860; y -= 10) {
+        var l = trailEdge(L, y), r = trailEdge(Rr, y), c = (l + r) / 2, hw = (r - l) / 2;
+        rp += (y === 1000 ? 'M' : 'L') + n(c + side * hw * 0.38) + ' ' + y;
+      }
+      ruts += rp;
+    }
+    s += '<path d="' + ruts + '" stroke="#121d17" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".28"/>';
+    for (i = 0; i < 70; i++) {
+      var yy = 862 + R() * 136, ll = trailEdge(L, yy), rr2 = trailEdge(Rr, yy), xx = ll + 6 + R() * Math.max(2, rr2 - ll - 12), sz = 1.2 + R() * (yy - 840) / 45;
+      if (i < 34) pebbles += '<ellipse cx="' + n(xx) + '" cy="' + n(yy) + '" rx="' + n(sz * 1.5) + '" ry="' + n(sz) + '" fill="' + (R() < 0.5 ? '#2c3a33' : '#232f29') + '"/>';
+      else if (i < 54) leaves += '<ellipse cx="' + n(xx) + '" cy="' + n(yy) + '" rx="' + n(sz * 1.6) + '" ry="' + n(sz * 0.7) + '" transform="rotate(' + n(R() * 180) + ' ' + n(xx) + ' ' + n(yy) + ')" fill="' + ['#4f6b43', '#7a6536', '#8A1F3D', '#5c4a2a'][Math.floor(R() * 4)] + '" opacity=".85"/>';
+      else cracks += 'M' + n(xx) + ' ' + n(yy) + 'l' + n((R() - 0.5) * sz * 6) + ' ' + n(sz * 1.5) + 'l' + n((R() - 0.5) * sz * 4) + ' ' + n(sz * 1.2);
+    }
+    s += '<path d="' + cracks + '" stroke="#0e1712" stroke-width="1.2" fill="none" opacity=".8"/>' + pebbles + leaves;
+    // обочины: трава, папоротники, камешки
+    for (y = 995; y >= 862; y -= 9) {
+      var k = (y - 840) / 160, lx = trailEdge(L, y), rx = trailEdge(Rr, y);
+      edgeL += tuft(lx - 2 + (R() - 0.5) * 6, y, 8 + k * 16, R() < 0.5 ? '#2a4538' : '#365244', R);
+      edgeR += tuft(rx + 2 + (R() - 0.5) * 6, y, 8 + k * 16, R() < 0.5 ? '#2a4538' : '#365244', R);
+      if (R() < 0.25) edgeL += '<ellipse cx="' + n(lx + 4) + '" cy="' + n(y + 1) + '" rx="' + n(3 + k * 5) + '" ry="' + n(2 + k * 3) + '" fill="#26332c"/>';
+      if (R() < 0.25) edgeR += '<ellipse cx="' + n(rx - 4) + '" cy="' + n(y + 1) + '" rx="' + n(3 + k * 5) + '" ry="' + n(2 + k * 3) + '" fill="#26332c"/>';
+    }
+    [[0.95, -1], [0.7, 1], [0.45, -1], [0.85, 1]].forEach(function (f) {
+      var fy = 860 + f[0] * 135, fx = f[1] < 0 ? trailEdge(L, fy) - 10 : trailEdge(Rr, fy) + 10;
+      edgeL += fern(fx, fy, 30 + f[0] * 30, '#2a4538', R);
     });
+    return s + edgeL + edgeR;
+  }
+
+  // Растительность на земле: кусты, трава, папоротники. y0/y1 — полоса, avoid — где не сажать (поляна, тропа)
+  function undergrowth(R, count, y0, y1, size, cols, avoid) {
+    var s = '';
+    for (var i = 0; i < count; i++) {
+      var x = -20 + R() * (W + 40), y = y0 + R() * (y1 - y0);
+      if (avoid && avoid(x, y)) continue;
+      var t = R();
+      if (t < 0.45) s += bush(x, y, size * (0.6 + R() * 0.7), cols, R);
+      else if (t < 0.8) s += tuft(x, y, size * (0.5 + R() * 0.6), cols[1], R);
+      else s += fern(x, y, size * (0.9 + R() * 0.8), cols[0], R);
+    }
     return s;
   }
 
@@ -506,8 +654,9 @@ window.SCENES = SCENES;
     // земля дальнего плана: арка и дальние деревья стоят на ней, при прокрутке под ними не открывается пустота
     var farGround = '<path d="M-40 2300L-40 830Q220 812 430 826T840 818T1250 828T1640 818L1640 2300Z" fill="url(#fGroundFar)"/>' +
       '<path d="M790 822L812 822L836 872L766 872Z" fill="#3b5560" opacity=".55"/>' + // начало тропы у арки, в холодном свете
-      '<path d="M600 826Q700 816 800 820T1000 824" stroke="#3a5048" stroke-width="3" fill="none" opacity=".5"/>';
-    s += layer(0.06, [['', farGround + far], ['', silhouette(250, 805, 1, -8) + silhouette(1330, 790, 0.82, -31)], ['', deer(690, 824) + portal()]]);
+      '<path d="M600 826Q700 816 800 820T1000 824" stroke="#3a5048" stroke-width="3" fill="none" opacity=".5"/>' +
+      undergrowth(seeded(6060), 46, 826, 866, 13, ['#22332b', '#2f4439'], function (x) { return x > 700 && x < 900; });
+    s += layer(0.06, [['', farGround + far], ['', silhouette(250, 805, 1, -8) + silhouette(1330, 790, 0.82, -31)], ['', deer(690, 824) + portal() + boulders([[700, 830, 14], [684, 837, 9], [894, 832, 16], [920, 838, 10], [862, 843, 7], [742, 845, 6]], seeded(8181), 0)]]);
 
     // туман
     var fog = '';
@@ -521,7 +670,7 @@ window.SCENES = SCENES;
     for (i = 0; i < 11; i++) {
       x = 70 + i * 148 + R() * 60; w = 26 + R() * 22;
       var base = 865 + R() * 25, bend = (R() - 0.5) * 30;
-      var clearing = x > 680 && x < 930; // поляна с каменным кругом и аркой — там деревьев нет
+      var clearing = x > 600 && x < 930; // поляна с каменным кругом, аркой и огромным деревом — обычных деревьев там нет
       if (!clearing) { midTrees.push(x); TREES.push({ x: x + bend * 0.8, w: w }); }
       var tr = trunk(x, base, -20, w, bend, midCol) + roots(x, base, w, midCol, R);
       for (var b = 0; b < 3; b++) {
@@ -532,6 +681,9 @@ window.SCENES = SCENES;
       // знаки на стволах
       if (i % 2 === 0) midAnim += treeSigil(x + bend * 0.8, 430 + R2() * 220, i / 2, n(-R2() * 13), n(11 + R2() * 9));
     }
+    var RB = seeded(4747);
+    mid += bigTree(610, 886) + boulders([[470, 892, 18], [430, 902, 10], [752, 890, 13], [780, 896, 8]], RB, 1);
+    midAnim += bracketFungi(610, 886);
     mid += canopy(70, -30, 110, 28, 70, '#0f1a15', R, moonGap(160));
     midAnim += eyes(90, 470, '#C9A35A', -2, 19) + eyes(330, 700, '#8A1F3D', -9, 23) + eyes(1260, 610, '#C9A35A', -14, 21) +
       eyes(1490, 540, '#b5d6c2', -5, 27) + eyes(612, 690, '#8A1F3D', -17, 31) + eyes(1000, 720, '#C9A35A', -24, 29);
@@ -545,7 +697,8 @@ window.SCENES = SCENES;
     midAnim += perchedRaven(bx2 - 86, 278, 0.75, true, '#8A1F3D', -7) + stickWard(640, 40, 230, 0.8);
     midAnim += runeStone(1440, 880, R) + perchedRaven(1432, 702, 0.9, true, '#C9A35A', -11);
     // земля среднего плана — тоже уходит вниз
-    mid = '<path d="M-40 2300L-40 884Q300 870 620 884T1100 878T1640 884L1640 2300Z" fill="url(#fGroundMid)"/>' + mid;
+    mid = '<path d="M-40 2300L-40 884Q300 870 620 884T1100 878T1640 884L1640 2300Z" fill="url(#fGroundMid)"/>' +
+      undergrowth(seeded(7070), 80, 884, 940, 22, ['#15231c', '#21362b'], function (x) { return x > 700 && x < 920; }) + mid;
     s += layer(0.13, [['', mid], ['', midAnim]]);
 
     var fog2 = '';
@@ -567,7 +720,12 @@ window.SCENES = SCENES;
     groundAnim += crystals(1520, 905, 54, R) + crystals(70, 945, 44, R) + crystals(1330, 960, 30, R);
     groundAnim += groundSigil(160, 930) + totem(160, 912, R2);
     ground += trail();
-    groundAnim += stoneCircle(seeded(1313));
+    ground += undergrowth(seeded(8080), 70, 885, 995, 26, ['#13211a', '#24392e'], function (x, y) {
+      return x > trailEdge(TRAIL_L, y) - 16 && x < trailEdge(TRAIL_R, y) + 16;
+    });
+    groundAnim += stoneCircle(seeded(1313)) +
+      boulders([[520, 930, 22], [548, 952, 14], [470, 915, 12], [1120, 930, 26], [1160, 948, 16], [1092, 960, 11],
+        [690, 902, 10], [930, 902, 12], [985, 916, 9], [640, 962, 18], [1210, 925, 9], [420, 940, 15]], seeded(9292), 1);
     // ниже края картинки: тёмная почва с мхом, папоротниками и грибами (видно при прокрутке)
     var R5 = seeded(5150), below = '<rect x="-40" y="995" width="1680" height="1400" fill="#0c1611"/>';
     for (i = 0; i < 6; i++) below += '<ellipse cx="' + n(R5() * W) + '" cy="' + n(1040 + i * 55) + '" rx="' + n(220 + R5() * 200) + '" ry="' + n(18 + R5() * 14) + '" fill="#13221b" opacity=".8"/>';
