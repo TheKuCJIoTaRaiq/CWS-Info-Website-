@@ -669,34 +669,106 @@ window.SCENES = SCENES;
     return s;
   }
 
-  // Еловая веточка в углу панели: хвоя, снег, шишки и золотые ягоды облепихи
-  function sprig(seed) {
-    var R = seeded(seed), needles = '', snow = '', extra = '', side = 1;
-    function at(t) { return [10 + t * 150, 12 + t * 34 + t * t * 26]; }
-    for (var t = 0.05; t < 1; t += 0.07) {
-      var p = at(t), ta = 0.4 + t * 0.3 + side * (0.95 + R() * 0.25) + 0.2, tl = 34 - t * 16;
-      side = -side;
-      var tx = p[0] + Math.cos(ta) * tl, ty = p[1] + Math.sin(ta) * tl;
-      needles += 'M' + n(p[0]) + ' ' + n(p[1]) + 'L' + n(tx) + ' ' + n(ty);
-      for (var k = 0; k <= 5; k++) {
-        var f = k / 5, nx = p[0] + (tx - p[0]) * f, ny = p[1] + (ty - p[1]) * f, nl = 10 * (1 - f * 0.4);
+  // Еловая гирлянда, обвивающая панель: две перекрученные веточки идут по краю то над рамкой, то под ней,
+  // на них лапки хвои; сверху на лапках снег, в углах шишки, кое-где золотые ягоды.
+  // Рисуется под точный размер панели (w × h), PAD — насколько ветки выступают за край.
+  var PAD = 26;
+  function garland(w, h, seed) {
+    var R = seeded(seed), rr = 18, small = w < 480 ? 0.8 : 1;
+    var sw = w - 2 * rr, sh = h - 2 * rr, arc = Math.PI * rr / 2;
+    var L = 2 * sw + 2 * sh + 4 * arc;
+    // точка на краю по расстоянию s (по часовой от левого верхнего угла): x, y, касательная, нормаль наружу
+    function pt(s) {
+      s = ((s % L) + L) % L;
+      var segs = [
+        ['line', rr, 0, 1, 0, sw], ['arc', w - rr, rr, -Math.PI / 2], ['line', w, rr, 0, 1, sh], ['arc', w - rr, h - rr, 0],
+        ['line', w - rr, h, -1, 0, sw], ['arc', rr, h - rr, Math.PI / 2], ['line', 0, h - rr, 0, -1, sh], ['arc', rr, rr, Math.PI]
+      ];
+      for (var i = 0; i < segs.length; i++) {
+        var g = segs[i], len = g[0] === 'line' ? g[5] : arc;
+        if (s <= len) {
+          if (g[0] === 'line') {
+            var tx = g[3], ty = g[4];
+            return { x: g[1] + tx * s, y: g[2] + ty * s, tx: tx, ty: ty, nx: ty, ny: -tx };
+          }
+          var a = g[3] + s / rr;
+          return { x: g[1] + Math.cos(a) * rr, y: g[2] + Math.sin(a) * rr, tx: -Math.sin(a), ty: Math.cos(a), nx: Math.cos(a), ny: Math.sin(a) };
+        }
+        s -= len;
+      }
+      return { x: rr, y: 0, tx: 1, ty: 0, nx: 0, ny: -1 };
+    }
+    function X(v) { return n(v + PAD); }
+
+    // две веточки, перекрученные вокруг края
+    var twigA = '', twigB = '';
+    for (var s = 0; s <= L + 6; s += 6) {
+      var p = pt(s), oa = Math.sin(s / 34) * 5, ob = Math.sin(s / 34 + 2.4) * 4;
+      twigA += (s ? 'L' : 'M') + X(p.x + p.nx * oa) + ' ' + X(p.y + p.ny * oa);
+      twigB += (s ? 'L' : 'M') + X(p.x + p.nx * ob) + ' ' + X(p.y + p.ny * ob);
+    }
+
+    // лапки хвои вдоль края: гуще сверху и на углах, реже снизу
+    var needles = '', light = '', snow = '', extra = '', side = 1;
+    s = R() * 10;
+    while (s < L) {
+      p = pt(s);
+      var top = p.ny < -0.5, bottom = p.ny > 0.5;
+      var out = side > 0, len = (out ? 30 + R() * 14 : 15 + R() * 7) * small;
+      // направление лапки: наружу (или чуть внутрь) и вдоль края
+      var dx = p.tx * 0.75 + p.nx * (out ? 0.65 : -0.45), dy = p.ty * 0.75 + p.ny * (out ? 0.65 : -0.45);
+      var dl = Math.sqrt(dx * dx + dy * dy); dx /= dl; dy /= dl;
+      if (R() < 0.35) { dx = dx * 0.6 - p.tx * 0.8; dy = dy * 0.6 - p.ty * 0.8; dl = Math.sqrt(dx * dx + dy * dy); dx /= dl; dy /= dl; } // часть лапок — назад
+      var bx = p.x + p.nx * Math.sin(s / 34) * 5, by = p.y + p.ny * Math.sin(s / 34) * 5;
+      var ex = bx + dx * len, ey = by + dy * len, ta = Math.atan2(dy, dx);
+      needles += 'M' + X(bx) + ' ' + X(by) + 'L' + X(ex) + ' ' + X(ey);
+      for (var k = 1; k <= 6; k++) {
+        var f = k / 6, nx = bx + (ex - bx) * f, ny = by + (ey - by) * f, nl = (12.5 - f * 5) * small;
         for (var sd = -1; sd <= 1; sd += 2) {
-          var na = ta + sd * 1.0 + 0.3;
-          needles += 'M' + n(nx) + ' ' + n(ny) + 'L' + n(nx + Math.cos(na) * nl) + ' ' + n(ny + Math.sin(na) * nl);
+          var na = ta + sd * 0.95;
+          var seg = 'M' + X(nx) + ' ' + X(ny) + 'L' + X(nx + Math.cos(na) * nl) + ' ' + X(ny + Math.sin(na) * nl);
+          if (sd < 0 && k % 2) light += seg; else needles += seg;
         }
       }
-      if (ty < p[1] + 4) {
-        var mx = (p[0] + tx) / 2, my = (p[1] + ty) / 2 - 4;
-        snow += '<ellipse cx="' + n(mx) + '" cy="' + n(my) + '" rx="' + n(tl * 0.35) + '" ry="3.2" transform="rotate(' + n(ta * 57.3) + ' ' + n(mx) + ' ' + n(my) + ')"/>';
+      // снег на верхних лапках
+      if (p.ny < -0.6 && R() < 0.8) {
+        var mx = (bx + ex) / 2, my = Math.min(by, ey) + Math.abs(ey - by) * 0.35 - 3;
+        snow += '<ellipse cx="' + X(mx) + '" cy="' + X(my) + '" rx="' + n((8 + R() * 6) * small) + '" ry="' + n(3.8 * small) + '"/>';
       }
+      side = -side;
+      s += (top ? 11 : bottom ? 19 : 15) * small * (0.8 + R() * 0.4);
     }
-    var c1 = at(0.42), c2 = at(0.64), b1 = at(0.24), b2 = at(0.8), b3 = at(0.53);
-    extra += coneSVG(c1[0] + 2, c1[1] + 12, -8) + coneSVG(c2[0] + 2, c2[1] + 12, 12);
-    extra += berries(b1[0], b1[1] + 14) + berries(b2[0], b2[1] + 10) + berries(b3[0], b3[1] - 14);
-    return '<svg viewBox="0 0 180 120" aria-hidden="true">' +
-      '<path d="M10 12Q90 40 160 72" stroke="#4a3020" stroke-width="4" fill="none" stroke-linecap="round"/>' +
-      '<path d="' + needles + '" stroke="#2f5d4a" stroke-width="2.4" stroke-linecap="round" fill="none"/>' +
-      extra + '<g fill="#f4fbff">' + snow + '</g></svg>';
+
+    // шишки у углов и ягоды вдоль края
+    [[0.02, 1], [sw / L + 0.01, 1], [(2 * sw + sh + 2 * arc) / L + 0.03, 0], [(sw + sh + 2 * arc) / L - 0.02, 0]].forEach(function (c, i) {
+      var q = pt(c[0] * L);
+      extra += coneSVG(q.x + PAD + q.nx * 10, q.y + PAD + q.ny * 10 + 8, (i % 2 ? 14 : -10));
+    });
+    for (var b = 0; b < 6; b++) {
+      var bq = pt(L * (0.08 + b * 0.16 + R() * 0.05));
+      extra += berries(bq.x + PAD + bq.nx * 9, bq.y + PAD + bq.ny * 9);
+    }
+    // несколько сосулек с нижней веточки
+    var ice = '';
+    for (var c = 0; c < 9; c++) {
+      var iq = pt(sw + sh + 2 * arc + sw * (0.06 + c * 0.11 + R() * 0.04)), il = 6 + R() * 11;
+      ice += 'M' + X(iq.x - 2.4) + ' ' + X(iq.y + 3) + 'L' + X(iq.x) + ' ' + X(iq.y + 3 + il) + 'L' + X(iq.x + 2.4) + ' ' + X(iq.y + 3) + 'Z';
+    }
+
+    return '<svg viewBox="0 0 ' + (w + PAD * 2) + ' ' + (h + PAD * 2) + '" width="' + (w + PAD * 2) + '" height="' + (h + PAD * 2) + '" aria-hidden="true">' +
+      '<path d="' + ice + '" fill="#e2f2fa" fill-opacity=".85"/>' +
+      '<path d="' + twigB + '" stroke="#5e3d24" stroke-width="2.2" fill="none" stroke-linecap="round"/>' +
+      '<path d="' + needles + '" stroke="#2b5644" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+      '<path d="' + light + '" stroke="#4f8a6c" stroke-width="2.2" stroke-linecap="round" fill="none"/>' +
+      '<path d="' + twigA + '" stroke="#4a3020" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="70 26"/>' +
+      '<g fill="#f4fbff">' + snow + '</g>' + extra + '</svg>';
+  }
+
+  function drawGarland(p, i) {
+    var w = p.offsetWidth, h = p.offsetHeight, box = p.querySelector('.wd-garland');
+    if (!box || !w || (box._w === w && box._h === h)) return;
+    box._w = w; box._h = h;
+    box.innerHTML = garland(w, h, 41 + i * 23);
   }
 
   // Фонарь, который висит над панелью и светит на неё
@@ -776,12 +848,18 @@ window.SCENES = SCENES;
       };
       place(); setTimeout(place, 600);
     }
-    // панели: снег сверху, сосульки снизу, веточка в углу; над первой — фонарь
+    // панели обвиты еловыми ветками; над первой — фонарь.
+    // Ветки рисуются под размер панели и перерисовываются, когда он меняется
+    if (st.ro) st.ro.disconnect();
+    st.ro = window.ResizeObserver ? new ResizeObserver(function (list) {
+      list.forEach(function (en) { drawGarland(en.target, +en.target.getAttribute('data-gi')); });
+    }) : null;
     Array.prototype.forEach.call(app.querySelectorAll('.panel'), function (p, i) {
-      if (p.querySelector('.wd-snow')) return;
-      p.insertAdjacentHTML('afterbegin',
-        '<span class="wd-snow" aria-hidden="true"></span><span class="wd-ice" aria-hidden="true"></span>' +
-        '<span class="wd-sprig ' + (i % 2 ? 'r' : 'l') + '" aria-hidden="true">' + sprig(31 + i * 17) + '</span>');
+      if (p.querySelector('.wd-garland')) return;
+      p.setAttribute('data-gi', i);
+      p.insertAdjacentHTML('afterbegin', '<span class="wd-garland" aria-hidden="true"></span>');
+      drawGarland(p, i);
+      if (st.ro) st.ro.observe(p);
       if (i === 0) {
         p.classList.add('lit');
         p.insertAdjacentHTML('afterbegin', '<span class="wd-light" aria-hidden="true"></span>' +
@@ -942,6 +1020,7 @@ window.SCENES = SCENES;
       window.removeEventListener('pointermove', onMouse);
       document.removeEventListener('click', st.onDocClick);
       document.removeEventListener('pointerover', onOver);
+      if (st.ro) st.ro.disconnect();
       st.flakeBox.remove();
       if (st.ui) st.ui.remove();
       st.stage.classList.remove('scene-winter', 'winter-lite');

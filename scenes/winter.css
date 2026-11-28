@@ -247,7 +247,7 @@
 
 /* ---------- панели — ледяное стекло: снег сверху, сосульки снизу, веточка в углу ---------- */
 .scene-winter .panel {
-  position: relative; overflow: visible; padding-top: 26px;
+  position: relative; overflow: visible; padding-top: 24px;
   background: linear-gradient(165deg, rgba(232, 244, 250, .24), rgba(150, 195, 215, .1) 28%, rgba(11, 24, 34, .62) 60%, rgba(36, 73, 58, .46));
   border: 1.5px solid rgba(222, 240, 248, .45); border-radius: 16px 20px 18px 14px;
   -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
@@ -257,24 +257,8 @@
 .scene-winter .panel h2 { position: relative; font-family: var(--font-display); font-weight: 400; font-size: 1.3rem; color: var(--w-gold); letter-spacing: .04em; text-shadow: 0 1px 8px rgba(0, 0, 0, .5); }
 .scene-winter .panel h2::before, .scene-winter .panel h2::after { content: "❄"; font-size: .6em; color: #dcecf3; margin: 0 .6em; vertical-align: .25em; }
 .scene-winter .skin-note { color: var(--muted); }
-.wd-snow {
-  position: absolute; left: 12px; right: 16px; top: -10px; height: 17px; pointer-events: none; z-index: 1;
-  background:
-    radial-gradient(11px 9px at 50% 100%, #f6fbff 96%, transparent) 0 0 / 21px 10px repeat-x,
-    radial-gradient(16px 8px at 50% 100%, #f6fbff 96%, transparent) 9px 2px / 37px 9px repeat-x,
-    linear-gradient(#f6fbff, #dfecf4) 0 8px / 100% 9px no-repeat;
-  border-radius: 10px 12px 6px 6px;
-  filter: drop-shadow(0 2px 0 rgba(110, 140, 160, .45));
-}
-.wd-ice {
-  position: absolute; left: 20px; right: 26px; bottom: -13px; height: 13px; pointer-events: none; z-index: 1;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 13'%3E%3Cpath d='M0 0H46L44 0 42 8 40 0H32L30.2 5 28.4 0H19L16.5 12.5 14 0H8L6.6 4.4 5.2 0Z' fill='%23e2f2fa' fill-opacity='.9'/%3E%3C/svg%3E") 0 0 / 46px 13px repeat-x;
-  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .2));
-}
-.wd-sprig { position: absolute; top: -30px; width: 150px; pointer-events: none; z-index: 2; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .4)); }
-.wd-sprig.l { left: -34px; transform: rotate(-4deg); }
-.wd-sprig.r { right: -34px; transform: scaleX(-1) rotate(-4deg); }
-.wd-sprig svg { display: block; width: 100%; height: auto; }
+.wd-garland { position: absolute; left: -26px; top: -26px; pointer-events: none; z-index: 2; filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .35)); }
+.wd-garland svg { display: block; overflow: visible; }
 
 /* фонарь над первой панелью: висит, слегка качается и освещает панель */
 .wd-lantern {
@@ -316,10 +300,7 @@ body:has(.scene-winter) .home-volume input[type="range"] { accent-color: #f5c84c
   .wd-lantern, .wd-light, .wd-lantern::after, .wd-wreath, .shed::before { animation: none !important; }
 }
 
-/* телефон: веточки меньше и не вылезают за край экрана */
+/* телефон */
 @media (max-width: 560px) {
-  .wd-sprig { width: 110px; top: -24px; }
-  .wd-sprig.l { left: -10px; }
-  .wd-sprig.r { right: -10px; }
   .winter-ui .wu-btn { padding: 6px 12px 6px 9px; font-size: 13px; }
 }
