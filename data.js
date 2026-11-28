@@ -44,7 +44,7 @@
 var CLAN = 'Crimson Wardens of Sky';
 
 // Подпись в левом нижнем углу главной
-var CREDIT = 'Made by TheKuCJloTa and DasMotheus';
+var CREDIT = 'Made by TheKuCJLoTa and DasMotheus';
 
 // Громкость музыки по умолчанию, 0–100 (пока человек сам не подвинул ползунок на главной)
 var DEFAULT_VOLUME = 12;
@@ -102,19 +102,22 @@ var MEMBERS = [
       { src: 'img/members/vlad/art-6.webp', ratio: 0.666, alt: 'Скетч: маленькое существо с шипастой головой' }
     ]
   },
-  { nick: 'TheKuCJloTa', rank: 'founders', roblox: 8360800077, mains: [ // объекты Кислоты; down: true — «выведен из строя»; icon пока пустой — потом вписать путь к картинке
-      { name: 'Raiquazok',          icon: '', down: true },
-      { name: 'Sarchias',           icon: '' },
-      { name: 'Dynasta',            icon: '' },
-      { name: 'Lmakosauruodon',     icon: '' },
+  { nick: 'TheKuCJLoTa', rank: 'founders', roblox: 8360800077, mains: [ // объекты Кислоты; down: true — «выведен из строя»; icon — путь к картинке (пусто = знак вопроса)
+      { name: 'Raiquazok',          icon: 'img/members/thekucjlota/raiquazok.webp', down: true },
+      { name: 'Sarchias',           icon: 'img/members/thekucjlota/sarchias.webp' },
+      { name: 'Dynasta',            icon: 'img/members/thekucjlota/dynasta.webp' },
+      { name: 'Lmakosauruodon',     icon: 'img/members/thekucjlota/lmakosauruodon.webp' },
       { name: 'Wewuix',             icon: '' },
       { name: 'Thryxx',             icon: '' },
       { name: 'Danténos',           icon: '', down: true },
       { name: 'Novus Warden',       icon: '', down: true }
     ],
     scene: 'ultrakill', // страница в виде меню игры (scenes/ultrakill.js)
+    logo: 'img/members/thekucjlota/logo.png',
+    figure: 'img/members/thekucjlota/figure.png', // картинка справа в меню профиля (без фильтров)
+    avatar: 'img/members/thekucjlota/avatar.webp', // картинка-надпись вместо текста ника в меню (белая, с эффектами дёргания и помех)
     music: { src: 'music/the-fire-is-gone.mp3', title: 'The Fire Is Gone — Heaven Pierce Her' }, // начинает играть после экрана загрузки, на время видео — пауза
-    video: { src: 'video/kislota.mp4', eject: 86 }}, // видео по кнопке «Воспроизвести»; на 1:26 (86 с) выбрасывает на главную
+    video: { src: 'video/kislota.mp4', eject: 86, title: '1000-THR: EARTHMOVER Fight | ULTRAKILL Animation', url: 'https://youtu.be/lOZZCiXXV7k?si=S8v0O3o9FNnkca4H' }}, // видео по кнопке «Воспроизвести»; на 1:26 (86 с) выбрасывает на главную
     
   // ---- Первый состав ----
   { nick: 'DasMotheus', name: 'Макс', rank: 'first', roblox: 4777103475,

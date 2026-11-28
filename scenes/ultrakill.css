@@ -3,7 +3,7 @@
    Чёрно-белый терминал: схема на фоне, пиксельный логотип, кнопки в рамках.
    ============================================================ */
 
-html.ukm-on, html.ukm-on body { overflow: hidden; }
+html.ukm-on, html.ukm-on body { overflow: hidden; background: #000; } /* чёрный фон: при «выключении телевизора» за экраном не должно быть цвета страницы */
 /* Шрифт кнопок и текста (логотип и схема на фоне — отдельно, пиксельные).
    Другие варианты: 'Martian Mono', 'Press Start 2P' (мелкие пиксели), 'Tiny5' (крупные пиксели, как было сначала) */
 html.ukm-on { --ukm-font: 'Geist Mono', 'Consolas', monospace; }
@@ -35,6 +35,10 @@ html.ukm-playing .stage::before { display: none; }
 .ukm-wires path { stroke: #3a3a3a; }
 .ukm-grid text { fill: #707070; font-family: 'Tiny5', 'Courier New', monospace; font-size: 15px; text-anchor: middle; }
 .ukm-pulses rect { fill: #d8d8d8; stroke: none; opacity: .75; }
+/* фон едет вниз по кругу, как водопад: копия схемы стоит на высоту экрана выше и сдвигается вместе с оригиналом */
+.ukm-flow { animation: ukmFlow 36s linear infinite; }
+@keyframes ukmFlow { from { transform: translateY(0); } to { transform: translateY(1000px); } }
+@media (prefers-reduced-motion: reduce) { .ukm-flow { animation: none; } }
 
 /* ---------- меню слева ---------- */
 .ukm-menu-slot {
@@ -71,10 +75,12 @@ html.ukm-playing .stage::before { display: none; }
   left: calc(var(--menu-w) + clamp(24px, 5vw, 84px));
   display: grid; place-items: center; pointer-events: none;
 }
-.ukm-figure { position: relative; width: min(40vw, 62vh); will-change: transform; }
+.ukm-figure { position: relative; width: min(45vw, 69vh); will-change: transform; }
 .ukm-pic { position: relative; padding: 14px; background: #000; }
 .ukm-pic canvas, .ukm-pic img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .ukm-pic img { filter: grayscale(1) contrast(1.4); }
+.ukm-pic.has-fig { background: transparent; }
+.ukm-pic img.ukm-figimg { filter: none; image-rendering: pixelated; }
 .ukm-pic.empty { aspect-ratio: 4 / 3; }
 .ukm-pic.empty::after {
   content: "НЕТ ИЗОБРАЖЕНИЯ"; position: absolute; inset: 0; display: grid; place-items: center;
@@ -138,10 +144,153 @@ html.ukm-playing .stage::before { display: none; }
 /* ---------- видео на весь экран: меню прячется ---------- */
 .ukm-stop { position: absolute; z-index: 22; top: 18px; right: 18px; display: none; opacity: .75; }
 .ukm.playing { background: transparent; }
-.ukm.playing > :not(.ukm-stop) { display: none; }
+.ukm.playing > :not(.ukm-stop):not(.ukm-src) { display: none; }
 .ukm.playing::after { display: none; }
 .ukm.playing .ukm-stop { display: block; }
 .ukm-stop:hover, .ukm-stop:focus-visible { opacity: 1; }
+/* кликабельное название оригинального видео (внизу справа, над ползунком громкости) */
+.ukm-src {
+  position: absolute; z-index: 22; right: 18px; bottom: 74px; max-width: min(92vw, 640px); padding: 7px 12px;
+  background: rgba(0, 0, 0, .72); border: 2px solid var(--w); border-radius: 8px; color: var(--w);
+  font-size: clamp(11px, 1.2vw, 15px); text-decoration: underline; text-underline-offset: 3px; text-align: right;
+}
+.ukm-src[hidden] { display: none; }
+.ukm-src:hover, .ukm-src:focus-visible { background: var(--w); color: #000; }
+
+/* ---------- логотип-картинка ---------- */
+.ukm-logo.has-img { line-height: 0; }
+.ukm-logo-art { position: relative; display: block; width: 100%; animation: ukmLogoJit 3.5s steps(1) 2s infinite; }
+.ukm-logo-art img { display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+.ukm-logo-art .lg-base { animation: ukmLogoGlow 4.5s ease-in-out infinite; }
+.ukm-logo-art .lg-ghost, .ukm-logo-art .lg-noise { position: absolute; left: 0; top: 0; pointer-events: none; }
+.ukm-logo-art .lg-ghost { opacity: 0; animation: ukmLogoGhost 7s steps(1) 3s infinite; }   /* короткий глитч полосками */
+.ukm-logo-art .lg-noise { opacity: 0; clip-path: inset(0 0 92% 0); animation: ukmLogoNoise 5s steps(12) 1.5s infinite; } /* полоса помех бежит сверху вниз */
+@keyframes ukmLogoGlow { 0%, 100% { filter: drop-shadow(0 0 4px rgba(255, 255, 255, .12)); } 50% { filter: drop-shadow(0 0 12px rgba(255, 255, 255, .3)); } }
+@keyframes ukmLogoNoise {
+  0%, 88% { opacity: 0; clip-path: inset(0 0 92% 0); transform: translateX(6px); }
+  89%     { opacity: 1; clip-path: inset(0 0 92% 0); transform: translateX(6px); }
+  94%     { opacity: 1; clip-path: inset(46% 0 46% 0); transform: translateX(-6px); }
+  99%     { opacity: 1; clip-path: inset(92% 0 0 0); transform: translateX(5px); }
+  100%    { opacity: 0; clip-path: inset(92% 0 0 0); transform: none; }
+}
+@keyframes ukmLogoGhost {
+  0%, 94%   { opacity: 0; transform: none; clip-path: inset(0); }
+  94.5%     { opacity: 1; transform: translate(-4px, 0); clip-path: inset(12% 0 62% 0); }
+  96%       { opacity: 1; transform: translate(4px, 0); clip-path: inset(55% 0 20% 0); }
+  97.5%     { opacity: 1; transform: translate(-3px, 0); clip-path: inset(30% 0 40% 0); }
+  99%, 100% { opacity: 0; transform: none; clip-path: inset(0); }
+}
+/* дёргание: группы быстрых смещений по 2-3 px */
+@keyframes ukmLogoJit {
+  0%, 20.5%, 22.5%, 60%, 100% { transform: none; }
+  21% { transform: translate(3px, 0); } 21.6% { transform: translate(-2px, 1px); } 22% { transform: translate(2px, -1px); }
+  61% { transform: translate(-3px, 0); } 61.6% { transform: translate(2px, 0); } 62.2% { transform: translate(-2px, 1px); } 62.8% { transform: translate(3px, 0); } 63.4% { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .ukm-logo-art, .ukm-logo-art img { animation: none !important; } .ukm-logo-art .lg-ghost, .ukm-logo-art .lg-noise { display: none; } }
+
+/* ---------- выход: экран гаснет, как старый телевизор ---------- */
+.ukm.tvoff { animation: ukmTvOff .62s cubic-bezier(.55, 0, .9, .5) forwards; pointer-events: none; transform-origin: 50% 50%; }
+@keyframes ukmTvOff {
+  0%   { transform: scale(1, 1);      filter: brightness(1); opacity: 1; }
+  40%  { transform: scale(1, .02);    filter: brightness(2.2); opacity: 1; }
+  75%  { transform: scale(.03, .012); filter: brightness(4); opacity: 1; }
+  100% { transform: scale(0, 0);      filter: brightness(4); opacity: 0; }
+}
+
+/* ---------- во время видео кнопки прячутся, если мышь не двигают ---------- */
+html.ukm-playing .profile-music { display: none; } /* во время видео вместо названия музыки — ссылка на оригинал */
+html.ukm-playing .ukm-stop, html.ukm-playing .ukm-src, html.ukm-playing .home-volume { transition: opacity .25s ease; }
+html.ukm-playing.ukm-idle .ukm-stop,
+html.ukm-playing.ukm-idle .ukm-src,
+html.ukm-playing.ukm-idle .home-volume { opacity: 0; pointer-events: none; transition: opacity .7s ease; }
+html.ukm-playing.ukm-idle, html.ukm-playing.ukm-idle body { cursor: none; }
+
+/* ---------- запуск видео: красный терминал под звук launch.mp3 ---------- */
+.ukm-launch {
+  position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end;
+  padding: clamp(18px, 4vw, 60px); background: #000; color: var(--red);
+  font-family: var(--ukm-font); font-weight: 700; overflow: hidden;
+}
+.ukm-launch[hidden] { display: none; }
+/* строки прижаты к низу: когда текста много, старые уходят вверх за край */
+.ukm-launch-log {
+  font-size: clamp(26px, 6.6vw, 110px); line-height: 1.02; text-transform: uppercase;
+  white-space: pre-wrap; overflow-wrap: anywhere; text-shadow: 0 0 .4em rgba(224, 32, 42, .5);
+}
+.ukm-launch-cur { font-style: normal; animation: ukmBlink 1s steps(1) infinite; }
+.ukm-launch-hint { position: absolute; top: clamp(14px, 2.4vw, 30px); right: clamp(16px, 3vw, 40px); font-size: clamp(11px, 1.2vw, 16px); font-weight: 500; color: var(--g); }
+.ukm.playing .ukm-launch { display: none; }
+
+/* ---- экран запуска как старый ТВ: мутный, с развёрткой, цветными краями и помехами ---- */
+.ukm-launch { filter: blur(.55px) contrast(1.25) saturate(1.2); animation: ukmCrtJit 5s steps(1) infinite; }
+.ukm-launch-log, .ukm-launch-credit strong, .ukm-launch-credit small {
+  text-shadow: -.035em 0 rgba(0, 220, 255, .45), .035em 0 rgba(255, 30, 30, .75), 0 0 .5em rgba(224, 32, 42, .55);
+}
+.ukm-launch::before { /* строки развёртки + виньетка */
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .42) 0 2px, rgba(0, 0, 0, 0) 2px 5px),
+    radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .75) 100%);
+}
+.ukm-launch::after { /* бегущая полоса помех */
+  content: ""; position: absolute; left: 0; right: 0; top: -20%; height: 18%; z-index: 4; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, .07) 50%, rgba(255, 255, 255, 0));
+  animation: ukmCrtBand 6s linear infinite;
+}
+@keyframes ukmCrtBand { from { top: -20%; } to { top: 110%; } }
+@keyframes ukmCrtJit { 0%, 41%, 45%, 71%, 74%, 100% { transform: none; opacity: 1; } 42% { transform: translateX(-3px); opacity: .92; } 43% { transform: translateX(2px); opacity: 1; } 72% { transform: translateX(3px); opacity: .94; } }
+.ukm-launch-credit { position: absolute; inset: 0; z-index: 2; display: none; place-content: center; justify-items: center; gap: .3em; text-align: center; font-family: var(--ukm-font); font-weight: 700; text-transform: uppercase; }
+.ukm-launch.credits .ukm-launch-log { visibility: hidden; }
+.ukm-launch.credits .ukm-launch-credit { display: grid; animation: ukmCreditIn .6s steps(6) both; }
+.ukm-launch-credit small { font-size: clamp(14px, 2.6vw, 34px); letter-spacing: .5em; color: #c9c9c9; padding-left: .5em; }
+.ukm-launch-credit strong { font-size: clamp(40px, 12vw, 200px); line-height: 1; color: #fff; letter-spacing: .04em; }
+/* появление: резкий глитч с нарезкой на полосы, затем картинка собирается */
+.ukm-launch-credit strong { position: relative; }
+.ukm-launch-credit strong::before, .ukm-launch-credit strong::after { content: attr(data-text); position: absolute; left: 0; top: 0; width: 100%; text-shadow: none; opacity: 0; }
+.ukm-launch-credit strong::before { color: #00dcff; }
+.ukm-launch-credit strong::after { color: var(--red); }
+.ukm-launch.credits strong::before { animation: ukmSliceA .7s steps(1) both; }
+.ukm-launch.credits strong::after { animation: ukmSliceB .7s steps(1) both; }
+.ukm-launch.credits small { animation: ukmSmallIn .7s steps(1) both; }
+@keyframes ukmCreditIn {
+  0% { opacity: 0; transform: scale(1.25, .5) skewX(30deg); filter: brightness(3); }
+  14% { opacity: 1; transform: scale(.9, 1.15) translateX(-30px); filter: none; }
+  28% { transform: scale(1.08) translateX(22px) skewX(-12deg); }
+  42% { transform: translateX(-12px); filter: brightness(2); }
+  56% { transform: translateX(6px) skewX(4deg); filter: none; }
+  70%, 100% { opacity: 1; transform: none; filter: none; }
+}
+@keyframes ukmSliceA {
+  0% { opacity: 1; transform: translateX(-26px); clip-path: inset(10% 0 70% 0); }
+  15% { transform: translateX(22px); clip-path: inset(55% 0 20% 0); }
+  30% { transform: translateX(-14px); clip-path: inset(30% 0 45% 0); }
+  45% { transform: translateX(10px); clip-path: inset(75% 0 5% 0); }
+  60% { transform: translateX(-5px); clip-path: inset(5% 0 80% 0); }
+  75%, 100% { opacity: 0; clip-path: inset(0); transform: none; }
+}
+@keyframes ukmSliceB {
+  0% { opacity: 1; transform: translateX(28px); clip-path: inset(60% 0 15% 0); }
+  15% { transform: translateX(-24px); clip-path: inset(15% 0 65% 0); }
+  30% { transform: translateX(16px); clip-path: inset(70% 0 10% 0); }
+  45% { transform: translateX(-9px); clip-path: inset(40% 0 40% 0); }
+  60% { transform: translateX(6px); clip-path: inset(20% 0 60% 0); }
+  75%, 100% { opacity: 0; clip-path: inset(0); transform: none; }
+}
+@keyframes ukmSmallIn { 0%, 30% { opacity: 0; } 35% { opacity: 1; } 50% { opacity: .2; } 60%, 100% { opacity: 1; } }
+/* уход: надпись краснеет, дёргается, режется на полосы и схлопывается */
+.ukm-launch.out .ukm-launch-credit { animation: ukmCreditOut .8s steps(1) both; }
+.ukm-launch.out .ukm-launch-credit strong, .ukm-launch.out .ukm-launch-credit small { color: var(--red); text-shadow: 0 0 .5em rgba(224, 32, 42, .8); }
+.ukm-launch.out .ukm-launch-credit strong::before { animation: ukmSliceA .5s steps(1) infinite; }
+.ukm-launch.out .ukm-launch-credit strong::after { animation: ukmSliceB .5s steps(1) infinite; }
+@keyframes ukmCreditOut {
+  0% { transform: none; opacity: 1; }
+  12% { transform: translateX(-24px) skewX(-14deg); }
+  25% { transform: translateX(30px) scale(1.06, .9); }
+  40% { transform: translateX(-16px) scale(1, 1.2); filter: brightness(2.4); }
+  55% { transform: scale(1.3, .12); filter: none; opacity: 1; }
+  70% { transform: scale(1.8, .02); opacity: .8; }
+  85%, 100% { transform: scale(0, 0); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ukm-launch, .ukm-launch::after, .ukm-launch-credit { animation: none !important; } }
 
 /* ---------- загрузка ---------- */
 .ukm-boot {
@@ -152,6 +301,12 @@ html.ukm-playing .stage::before { display: none; }
 .ukm-line { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-height: 1.15em; visibility: hidden; }
 .ukm-line.on { visibility: visible; }
 .ukm-line.red { color: var(--red); }
+/* печать: палочка-каретка, подсветка активной строки и короткая вспышка, пока идёт набор */
+.ukm-caret { display: inline-block; font-style: normal; font-weight: 700; margin-left: 1px; color: currentColor; animation: none; }
+.ukm-caret.idle { animation: ukmBlink 1s steps(1) infinite; }
+.ukm-line.cur { text-shadow: 0 0 6px currentColor; }
+.ukm-line.cur > span { animation: ukmTypeFlash .18s steps(2) 1; }
+@keyframes ukmTypeFlash { from { filter: brightness(1.8); } to { filter: none; } }
 .ukm-press { margin-top: 2.4em; color: var(--g); visibility: hidden; }
 .ukm-boot.ready .ukm-press { visibility: visible; animation: ukmBlink 1.4s steps(1) infinite; }
 .ukm[data-state="menu"] .ukm-boot { display: none; }

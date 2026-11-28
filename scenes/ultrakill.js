@@ -1,5 +1,5 @@
 /* ============================================================
-   СЦЕНА «ГЛАВНОЕ МЕНЮ» — страница TheKuCJloTa (Кислота).
+   СЦЕНА «ГЛАВНОЕ МЕНЮ» — страница TheKuCJLoTa (Кислота).
    Включается у участника полем scene: 'ultrakill' в data.js.
    Фанатская стилизация под меню ULTRAKILL: чёрно-белый терминал, схема
    на фоне, пиксельный логотип и кнопки. Всё нарисовано заново: логотипа,
@@ -20,7 +20,9 @@ var SCENES = window.SCENES || {};
 window.SCENES = SCENES;
 
 (function () {
-  var TITLE = 'TheKuCJloTa'; // запасной вариант, обычно берётся ник
+  var TITLE = 'TheKuCJLoTa'; // запасной вариант, обычно берётся ник
+  var PROFILE_NAME = 'Кислота'; // так называется профиль в строке «ПРОФИЛЬ … ЗАГРУЖЕН» в меню
+  var IDLE_MS = 2500; // сколько мс без движения мыши до скрытия кнопок во время видео
   var FONTS = 'https://fonts.googleapis.com/css2?family=Tiny5&family=Geist+Mono:wght@400;500;700&display=swap'; // Tiny5 — логотип и схема, Geist Mono — кнопки и текст
 
   // act: video | profile | creatures | exit | stub
@@ -57,12 +59,52 @@ window.SCENES = SCENES;
   function later(fn, ms) { var id = setTimeout(fn, ms); st.timers.push(id); return id; }
   function on(el, ev, fn, opt) { el.addEventListener(ev, fn, opt); st.off.push(function () { el.removeEventListener(ev, fn, opt); }); }
 
-  /* ---------- звуки: щелчки терминала и меню ----------
-     Не файлы, а короткие звуки, которые собирает сам браузер (WebAudio), по мотивам звуков из игры:
-     тики печати и низкие «удары» на строках загрузки, аккорд при открытии меню, писк на кнопках.
+  /* ---------- звуки ----------
+     Файлы из папки sfx/: terminal.mp3 (печать терминала + шум), hum.mp3 (фоновый шум, зациклен на экране
+     «нажмите любую клавишу»), buttons.mp3 (появление кнопок), exit.mp3 (кнопка «Выйти»),
+     launch.mp3 (только перед запуском видео, играет целиком; видео стартует после его окончания).
+     Всё играет через обычный <audio>, поэтому работает и по http, и при открытии файла с диска (file://).
+     Остальные короткие звуки (наведение, нажатие, окна, отказ) пока собирает сам браузер (WebAudio).
      Громкость идёт от общего ползунка «Громкость»; если он на нуле — тишина. */
   var sfx = (function () {
-    var ctx = null, master = null, buf = null, ok = true;
+    var ctx = null, master = null, buf = null, ok = true, files = {};
+    var GAINS = { buttons: 0.5, exit: 0.5, launch: 0.8 }; // насколько тише общей громкости играют файлы (1 = как есть)
+    var HUM_GAIN = 0.7, HUM_XF = 0.5; // громкость шума относительно общей и длина перекрытия повтора, с
+    var hum = { a: null, b: null, cur: null, on: false, cross: false, k0: 0, mul: 0, to: 0, rate: 0.002, last: 0, timer: 0, retry: 0 };
+    function humMake() { var x = new Audio('sfx/hum.mp3'); x.preload = 'auto'; return x; }
+    function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+    // Шум зациклен вручную: два <audio> по очереди, конец одного плавно перетекает в начало другого.
+    // Так нет щелчка на стыке, который бывает у обычного loop у mp3.
+    function humTick() {
+      var now = Date.now(), dt = now - hum.last; hum.last = now;
+      if (hum.mul < hum.to) hum.mul = Math.min(hum.to, hum.mul + dt * hum.rate);
+      else if (hum.mul > hum.to) hum.mul = Math.max(hum.to, hum.mul - dt * hum.rate);
+      var base = level() * HUM_GAIN * hum.mul;
+      var c = hum.cur, o = c === hum.a ? hum.b : hum.a, d = c.duration;
+      if (!hum.cross && isFinite(d) && d > HUM_XF * 2 && d - c.currentTime <= HUM_XF) {
+        hum.cross = true; hum.k0 = now;
+        try { o.currentTime = 0; } catch (e) {}
+        var p = o.play(); if (p && p.catch) p.catch(function () {});
+      }
+      if (hum.cross) {
+        var k = Math.min(1, (now - hum.k0) / (HUM_XF * 1000));
+        c.volume = clamp01(base * Math.cos(k * Math.PI / 2));
+        o.volume = clamp01(base * Math.sin(k * Math.PI / 2));
+        if (k >= 1) { c.pause(); hum.cur = o; hum.cross = false; }
+      } else {
+        c.volume = clamp01(base);
+        if (c.paused && !c.ended && base > 0 && now - hum.retry > 400) { // браузер не дал включить сразу — пробуем ещё
+          hum.retry = now;
+          var q = c.play(); if (q && q.catch) q.catch(function () {});
+        }
+        if (c.ended) { try { c.currentTime = 0; } catch (e) {} var r = c.play(); if (r && r.catch) r.catch(function () {}); }
+      }
+      if (hum.to === 0 && hum.mul <= 0) humKill();
+    }
+    function humKill() {
+      clearInterval(hum.timer); hum.timer = 0; hum.on = false; hum.cross = false;
+      [hum.a, hum.b].forEach(function (x) { if (x) { try { x.pause(); } catch (e) {} } });
+    }
     function init() {
       if (ctx || !ok) return !!ctx;
       try {
@@ -108,25 +150,58 @@ window.SCENES = SCENES;
       src.start(t, Math.random() * 0.8, dur + 0.02);
     }
     return {
-      tick: function () { if (ready()) click(0.01, 0.07, 2600 + Math.random() * 1200); },
-      // «удар» в конце строки загрузки (у красных строк — глубже); тихо, терминал не должен греметь
-      thud: function (red) {
-        if (!ready()) return;
-        if (red) { tone(95, 0.2, 'sine', 0.2, 0, 52); click(0.04, 0.05, 900); }
-        else tone(170, 0.06, 'sine', 0.07, 0, 100);
-      },
-      chime: function () { // меню загрузилось: быстрый подъём G4 — C5 — G5
-        if (!ready()) return;
-        tone(392, 0.28, 'triangle', 0.26, 0);
-        tone(523, 0.28, 'triangle', 0.24, 0.09);
-        tone(784, 0.5, 'triangle', 0.22, 0.18);
-      },
       hover: function () { if (ready()) { click(0.008, 0.2, 6000); tone(2300, 0.03, 'sine', 0.07); } },
       select: function () { if (ready()) { click(0.01, 0.22, 4000); tone(900, 0.05, 'square', 0.07); tone(1350, 0.09, 'square', 0.06, 0.05); } },
       deny: function () { if (ready()) tone(120, 0.16, 'square', 0.1, 0, 70); },
       open: function () { if (ready()) { click(0.01, 0.18, 4500); tone(620, 0.09, 'triangle', 0.18, 0, 1240); } },
       close: function () { if (ready()) { click(0.01, 0.18, 4500); tone(1240, 0.09, 'triangle', 0.16, 0, 620); } },
-      stop: function () { if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; master = null; } }
+      // ---- настоящие звуки из папки sfx/ (terminal, buttons, exit, launch) ----
+      level: level,
+      file: function (name, gain) {
+        var a = files[name];
+        if (!a) { a = files[name] = new Audio('sfx/' + name + '.mp3'); a.preload = 'auto'; }
+        var v = level();
+        if (v <= 0) return null;
+        a.volume = Math.min(1, v * (gain || 1) * (GAINS[name] || 1));
+        try { a.pause(); a.currentTime = 0; } catch (e) {}
+        var p = a.play(); if (p && p.catch) p.catch(function () {});
+        a._p = p;
+        return a;
+      },
+      preload: function () { ['terminal', 'buttons', 'exit', 'launch'].forEach(function (n) { if (!files[n]) { files[n] = new Audio('sfx/' + n + '.mp3'); files[n].preload = 'auto'; } }); },
+      // остановить звук из файла сразу (например, запуск отменили)
+      stopFile: function (name) { var a = files[name]; if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} } },
+      // фоновый шум: start(мс плавного появления), stop(мс плавного затухания)
+      hum: {
+        start: function (ms) {
+          hum.to = 1; hum.rate = 1 / (ms || 600);
+          if (hum.on) return;
+          if (level() <= 0) return;
+          hum.a = hum.a || humMake(); hum.b = hum.b || humMake();
+          hum.cur = hum.a; hum.on = true; hum.cross = false; hum.mul = 0; hum.last = Date.now(); hum.retry = 0;
+          try { hum.cur.currentTime = 0; } catch (e) {}
+          hum.cur.volume = 0;
+          var p = hum.cur.play(); if (p && p.catch) p.catch(function () {});
+          hum.timer = setInterval(humTick, 40);
+        },
+        stop: function (ms) { hum.to = 0; hum.rate = 1 / (ms || 400); if (!hum.on || !ms) { if (hum.on) humKill(); } },
+        isOn: function () { return hum.on; }
+      },
+      // плавно глушит звук из файла (exit не трогаем — он должен доиграть при выходе на главную)
+      fade: function (name, ms) {
+        var a = files[name]; if (!a || a.paused) return;
+        var v0 = a.volume, t0 = Date.now();
+        (function f() {
+          var k = Math.min(1, (Date.now() - t0) / (ms || 150));
+          a.volume = Math.max(0, v0 * (1 - k));
+          if (k < 1) setTimeout(f, 20); else { a.pause(); a.volume = v0; }
+        })();
+      },
+      stop: function () {
+        ['terminal', 'buttons', 'launch'].forEach(function (n) { var a = files[n]; if (a) { try { a.pause(); } catch (e) {} } });
+        humKill();
+        if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; master = null; }
+      }
     };
   })();
 
@@ -145,7 +220,7 @@ window.SCENES = SCENES;
     function go() { if (!done) { done = true; cb(); } }
     setTimeout(go, 2500); // шрифт так и не загрузился — рисуем запасным
     fontCss.then(function () {
-      if (document.fonts && document.fonts.load) document.fonts.load(spec, 'TheKuCJloTa').then(go, go);
+      if (document.fonts && document.fonts.load) document.fonts.load(spec, 'TheKuCJLoTa').then(go, go);
       else go();
     });
   }
@@ -183,7 +258,9 @@ window.SCENES = SCENES;
         out.push('<path d="M' + b.cx.toFixed(1) + ' ' + b.y.toFixed(1) + 'v' + b.h.toFixed(1) + '"/>');
       } else {
         var text = labels[li++ % labels.length];
-        out.push('<text x="' + b.cx.toFixed(1) + '" y="' + (b.cy + 5).toFixed(1) + '">' + esc(text) + '</text>');
+        // если подпись шире блока — сжимаем её по длине, чтобы не вылезала за рамку
+        var room = b.w - 16, fit = text.length * 9.2 > room ? ' textLength="' + Math.max(20, room).toFixed(1) + '" lengthAdjust="spacingAndGlyphs"' : '';
+        out.push('<text x="' + b.cx.toFixed(1) + '" y="' + (b.cy + 5).toFixed(1) + '"' + fit + '>' + esc(text) + '</text>');
       }
     });
     function next(b, dr, dc) {
@@ -210,16 +287,18 @@ window.SCENES = SCENES;
     var h = '<svg class="ukm-grid" viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
       '<defs><marker id="ukmArrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">' +
       '<path d="M0 0L8 4L0 8Z" fill="#6b6b6b"/></marker></defs>';
-    h += '<g class="ukm-wires">' + wires.map(function (d) { return '<path d="' + d + '" marker-end="url(#ukmArrow)"/>'; }).join('') + '</g>';
-    h += '<g class="ukm-boxes">' + out.join('') + '</g>';
+    // схема нарисована дважды (вторая копия выше первой) и медленно едет вниз по кругу — как водопад
+    var inner = '<g class="ukm-wires">' + wires.map(function (d) { return '<path d="' + d + '" marker-end="url(#ukmArrow)"/>'; }).join('') + '</g>';
+    inner += '<g class="ukm-boxes">' + out.join('') + '</g>';
     // по проводам бегают импульсы
-    h += '<g class="ukm-pulses">';
+    inner += '<g class="ukm-pulses">';
     for (var p = 0; p < Math.min(9, wires.length); p++) {
       var d = wires[Math.floor(rnd() * wires.length)];
-      h += '<rect x="-3" y="-3" width="6" height="6"><animateMotion dur="' + (2.6 + rnd() * 3).toFixed(1) + 's" begin="' + (rnd() * 4).toFixed(1) +
+      inner += '<rect x="-3" y="-3" width="6" height="6"><animateMotion dur="' + (2.6 + rnd() * 3).toFixed(1) + 's" begin="' + (rnd() * 4).toFixed(1) +
         's" repeatCount="indefinite" path="' + d + '"/></rect>';
     }
-    h += '</g></svg>';
+    inner += '</g>';
+    h += '<g class="ukm-flow"><g>' + inner + '</g><g transform="translate(0 -' + H + ')">' + inner + '</g></g></svg>';
     return h;
   }
 
@@ -391,7 +470,6 @@ window.SCENES = SCENES;
     var i = 0, full = '> ' + text;
     (function step() {
       el.textContent = full.slice(0, ++i);
-      if (i % 2 === 0) sfx.tick();
       if (i < full.length) st.typeTimer = setTimeout(step, 22);
     })();
   }
@@ -400,6 +478,138 @@ window.SCENES = SCENES;
      Само видео (и вылет на главную на секунде eject) крутит app.js — так же,
      как раньше на фоне. Сцена только убирает меню, пока оно играет. */
 
+  /* ---------- запуск видео: звук launch.mp3 целиком + красный терминал ----------
+     Пока играет sfx/launch.mp3, поверх сцены печатается диагностика огромным красным шрифтом.
+     Видео стартует, когда звук закончился (событие ended; запасной таймер = длительность + 0,3 с).
+     Esc и кнопка «Выйти» останавливают запуск вместе со звуком. */
+
+  var LAUNCH_FALLBACK = 3500; // если звук не заиграл (громкость 0, браузер не разрешил): столько держим экран, мс
+
+  function launchLines(m) {
+    var cores = navigator.hardwareConcurrency ? navigator.hardwareConcurrency + ' ЯДЕР' : 'ОК';
+    var mem = navigator.deviceMemory ? (navigator.deviceMemory >= 8 ? '8+ ГБ' : navigator.deviceMemory + ' ГБ') : 'ОК';
+    var scr = Math.round(screen.width) + '×' + Math.round(screen.height);
+    var rank = (typeof RANKS !== 'undefined' && RANKS[m.rank]) ? up(RANKS[m.rank].one.split(' ')[0]) : 'УЧАСТНИК';
+    return [
+      '> ПРОВЕРКА СИСТЕМЫ',
+      'CPU ...... ' + cores,
+      'GPU ...... ОК',
+      'RAM ...... ' + mem,
+      'ЭКРАН .... ' + scr,
+      'ЗВУК ..... ОК',
+      'СЕТЬ ..... ' + (navigator.onLine === false ? 'НЕТ' : 'ОК'),
+      'ВИДЕО .... H.264 ОК',
+      'ДОПУСК ... ' + rank,
+      'КАНАЛ .... ОТКРЫТ',
+      '> ЗАПУСК'
+    ].join('\n');
+  }
+
+  function paintLaunch(n) {
+    var box = st.launchLog, full = st.launchText;
+    box.firstChild.nodeValue = full.slice(0, Math.max(0, Math.min(full.length, n)));
+  }
+
+  function endLaunch() {
+    clearInterval(st.launchT); clearTimeout(st.launchFb); clearTimeout(st.launchSafe);
+    st.launchT = st.launchFb = st.launchSafe = 0;
+    var a = st.launchAudio;
+    if (a) {
+      a.removeEventListener('ended', st.launchEnded);
+      a.removeEventListener('loadedmetadata', st.launchMeta);
+      a.removeEventListener('error', st.launchErr);
+    }
+    st.launchAudio = null;
+    st.launchEl.hidden = true;
+    st.launchEl.classList.remove('credits', 'out');
+    st.root.classList.remove('launching');
+    st.launching = false;
+  }
+
+  // звук закончился (или вышло время): убираем терминал и включаем видео
+  function launchDone(btn) {
+    if (!st || !st.launching) return;
+    endLaunch();
+    playVideo(btn);
+  }
+
+  // отмена: Esc или «Выйти». keepMusic — не возвращать музыку (мы и так уходим со страницы)
+  function cancelLaunch(keepQuiet) {
+    if (!st || !st.launching) return;
+    sfx.stopFile('launch');
+    endLaunch();
+    if (!keepQuiet) {
+      if (typeof currentMusic !== 'undefined' && currentMusic && typeof startMusic === 'function') startMusic();
+      say('ЗАПУСК ОТМЕНЁН');
+      if (st.launchFrom) { st.quiet = true; st.launchFrom.focus({ preventScroll: true }); st.quiet = false; }
+    }
+  }
+
+  // «Воспроизвести»
+  function launchVideo(btn) {
+    if (st.launching) return;
+    if (!st.m.video || typeof vidPlay !== 'function') { playVideo(btn); return; }
+    st.launching = true;
+    st.launchFrom = btn;
+    if (typeof player !== 'undefined') player.pause(); // музыка на паузе, чтобы был слышен звук запуска
+    st.launchText = launchLines(st.m);
+    st.launchLog.firstChild.nodeValue = st.reduce ? st.launchText : '';
+    st.launchEl.classList.remove('credits', 'out'); st.creditsAt = 0;
+    // терминал должен допечататься к тому моменту, когда раньше дописывалась строка «СЕТЬ»; остальное время — надпись автора видео
+    var netAt = st.launchText.indexOf('СЕТЬ'), netEnd = st.launchText.indexOf('\n', netAt);
+    st.launchTypeEnd = netAt < 0 ? 0.5 : Math.max(0.2, Math.min(0.9, (netEnd < 0 ? st.launchText.length : netEnd) / st.launchText.length * 0.9));
+    st.launchEl.hidden = false;
+    st.root.classList.add('launching');
+    say('ЗАПУСК ВОСПРОИЗВЕДЕНИЯ...');
+
+    var a = sfx.file('launch', 1), t0 = performance.now(), fallbackSet = false;
+    st.launchAudio = a;
+    function done() { launchDone(btn); }
+    function armFallback(ms) { if (fallbackSet) return; fallbackSet = true; st.launchFb = setTimeout(done, ms); }
+    function noSound() { armFallback(st.reduce ? 800 : LAUNCH_FALLBACK); }
+    function dur() { return a && isFinite(a.duration) && a.duration > 0 ? a.duration : 0; }
+
+    if (!a) {
+      noSound(); // громкость на нуле
+    } else {
+      st.launchEnded = function () { done(); };
+      st.launchMeta = function () { if (dur()) armFallback(dur() * 1000 + 300); };
+      st.launchErr = function () { noSound(); };
+      a.addEventListener('ended', st.launchEnded);
+      a.addEventListener('loadedmetadata', st.launchMeta);
+      a.addEventListener('error', st.launchErr);
+      if (dur()) armFallback(dur() * 1000 + 300);
+      if (a._p && a._p.catch) a._p.catch(function () { if (st && st.launching) noSound(); }); // браузер не разрешил звук
+      st.launchSafe = setTimeout(done, 45000); // страховка: запуск не может зависнуть навсегда
+    }
+
+    // печать идёт под звук: сколько текста видно, зависит от того, какая часть звука уже сыграла
+    if (!st.reduce) {
+      st.launchT = setInterval(function () {
+        if (!st || !st.launching) return;
+        var p;
+        if (a && dur() && !a.paused) p = a.currentTime / dur();
+        else p = Math.min(1, (performance.now() - t0) / (dur() ? dur() * 1000 : LAUNCH_FALLBACK));
+        paintLaunch(Math.round(Math.min(1, p / st.launchTypeEnd) * st.launchText.length));
+        if (p >= st.launchTypeEnd + 0.04 && !st.creditsAt) { st.creditsAt = performance.now(); st.launchEl.classList.add('credits'); } // печать закончена — показываем автора видео
+        // за ~0.9 с до конца звука надпись краснеет и резко пропадает
+        var total = dur() ? dur() * 1000 : LAUNCH_FALLBACK;
+        if (st.creditsAt && (1 - p) * total <= 900 && performance.now() - st.creditsAt > 800) st.launchEl.classList.add('out');
+      }, 40);
+    }
+  }
+
+  // Пока идёт видео и мышь не двигалась IDLE_MS, кнопки плавно прячутся; любое движение их возвращает
+  function wake() {
+    if (!st) return;
+    var h = document.documentElement;
+    h.classList.remove('ukm-idle');
+    clearTimeout(st.idleT);
+    if (st.root.classList.contains('playing')) {
+      st.idleT = setTimeout(function () { if (st && st.root.classList.contains('playing')) h.classList.add('ukm-idle'); }, IDLE_MS);
+    }
+  }
+
   function playVideo(btn) {
     var m = st.m;
     if (!m.video || typeof vidPlay !== 'function') { openWindow('nosignal', btn); say('НЕТ СИГНАЛА', true); return; }
@@ -407,8 +617,11 @@ window.SCENES = SCENES;
     st.playFrom = btn;
     if (typeof player !== 'undefined') player.pause(); // музыка на паузу, пока играет видео
     vidPlay(m);
+    var srcA = st.root.querySelector('.ukm-src');
+    if (srcA && m.video && m.video.url) { srcA.href = m.video.url; srcA.textContent = m.video.title || m.video.url; srcA.hidden = false; } // кликабельное название оригинала
     st.root.classList.add('playing');
     document.documentElement.classList.add('ukm-playing');
+    wake();
     st.root.querySelector('.ukm-stop').focus({ preventScroll: true });
     clearInterval(st.watch);
     st.watch = setInterval(function () { // видео кончилось само — возвращаем меню
@@ -422,6 +635,7 @@ window.SCENES = SCENES;
     if (typeof vidStop === 'function' && typeof vidPlaying === 'function' && vidPlaying()) vidStop();
     st.root.classList.remove('playing');
     document.documentElement.classList.remove('ukm-playing');
+    wake();
     if (typeof currentMusic !== 'undefined' && currentMusic && typeof startMusic === 'function') startMusic(); // музыка продолжается
     sfx.close();
     say('ВОСПРОИЗВЕДЕНИЕ ОСТАНОВЛЕНО');
@@ -432,9 +646,21 @@ window.SCENES = SCENES;
 
   function act(btn) {
     var a = btn.getAttribute('data-act');
-    if (a === 'video') { sfx.select(); playVideo(btn); }
+    if (st.launching) { // идёт запуск: нажатия блокируем, работает только «Выйти»
+      if (a !== 'exit') return;
+      cancelLaunch(true);
+    }
+    if (a === 'video') launchVideo(btn);
     else if (a === 'creatures') { sfx.open(); openWindow('creatures', btn); say('ЗАГРУЖЕНО СУЩЕСТВ: ' + st.m.mains.length); }
-    else if (a === 'exit') { sfx.select(); say('ВЫХОД В ГЛАВНОЕ МЕНЮ...'); later(function () { location.hash = '#hub'; }, st.reduce ? 0 : 260); }
+    else if (a === 'exit') {
+      if (st.leaving) return;
+      st.leaving = true;
+      sfx.file('exit', 1);
+      say('ВЫХОД В ГЛАВНОЕ МЕНЮ...');
+      if (st.reduce) { location.hash = '#hub'; return; }
+      st.root.classList.add('tvoff'); // экран гаснет, как старый телевизор
+      later(function () { location.hash = '#hub'; }, 650);
+    }
     else if (a === 'stub') {
       sfx.deny();
       say(up(btn.textContent) + ': ' + STUB, true);
@@ -445,9 +671,19 @@ window.SCENES = SCENES;
   function menuHtml(m) {
     var rank = (typeof RANKS !== 'undefined' && RANKS[m.rank]) ? RANKS[m.rank].one : '';
     var h = '<div class="ukm-menu">';
-    h += '<h1 class="ukm-logo"><canvas aria-hidden="true"></canvas><span class="ukm-sr">' + esc(m.nick || TITLE) + '</span></h1>';
+    if (m.logo) {
+      // картинка-надпись: белая основа + белые копии для глитча и полосы помех
+      var white = esc(m.logo);
+      h += '<h1 class="ukm-logo has-img"><span class="ukm-logo-art" aria-hidden="true">' +
+        '<img class="lg-base" src="' + white + '" alt="" draggable="false">' +
+        '<img class="lg-ghost" src="' + white + '" alt="" draggable="false">' +
+        '<img class="lg-noise" src="' + white + '" alt="" draggable="false"></span>' +
+        '<span class="ukm-sr">' + esc(m.nick || TITLE) + '</span></h1>';
+    } else {
+      h += '<h1 class="ukm-logo"><canvas aria-hidden="true"></canvas><span class="ukm-sr">' + esc(m.nick || TITLE) + '</span></h1>';
+    }
     h += '<div class="ukm-sub">' + esc(up(rank || 'профиль').replace(/\s+/g, '_')) + ' ГОТОВ</div>';
-    h += '<div class="ukm-status"><span>ПРОФИЛЬ ' + esc(up(m.nick)) + ' ЗАГРУЖЕН</span><span>ДИАГНОСТИКА...ОК</span><span>ОЖИДАНИЕ КОМАНДЫ<i class="ukm-caret">_</i></span></div>';
+    h += '<div class="ukm-status"><span>ПРОФИЛЬ ' + esc(up(PROFILE_NAME)) + ' ЗАГРУЖЕН</span><span>ДИАГНОСТИКА...ОК</span><span>ОЖИДАНИЕ КОМАНДЫ<i class="ukm-caret">_</i></span></div>';
     h += '<nav class="ukm-btns" aria-label="Меню профиля">';
     BUTTONS.forEach(function (b, i) {
       var style = ' style="--i:' + i + '"';
@@ -495,10 +731,25 @@ window.SCENES = SCENES;
       ['ОБЪЕКТЫ:', 'НАЙДЕНО ' + m.mains.length],
       ['СВЯЗЬ С НЕБОМ:', 'УСТАНОВЛЕНА'],
       [''],
-      ['НЕБО ПОД ОХРАНОЙ.', '', 'red'],
-      ['КРЫЛЬЯ НАГОТОВЕ.', '', 'red'],
-      ['ОСНОВАТЕЛЬ НА МЕСТЕ.', '', 'red']
+      ['КОСЕРИТЬ ЭТО ВЕСЕЛО.', '', 'red'],
+      ['ИГРОКИ ОБРЕЧЕНЫ.', '', 'red'],
+      ['СЕРВЕР ПОЛОН ИГРОКАМИ.', '', 'red']
     ];
+  }
+
+  // времена тиков печати из sfx/terminal.mp3 (секунды от начала записи)
+  var TERM_TICKS = [0.02,0.05,0.1,0.14,0.18,0.22,0.27,0.33,0.59,0.82,1.1,1.33,1.38,1.4,1.45,1.49,2.32,2.36,2.4,2.45,2.49,2.55,2.6,2.66,2.92,3.18,3.44,3.67,3.71,3.75,3.78,3.82,3.86,3.88,3.93,3.99,4.05,4.12,4.16,4.2,4.24,4.29,4.35,4.39,4.42,4.46,4.5,4.54,4.57,4.63,4.67,5.47,5.51,5.55,5.62,5.66,5.72,5.75,5.81,5.85,5.89,5.93,6.19,6.42,6.68,6.94,6.96,7.0,7.04,7.07,7.11,7.16,7.2,7.24,7.3,7.35,7.39,7.43,7.48,7.54,7.58,7.61,7.65,7.69,7.73,7.75,7.8,7.86,7.92,7.97,8.01,8.07,8.11,8.16,8.22,8.26,8.29,8.37,8.41,8.44,8.5,8.54,9.72,9.76,9.81,9.83,9.87,9.93,9.96,10.0,10.04,10.1,10.15,10.94,10.98,11.03,11.07,11.11,11.15,11.22,11.26,11.3,11.32,11.39,11.43,12.95,12.99,13.04,13.08,13.12,13.16,13.21,13.27,13.34,13.4,13.44,13.46,13.51,13.55,13.59,13.63,13.68,13.72,13.78,13.82,15.37,15.43,15.47,15.51,15.54,15.58,15.62,15.66,15.69,15.73,15.77,15.81,15.86,15.9,15.96,16.0,16.05,16.09,16.15,16.2,16.24,16.28,16.31,16.37,17.91,17.95,18.01,18.06,18.12,18.16,18.21,18.27,18.31,18.35,18.38,18.41,18.44,18.48,18.51,20.04,20.09,20.15,20.19,20.24,20.3,20.34,20.39,20.43,20.48,20.54,20.56,21.7,21.73,21.79,21.86,22.1,22.14,22.18,22.21,22.27,22.31,22.39,22.42,22.46,22.52,22.57,23.11];
+
+  // делит тики на n пачек по самым длинным паузам: одна пачка = одна строка терминала
+  function splitTicks(T, n) {
+    if (n <= 1) return [T];
+    var gaps = [];
+    for (var i = 0; i < T.length - 1; i++) gaps.push({ i: i, g: T[i + 1] - T[i] });
+    var cuts = gaps.sort(function (a, b) { return b.g - a.g; }).slice(0, n - 1).map(function (x) { return x.i; }).sort(function (a, b) { return a - b; });
+    var out = [], from = 0;
+    cuts.forEach(function (c) { out.push(T.slice(from, c + 1)); from = c + 1; });
+    out.push(T.slice(from));
+    return out;
   }
 
   function runBoot(m) {
@@ -507,51 +758,71 @@ window.SCENES = SCENES;
       return '<div class="ukm-line' + (l[2] ? ' ' + l[2] : '') + '"><span>' + esc(l[0]) + '</span><span>' + esc(l[1] || '') + '</span></div>';
     }).join('') + '<div class="ukm-press">[ НАЖМИТЕ ЛЮБУЮ КЛАВИШУ ]</div></div>';
     st.root.setAttribute('data-state', 'boot');
-    var rows = boot.querySelectorAll('.ukm-line'), i = 0, finished = false;
+    var rows = boot.querySelectorAll('.ukm-line'), i = 0, finished = false, finishedEarly = false;
     var full = Array.prototype.map.call(rows, function (r) { return [r.children[0].textContent, r.children[1].textContent]; });
+    // мигающая палочка «|» — каретка: стоит в конце печатаемой строки, а потом переезжает к «нажмите любую клавишу»
+    var caret = document.createElement('i'); caret.className = 'ukm-caret'; caret.textContent = '|';
+    var curRow = null;
     function finish() {
       if (finished) return;
       finished = true;
+      clearInterval(st.bootTimer);
+      sfx.fade('terminal', 200);
+      sfx.hum.start(finishedEarly ? 400 : 700); // шум остаётся, пока не нажмут клавишу
       Array.prototype.forEach.call(rows, function (r, k) { r.children[0].textContent = full[k][0]; r.children[1].textContent = full[k][1]; r.classList.add('on'); });
+      if (curRow) curRow.classList.remove('cur');
+      caret.classList.add('idle');
+      boot.querySelector('.ukm-press').appendChild(caret);
       boot.classList.add('ready');
       // терминал сам не закрывается: меню откроется только после нажатия
     }
-    // строка печатается по буквам, как в игре: примерно 25 знаков в секунду, на каждую букву тик
-    function typeRow(k, done) {
-      var row = rows[k], red = row.classList.contains('red'), parts = full[k], p = 0, c = 0;
-      row.children[0].textContent = ''; row.children[1].textContent = '';
-      row.classList.add('on');
-      (function ch() {
-        if (finished) return;
-        if (p >= 2) { done(); return; }
-        if (c >= parts[p].length) { p++; c = 0; later(ch, p < 2 && parts[1] ? 140 : 0); return; }
-        row.children[p].textContent = parts[p].slice(0, ++c);
-        if (parts[p].charAt(c - 1) !== ' ') sfx.tick();
-        later(ch, (red ? 62 : 36) + Math.random() * 16);
-      })();
+    // Печать привязана к звуку sfx/terminal.mp3: каждая строка занимает свою пачку тиков из записи
+    // (TERM_TICKS — времена тиков в секундах), буквы появляются ровно под тики.
+    var rowsIdx = [], k;
+    for (k = 0; k < rows.length; k++) { if (full[k][0] || full[k][1]) rowsIdx.push(k); else rows[k].classList.add('on'); }
+    var segs = splitTicks(TERM_TICKS, rowsIdx.length), plan = [], endAt = 0;
+    rowsIdx.forEach(function (rk, n) {
+      var len = full[rk][0].length + full[rk][1].length, seg = segs[n];
+      for (var j = 1; j <= len; j++) plan.push({ row: rk, c: j, len: len, t: seg[Math.max(0, Math.ceil(j / len * seg.length) - 1)] * 1000 });
+      endAt = Math.max(endAt, seg[seg.length - 1] * 1000);
+    });
+    var pi = 0, t0 = 0, audio = null;
+    function paint(rk, c) {
+      var l0 = full[rk][0].length;
+      rows[rk].children[0].textContent = full[rk][0].slice(0, c);
+      rows[rk].children[1].textContent = c > l0 ? full[rk][1].slice(0, c - l0) : '';
+      rows[rk].classList.add('on');
+      if (curRow !== rows[rk]) { if (curRow) curRow.classList.remove('cur'); curRow = rows[rk]; curRow.classList.add('cur'); }
+      rows[rk].children[c > l0 ? 1 : 0].appendChild(caret); // палочка за последней напечатанной буквой
     }
-    function step() {
-      if (finished) return;
-      if (i >= rows.length) { finish(); return; }
-      var k = i++, red = rows[k].classList.contains('red');
-      if (!full[k][0] && !full[k][1]) { rows[k].classList.add('on'); later(step, 320); return; } // пустая строка — пауза
-      typeRow(k, function () {
-        sfx.thud(red);
-        later(step, red ? 700 : 260);
-      });
+    function tick() {
+      if (finished) { clearInterval(st.bootTimer); return; }
+      // запись терминала подходит к концу: шум плавно перетекает в зацикленный hum.mp3
+      if (audio && !audio.paused && isFinite(audio.duration) && audio.currentTime > audio.duration - 0.8) sfx.hum.start(700);
+      var now = (audio && !audio.paused && audio.currentTime > 0) ? audio.currentTime * 1000 : performance.now() - t0;
+      while (pi < plan.length && plan[pi].t <= now) { paint(plan[pi].row, plan[pi].c); pi++; }
+      if (pi >= plan.length) { clearInterval(st.bootTimer); later(finish, 250); }
     }
-    st.bootSkip = function () { if (!finished) finish(); else enterMenu(); };
-    if (st.reduce) finish(); // терминал печатается заново при каждом открытии профиля else later(step, 900);
+    function startTyping() {
+      rowsIdx.forEach(function (rk) { rows[rk].children[0].textContent = ''; rows[rk].children[1].textContent = ''; });
+      audio = sfx.file('terminal', 0.7);
+      t0 = performance.now();
+      st.bootTimer = setInterval(tick, 16);
+    }
+    st.bootSkip = function () { if (!finished) { finishedEarly = pi < plan.length; finish(); } else enterMenu(); };
+    // терминал печатается заново при каждом открытии профиля
+    if (st.reduce) finish(); else startTyping();
   }
 
   function enterMenu() {
     if (!st || st.root.getAttribute('data-state') !== 'boot') return;
     clearTimeout(st.autoGo);
+    sfx.hum.stop(450); // шум глушится плавно, как только нажали клавишу
     st.root.setAttribute('data-state', st.reduce ? 'menu' : 'leaving');
     later(function () {
       st.root.setAttribute('data-state', 'menu');
       if (st.m && st.m.music && typeof setMusic === 'function') setMusic(st.m.music); // музыка — только после загрузки
-      sfx.chime();
+      sfx.file('buttons', 1); // звук появления кнопок
       var first = st.root.querySelector('.ukm-btn');
       st.quiet = true; // первую кнопку выделяем без писка
       if (first && !(window.matchMedia && window.matchMedia('(hover: none)').matches)) first.focus({ preventScroll: true });
@@ -567,6 +838,10 @@ window.SCENES = SCENES;
     if (state === 'boot') {
       if (e.key === 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return;
       e.preventDefault(); st.bootSkip(); return;
+    }
+    if (st.launching) { // во время запуска работает только Esc
+      if (e.key === 'Escape') { e.preventDefault(); cancelLaunch(); }
+      return;
     }
     if (e.key === 'Escape' && st.root.classList.contains('playing')) { e.preventDefault(); stopVideo(); return; }
     if (e.key === 'Escape' && !st.win.hidden) { e.preventDefault(); closeWindow(); return; }
@@ -607,6 +882,8 @@ window.SCENES = SCENES;
       root.innerHTML = diagram() + '<div class="ukm-fig-slot"></div><div class="ukm-menu-slot"></div>' +
         '<section class="ukm-win" role="dialog" aria-modal="false" hidden></section>' +
         '<button type="button" class="ukm-stop">[ ESC ] Остановить</button>' +
+        '<a class="ukm-src" target="_blank" rel="noopener" hidden></a>' +
+        '<div class="ukm-launch" hidden aria-hidden="true"><div class="ukm-launch-log">&nbsp;<i class="ukm-launch-cur">_</i></div><div class="ukm-launch-credit"><small>VIDEO BY</small><strong data-text="ICHELLOR">ICHELLOR</strong></div><div class="ukm-launch-hint">[ ESC ] отмена</div></div>' +
         '<div class="ukm-boot" role="status"></div><div class="ukm-crt" aria-hidden="true"></div>';
       stage.insertBefore(root, stage.firstChild);
       document.documentElement.classList.add('ukm-on');
@@ -614,12 +891,17 @@ window.SCENES = SCENES;
         stage: stage, root: root, timers: [], off: [],
         grid: root.querySelector('.ukm-grid'), win: root.querySelector('.ukm-win'), boot: root.querySelector('.ukm-boot'),
         reduce: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
-        mx: 0, my: 0, tx: 0, ty: 0, raf: 0, noiseRaf: 0, watch: 0
+        mx: 0, my: 0, tx: 0, ty: 0, raf: 0, noiseRaf: 0, watch: 0,
+        launching: false, launchT: 0, launchFb: 0, launchSafe: 0, launchAudio: null, launchText: '', launchFrom: null
       };
+      st.launchEl = root.querySelector('.ukm-launch');
+      st.launchLog = root.querySelector('.ukm-launch-log');
+      st.launchLog.firstChild.nodeValue = '';
       if (st.reduce) root.classList.add('ukm-still');
       on(document, 'keydown', onKey);
       on(window, 'resize', fitNames);
       on(window, 'pointermove', onMove, { passive: true });
+      ['pointermove', 'pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { on(window, ev, wake, { passive: true }); });
       on(root, 'click', function (e) {
         if (root.getAttribute('data-state') === 'boot') { st.bootSkip(); return; }
         if (e.target.closest('.ukm-stop')) { stopVideo(); return; }
@@ -649,8 +931,15 @@ window.SCENES = SCENES;
       st.fig = root.querySelector('.ukm-figure');
       st.console = root.querySelector('.ukm-console');
       var logo = root.querySelector('.ukm-logo canvas');
-      fontsReady('40px "Tiny5"', function () { if (st && logo.isConnected) drawLogo(logo, m.nick || TITLE); });
-      if (m.avatar) {
+      if (logo) fontsReady('40px "Tiny5"', function () { if (st && logo.isConnected) drawLogo(logo, m.nick || TITLE); });
+      if (m.figure) {
+        // готовая картинка: показываем как есть, без размытия и фильтров
+        var fim = document.createElement('img');
+        fim.src = m.figure; fim.alt = ''; fim.className = 'ukm-figimg';
+        root.querySelector('.ukm-pic').classList.add('has-fig'); // прозрачный фон: за фигурой видна схема
+        var fcv = root.querySelector('.ukm-pic canvas');
+        if (fcv) fcv.replaceWith(fim);
+      } else if (m.avatar) {
         withImage(m.avatar, function (img) {
           var cv = root.querySelector('.ukm-pic canvas');
           if (!cv || !ditherTo(cv, img, 220, { gain: 1.7, lift: 0.05, keepRed: true })) {
@@ -669,8 +958,9 @@ window.SCENES = SCENES;
     unmount: function () {
       if (!st) return;
       clearInterval(st.watch);
+      clearInterval(st.launchT); clearTimeout(st.launchFb); clearTimeout(st.launchSafe); clearTimeout(st.idleT);
       sfx.stop();
-      document.documentElement.classList.remove('ukm-playing');
+      document.documentElement.classList.remove('ukm-playing', 'ukm-idle');
       st.win.innerHTML = '';
       cancelAnimationFrame(st.raf);
       cancelAnimationFrame(st.noiseRaf);
