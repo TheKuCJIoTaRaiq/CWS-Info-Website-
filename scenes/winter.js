@@ -36,7 +36,7 @@ window.SCENES = SCENES;
       c: { sky0: '#030811', sky1: '#08192a', sky2: '#13363a', glow: '#a8f7c6', disc: '#eef4e6', cloudc: '#1a2e3a',
         mtnf: '#132838', mtn: '#0d1e2b', peak: '#3b6170', firf: '#0b1a24', fir: '#091720', fs: '#3f6773', fir2: '#050e14', fs2: '#2f525e',
         trunk: '#040b10', snow: '#2e5261', shade: '#162d3b', ice: '#1b3b46', icehi: '#6fb8a8', rock: '#0a151c', wood: '#1d1611', fog: '#2b4b55' },
-      v: { stars: 1, aur: 1, discA: 0.95, dx: 1300, dy: 150, cloud: 0, fogA: 0.22, veil: 0, frost: 0.18, win: 1, wind: 0.15 },
+      v: { stars: 1, aur: 1, discA: 0.95, dx: 1300, dy: 150, cloud: 0, fogA: 0.22, veil: 0, frost: 0.18, lamp: 1, win: 1, wind: 0.15 },
       p: { snow: 0.14, size: 1, fall: 0.55, wind: 0.15, sparkle: 0, shoot: 0.2 }
     },
     starfall: {
@@ -44,7 +44,7 @@ window.SCENES = SCENES;
       c: { sky0: '#02040b', sky1: '#081227', sky2: '#1b2848', glow: '#c9d6ff', disc: '#f1f0e6', cloudc: '#1c2440',
         mtnf: '#141d36', mtn: '#0e152a', peak: '#3d4c70', firf: '#0b1022', fir: '#0a0f1e', fs: '#46557a', fir2: '#050812', fs2: '#334063',
         trunk: '#04060d', snow: '#34426a', shade: '#1a2342', ice: '#1d2a4a', icehi: '#8296c8', rock: '#0a0d19', wood: '#1d1611', fog: '#28345a' },
-      v: { stars: 1, aur: 0.12, discA: 0.9, dx: 300, dy: 170, cloud: 0, fogA: 0.15, veil: 0, frost: 0.1, win: 1, wind: 0.05 },
+      v: { stars: 1, aur: 0.12, discA: 0.9, dx: 300, dy: 170, cloud: 0, fogA: 0.15, veil: 0, frost: 0.1, lamp: 1, win: 1, wind: 0.05 },
       p: { snow: 0.05, size: 0.9, fall: 0.4, wind: 0.05, sparkle: 0, shoot: 1 }
     },
     sunset: {
@@ -52,7 +52,7 @@ window.SCENES = SCENES;
       c: { sky0: '#3a1640', sky1: '#b9336d', sky2: '#ff9a8a', glow: '#ffc79a', disc: '#fff0d6', cloudc: '#c25483',
         mtnf: '#93406e', mtn: '#6c2958', peak: '#f5a9c4', firf: '#58224a', fir: '#2f1032', fs: '#e9a0c2', fir2: '#200a24', fs2: '#c27aa3',
         trunk: '#1f0b23', snow: '#f2b5cf', shade: '#ae73a4', ice: '#c78ab4', icehi: '#ffd3df', rock: '#3a1838', wood: '#3a1e24', fog: '#d97fa6' },
-      v: { stars: 0.12, aur: 0, discA: 1, dx: 760, dy: 455, cloud: 0.35, fogA: 0.2, veil: 0, frost: 0.05, win: 0.75, wind: 0.2 },
+      v: { stars: 0.12, aur: 0, discA: 1, dx: 760, dy: 455, cloud: 0.35, fogA: 0.2, veil: 0, frost: 0.05, lamp: 0.8, win: 0.75, wind: 0.2 },
       p: { snow: 0.1, size: 1, fall: 0.5, wind: 0.25, sparkle: 0.15, shoot: 0 }
     },
     golden: {
@@ -60,7 +60,7 @@ window.SCENES = SCENES;
       c: { sky0: '#3f2418', sky1: '#cf6a2a', sky2: '#ffc55e', glow: '#ffe28a', disc: '#fff5c4', cloudc: '#e08a44',
         mtnf: '#a75b31', mtn: '#7b3f22', peak: '#ffd59a', firf: '#5d2f1b', fir: '#2f190e', fs: '#f3c58a', fir2: '#21110a', fs2: '#d39a62',
         trunk: '#1f1008', snow: '#f6d29c', shade: '#c38d5e', ice: '#e2a66e', icehi: '#fff0c0', rock: '#3b2214', wood: '#3a2416', fog: '#e8a868' },
-      v: { stars: 0, aur: 0, discA: 1, dx: 1150, dy: 420, cloud: 0.3, fogA: 0.18, veil: 0, frost: 0, win: 0.55, wind: 0.15 },
+      v: { stars: 0, aur: 0, discA: 1, dx: 1150, dy: 420, cloud: 0.3, fogA: 0.18, veil: 0, frost: 0, lamp: 0.6, win: 0.55, wind: 0.15 },
       p: { snow: 0.06, size: 1, fall: 0.45, wind: 0.2, sparkle: 0.45, shoot: 0 }
     },
     snowfall: {
@@ -68,7 +68,7 @@ window.SCENES = SCENES;
       c: { sky0: '#7f8e9d', sky1: '#aab7c2', sky2: '#d4dbe0', glow: '#ffffff', disc: '#f4f6f7', cloudc: '#c3ccd3',
         mtnf: '#a7b4be', mtn: '#8d9ba7', peak: '#c3ccd3', firf: '#6c7a86', fir: '#36424c', fs: '#e6ecef', fir2: '#28323a', fs2: '#d2dbe0',
         trunk: '#262e35', snow: '#eef2f4', shade: '#b6c3cc', ice: '#c4d0d8', icehi: '#f2f6f8', rock: '#3c464e', wood: '#3a2c22', fog: '#dde3e7' },
-      v: { stars: 0, aur: 0, discA: 0.18, dx: 1100, dy: 250, cloud: 1, fogA: 0.45, veil: 0.06, frost: 0.25, win: 0.5, wind: 0.3 },
+      v: { stars: 0, aur: 0, discA: 0.18, dx: 1100, dy: 250, cloud: 1, fogA: 0.45, veil: 0.06, frost: 0.25, lamp: 0.55, win: 0.5, wind: 0.3 },
       p: { snow: 1, size: 1.15, fall: 0.9, wind: 0.35, sparkle: 0, shoot: 0 }
     },
     blizzard: {
@@ -76,7 +76,7 @@ window.SCENES = SCENES;
       c: { sky0: '#8c99a6', sky1: '#b7c1ca', sky2: '#dfe4e8', glow: '#ffffff', disc: '#f4f6f7', cloudc: '#cfd6dc',
         mtnf: '#c4ccd3', mtn: '#aeb8c1', peak: '#d2d8dd', firf: '#8d99a3', fir: '#3d4851', fs: '#eef2f4', fir2: '#2b343c', fs2: '#dfe6ea',
         trunk: '#2a3239', snow: '#f1f4f6', shade: '#c2ccd3', ice: '#d4dce2', icehi: '#f6f8f9', rock: '#47515a', wood: '#3a2c22', fog: '#e9edf0' },
-      v: { stars: 0, aur: 0, discA: 0.05, dx: 1100, dy: 250, cloud: 1, fogA: 0.75, veil: 0.32, frost: 0.85, win: 0.6, wind: 1 },
+      v: { stars: 0, aur: 0, discA: 0.05, dx: 1100, dy: 250, cloud: 1, fogA: 0.75, veil: 0.32, frost: 0.85, lamp: 0.8, win: 0.6, wind: 1 },
       p: { snow: 2.1, size: 0.8, fall: 1.4, wind: 5.5, sparkle: 0, shoot: 0 }
     },
     fog: {
@@ -84,7 +84,7 @@ window.SCENES = SCENES;
       c: { sky0: '#9fa9b0', sky1: '#bfc7cc', sky2: '#d9dee1', glow: '#fff6e0', disc: '#fbf6ea', cloudc: '#c9cfd3',
         mtnf: '#c6cdd2', mtn: '#b3bcc2', peak: '#d0d6da', firf: '#a0aab1', fir: '#4f5a61', fs: '#dfe5e8', fir2: '#3a444b', fs2: '#ccd5da',
         trunk: '#3a4248', snow: '#e8ecee', shade: '#bec8ce', ice: '#cdd5da', icehi: '#eef2f4', rock: '#59636a', wood: '#43352b', fog: '#e4e8ea' },
-      v: { stars: 0, aur: 0, discA: 0.3, dx: 520, dy: 300, cloud: 0.5, fogA: 1, veil: 0.12, frost: 0.45, win: 0.7, wind: 0.05 },
+      v: { stars: 0, aur: 0, discA: 0.3, dx: 520, dy: 300, cloud: 0.5, fogA: 1, veil: 0.12, frost: 0.45, lamp: 0.75, win: 0.7, wind: 0.05 },
       p: { snow: 0.12, size: 0.7, fall: 0.25, wind: 0.08, sparkle: 0.25, shoot: 0 }
     },
     diamond: {
@@ -92,7 +92,7 @@ window.SCENES = SCENES;
       c: { sky0: '#2f6fb5', sky1: '#86bfe6', sky2: '#e6f3f9', glow: '#fff3b8', disc: '#fffbe6', cloudc: '#ffffff',
         mtnf: '#9cc1dc', mtn: '#74a2c4', peak: '#ffffff', firf: '#477092', fir: '#1c3a4c', fs: '#ffffff', fir2: '#132b38', fs2: '#eaf4fa',
         trunk: '#182a35', snow: '#ffffff', shade: '#a6c6dc', ice: '#bde0f1', icehi: '#ffffff', rock: '#2a3f4c', wood: '#4a3424', fog: '#eaf5fb' },
-      v: { stars: 0, aur: 0, discA: 1, dx: 420, dy: 210, cloud: 0.15, fogA: 0.15, veil: 0, frost: 0.7, win: 0.2, wind: 0.05 },
+      v: { stars: 0, aur: 0, discA: 1, dx: 420, dy: 210, cloud: 0.15, fogA: 0.15, veil: 0, frost: 0.7, lamp: 0.15, win: 0.2, wind: 0.05 },
       p: { snow: 0, size: 1, fall: 0.3, wind: 0.05, sparkle: 1, shoot: 0 }
     }
   };
@@ -259,6 +259,29 @@ window.SCENES = SCENES;
     return s;
   }
 
+  // Фонарь. post — на столбе (свет ложится кругом на снег), иначе висит на цепочке (chain — длина).
+  // Нажми — погаснет или загорится. Яркость зависит от погоды (--lamp)
+  function lamp(x, y, k, post, chain) {
+    var s = '<g class="w-lamp" data-lamp="' + x + '" transform="translate(' + x + ' ' + y + ') scale(' + k + ')">';
+    if (post) {
+      s += '<ellipse class="pool" cx="0" cy="' + post + '" rx="150" ry="34" fill="url(#wLampPool)"/>' +
+        '<rect class="c-trunk" x="-5" y="-6" width="10" height="' + (post + 4) + '"/>' +
+        '<path class="c-trunk" d="M-5 -6h40v6h-40z"/><path d="M30 0v10" stroke="#20160f" stroke-width="2"/>' +
+        '<path class="c-fs2" d="M-7 -10h44q2 4-2 5h-40q-4-1-2-5z"/>';
+      s += '<g transform="translate(30 10)">';
+    } else {
+      s += '<path d="M0 ' + (-chain) + 'V0" stroke="#2a2420" stroke-width="2" stroke-dasharray="3 2"/>';
+      s += '<g>';
+    }
+    s += '<circle class="halo" cx="0" cy="22" r="170" fill="url(#wLampGlow)"/>' +
+      '<path d="M-9 0h18l4 8h-26z" fill="#2b2a30"/><path class="c-fs2" d="M-10 0q10-6 20 0z"/>' +
+      '<rect class="glass" x="-10" y="8" width="20" height="26" rx="2" fill="#ffd36b"/>' +
+      '<path class="flame" d="M0 14q5 6 0 14q-5-8 0-14z" fill="#fff6d0"/>' +
+      '<path d="M-10 8v26M10 8v26M0 8v4M-10 34h20" stroke="#2b2a30" stroke-width="2.2" fill="none"/>' +
+      '<path d="M-12 34h24l-4 6h-16z" fill="#2b2a30"/></g></g>';
+    return s;
+  }
+
   // Морозные узоры в углу экрана: ветвистые линии
   function frost(x, y, dirX, dirY, R) {
     var s = '';
@@ -294,6 +317,8 @@ window.SCENES = SCENES;
       '<stop offset="0" stop-color="#7dffb2" stop-opacity="0"/><stop offset=".08" stop-color="#8dffb8" stop-opacity=".95"/>' +
       '<stop offset=".35" stop-color="#d9f56b" stop-opacity=".55"/><stop offset=".7" stop-color="#7a6cff" stop-opacity=".22"/><stop offset="1" stop-color="#7a6cff" stop-opacity="0"/></linearGradient>' +
       '<radialGradient id="wWinGlow"><stop offset="0" stop-color="#ffd66b" stop-opacity=".55"/><stop offset=".4" stop-color="#ffb43c" stop-opacity=".18"/><stop offset="1" stop-color="#ffb43c" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="wLampGlow"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".85"/><stop offset=".18" stop-color="#ffc85a" stop-opacity=".45"/><stop offset=".5" stop-color="#ffb03a" stop-opacity=".14"/><stop offset="1" stop-color="#ffb03a" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="wLampPool"><stop offset="0" stop-color="#ffd27a" stop-opacity=".7"/><stop offset=".55" stop-color="#ffbd55" stop-opacity=".22"/><stop offset="1" stop-color="#ffbd55" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="wVignette" cx=".5" cy=".45" r=".8"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>' +
       '</defs>';
   }
@@ -413,10 +438,11 @@ window.SCENES = SCENES;
       grass += 'M' + n(gx) + ' ' + n(gy) + 'q' + n((R() - 0.5) * 10) + ' ' + n(-gl * 0.6) + ' ' + n((R() - 0.5) * 16) + ' ' + n(-gl);
     }
     ground += '<path class="c-grass" d="' + grass + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
+    ground += lamp(430, 790, 1, 120) + lamp(1170, 800, 0.9, 118);
     s += layer(0.22, [['', nearS], ['', ground]]);
 
     // еловые лапы сверху по углам (качаются на ветру) и сугробы в нижних углах
-    var boughL = bough(-20, 40, 420, 18, R2, false) + bough(-30, 190, 300, 30, R2, false);
+    var boughL = bough(-20, 40, 420, 18, R2, false) + bough(-30, 190, 300, 30, R2, false) + lamp(200, 190, 1.1, 0, 58);
     var boughR = bough(W + 20, 60, 400, 22, R2, true) + bough(W + 30, 230, 260, 34, R2, true);
     var drifts = '<path class="c-snow" d="M-40 1010L-40 950Q120 930 260 960Q180 990 -40 1010Z"/><path class="c-snow" d="M1640 1010L1640 940Q1480 920 1340 958Q1440 994 1640 1010Z"/>';
     s += layer(0.34, [['sway', boughL, ' data-ox="0" data-oy="80"'], ['sway r', boughR, ' data-ox="1600" data-oy="100"'], ['', drifts]]);
@@ -511,6 +537,8 @@ window.SCENES = SCENES;
     var g = st.g, w = st.w, h = st.h, i;
     g.clearRect(0, 0, w, h);
 
+    if (t > st.lampT) { lampPositions(); st.lampT = t + 400; }
+
     // порывы ветра
     var gust = P.wind * (0.6 + 0.4 * Math.sin(t / 1700) + 0.25 * Math.sin(t / 530));
 
@@ -527,6 +555,16 @@ window.SCENES = SCENES;
       if (F.y > h + 10) { st.flakes[i] = F = makeFlake(w, h, false); }
       if (F.x > w + 20) F.x -= w + 40; else if (F.x < -20) F.x += w + 40;
       var r = F.r * P.size;
+      // снежинка рядом с фонарём вспыхивает тёплым светом
+      for (var li = 0; li < st.lampPos.length; li++) {
+        var Lp = st.lampPos[li], ldx = F.x - Lp.x, ldy = F.y - Lp.y, ld = ldx * ldx + ldy * ldy;
+        if (ld < Lp.r * Lp.r) {
+          g.globalCompositeOperation = 'lighter';
+          g.globalAlpha = (1 - Math.sqrt(ld) / Lp.r) * Lp.k;
+          g.drawImage(st.spr[2], F.x - r * 4, F.y - r * 4, r * 8, r * 8);
+          g.globalCompositeOperation = 'source-over';
+        }
+      }
       g.globalAlpha = 0.45 + F.z * 0.5;
       if (gust > 2 && F.z > 0.4) { // в метель ближние хлопья — короткие штрихи
         g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = r * 0.9;
@@ -584,6 +622,177 @@ window.SCENES = SCENES;
     }
 
     st.raf = requestAnimationFrame(frame);
+  }
+
+  /* ---------- фонари ---------- */
+
+  // Где на экране горят фонари (для бликов на снежинках); слои двигаются, поэтому меряем заново
+  function lampPositions() {
+    var level = parseFloat(getComputedStyle(st.root).getPropertyValue('--lamp')) || 0;
+    st.lampPos = [];
+    if (level < 0.05) return;
+    st.lamps.forEach(function (el) {
+      if (el.classList.contains('off')) return;
+      var b = el.querySelector('.glass').getBoundingClientRect();
+      if (b.bottom < -200 || b.top > st.h + 200) return;
+      st.lampPos.push({ x: b.left + b.width / 2, y: b.top + b.height / 2, r: Math.max(80, b.height * 6), k: level * 0.9 });
+    });
+  }
+
+  function onLampClick(e) {
+    var el = e.target.closest && e.target.closest('.w-lamp');
+    if (!el) return;
+    el.classList.toggle('off');
+    st.lampT = 0;
+  }
+
+  /* ---------- украшения страницы: веточки, снег, сосульки, фонарь, венок ---------- */
+
+  function coneSVG(x, y, rot) {
+    var s = '<g transform="translate(' + n(x) + ' ' + n(y) + ') rotate(' + rot + ')"><path d="M0-8v6" stroke="#4a3020" stroke-width="2"/>' +
+      '<ellipse cx="0" cy="9" rx="7" ry="12" fill="#6b4428"/>';
+    for (var r = 0; r < 4; r++) {
+      for (var q = -1; q <= 1; q++) {
+        if (r === 0 && q) continue;
+        s += '<path d="M' + (q * 4 + (r % 2 ? 2 : 0) - 1) + ' ' + (1 + r * 4.5) + 'l3 2.5l-3 2.5l-3-2.5z" fill="#8a5a34" stroke="#3a2618" stroke-width=".6"/>';
+      }
+    }
+    return s + '<ellipse cx="0" cy="-1" rx="6" ry="2.6" fill="#f4fbff"/></g>';
+  }
+  function berries(x, y) {
+    var s = '';
+    for (var i = 0; i < 3; i++) {
+      var bx = x + (i - 1) * 6, by = y + (i % 2) * 5;
+      s += '<circle cx="' + n(bx) + '" cy="' + n(by) + '" r="4.3" fill="#f5c84c" stroke="#c98a1c" stroke-width="1"/>' +
+        '<circle cx="' + n(bx - 1.3) + '" cy="' + n(by - 1.4) + '" r="1.2" fill="#fff6d0"/>';
+    }
+    return s;
+  }
+
+  // Еловая веточка в углу панели: хвоя, снег, шишки и золотые ягоды облепихи
+  function sprig(seed) {
+    var R = seeded(seed), needles = '', snow = '', extra = '', side = 1;
+    function at(t) { return [10 + t * 150, 12 + t * 34 + t * t * 26]; }
+    for (var t = 0.05; t < 1; t += 0.07) {
+      var p = at(t), ta = 0.4 + t * 0.3 + side * (0.95 + R() * 0.25) + 0.2, tl = 34 - t * 16;
+      side = -side;
+      var tx = p[0] + Math.cos(ta) * tl, ty = p[1] + Math.sin(ta) * tl;
+      needles += 'M' + n(p[0]) + ' ' + n(p[1]) + 'L' + n(tx) + ' ' + n(ty);
+      for (var k = 0; k <= 5; k++) {
+        var f = k / 5, nx = p[0] + (tx - p[0]) * f, ny = p[1] + (ty - p[1]) * f, nl = 10 * (1 - f * 0.4);
+        for (var sd = -1; sd <= 1; sd += 2) {
+          var na = ta + sd * 1.0 + 0.3;
+          needles += 'M' + n(nx) + ' ' + n(ny) + 'L' + n(nx + Math.cos(na) * nl) + ' ' + n(ny + Math.sin(na) * nl);
+        }
+      }
+      if (ty < p[1] + 4) {
+        var mx = (p[0] + tx) / 2, my = (p[1] + ty) / 2 - 4;
+        snow += '<ellipse cx="' + n(mx) + '" cy="' + n(my) + '" rx="' + n(tl * 0.35) + '" ry="3.2" transform="rotate(' + n(ta * 57.3) + ' ' + n(mx) + ' ' + n(my) + ')"/>';
+      }
+    }
+    var c1 = at(0.42), c2 = at(0.64), b1 = at(0.24), b2 = at(0.8), b3 = at(0.53);
+    extra += coneSVG(c1[0] + 2, c1[1] + 12, -8) + coneSVG(c2[0] + 2, c2[1] + 12, 12);
+    extra += berries(b1[0], b1[1] + 14) + berries(b2[0], b2[1] + 10) + berries(b3[0], b3[1] - 14);
+    return '<svg viewBox="0 0 180 120" aria-hidden="true">' +
+      '<path d="M10 12Q90 40 160 72" stroke="#4a3020" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<path d="' + needles + '" stroke="#2f5d4a" stroke-width="2.4" stroke-linecap="round" fill="none"/>' +
+      extra + '<g fill="#f4fbff">' + snow + '</g></svg>';
+  }
+
+  // Фонарь, который висит над панелью и светит на неё
+  function lanternSVG() {
+    return '<svg viewBox="0 0 40 74" aria-hidden="true">' +
+      '<circle cx="20" cy="5" r="4" fill="none" stroke="#2b2a30" stroke-width="2"/>' +
+      '<path d="M10 14h20l5 9h-30z" fill="#2b2a30"/><path d="M8 15q12-9 24 0z" fill="#f4fbff"/>' +
+      '<rect class="lg" x="8" y="23" width="24" height="32" rx="2" fill="#ffd36b"/>' +
+      '<path class="lf" d="M20 31q6 8 0 17q-6-9 0-17z" fill="#fff6d0"/>' +
+      '<path d="M8 23v32M32 23v32M20 23v4M8 55h24" stroke="#2b2a30" stroke-width="2.4" fill="none"/>' +
+      '<path d="M5 55h30l-5 8h-20z" fill="#2b2a30"/><path d="M14 63h12l-2 5h-8z" fill="#2b2a30"/></svg>';
+  }
+
+  // Еловый венок вокруг аватарки
+  function wreathSVG() {
+    var R = seeded(908), needles = '', snow = '', extra = '';
+    for (var a = 0; a < 360; a += 7) {
+      var rad = a * Math.PI / 180, r0 = 80 + R() * 6, px = Math.cos(rad) * r0, py = Math.sin(rad) * r0;
+      var ta = rad + Math.PI / 2 + (R() - 0.5) * 0.6, tl = 22 + R() * 8;
+      var tx = px + Math.cos(ta) * tl, ty = py + Math.sin(ta) * tl;
+      needles += 'M' + n(px) + ' ' + n(py) + 'L' + n(tx) + ' ' + n(ty);
+      for (var k = 0; k <= 4; k++) {
+        var f = k / 4, nx = px + (tx - px) * f, ny = py + (ty - py) * f;
+        for (var sd = -1; sd <= 1; sd += 2) {
+          var na = ta + sd * 1.1 + 0.25;
+          needles += 'M' + n(nx) + ' ' + n(ny) + 'L' + n(nx + Math.cos(na) * 9) + ' ' + n(ny + Math.sin(na) * 9);
+        }
+      }
+      if (py < -30 && R() < 0.7) snow += '<ellipse cx="' + n(px) + '" cy="' + n(py - 7) + '" rx="' + n(7 + R() * 5) + '" ry="3.6"/>';
+    }
+    [115, 70, 150].forEach(function (deg) { // шишки внизу
+      var rad = deg * Math.PI / 180;
+      extra += coneSVG(Math.cos(rad) * 92, Math.sin(rad) * 92 - 6, deg - 90);
+    });
+    [30, 95, 200, 330].forEach(function (deg) { // золотые ягоды
+      var rad = deg * Math.PI / 180;
+      extra += berries(Math.cos(rad) * 88, Math.sin(rad) * 88);
+    });
+    return '<svg viewBox="-130 -130 260 260" aria-hidden="true">' +
+      '<path d="' + needles + '" stroke="#2f5d4a" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+      '<path d="' + needles + '" stroke="#5f9c7c" stroke-width="1" stroke-linecap="round" fill="none" opacity=".45" transform="translate(-1 -1)"/>' +
+      extra + '<g fill="#f4fbff">' + snow + '</g></svg>';
+  }
+
+  // С досок при наведении осыпается снег
+  var PLANKS = '.scene-winter .back, .scene-winter .pager a, .scene-winter .profile-link[href], .winter-ui .wu-btn, .scene-winter .chips li';
+  function onOver(e) {
+    if (!st || st.reduce) return;
+    var el = e.target.closest && e.target.closest(PLANKS);
+    if (!el || (el._shed && performance.now() - el._shed < 2600)) return;
+    el._shed = performance.now();
+    el.classList.remove('shed'); void el.offsetWidth; el.classList.add('shed');
+    var r = el.getBoundingClientRect();
+    for (var i = 0; i < 8; i++) {
+      var f = document.createElement('i'), sz = 2 + Math.random() * 3;
+      f.className = 'wd-flake';
+      f.style.cssText = 'left:' + (r.left + 6 + Math.random() * (r.width - 12)) + 'px;top:' + (r.top - 3) + 'px;width:' + sz + 'px;height:' + sz + 'px;' +
+        '--dx:' + ((Math.random() - 0.5) * 34) + 'px;--dy:' + (30 + Math.random() * 40) + 'px;animation-delay:' + (Math.random() * 0.2) + 's';
+      st.flakeBox.appendChild(f);
+      setTimeout(f.remove.bind(f), 1400);
+    }
+  }
+
+  function decoratePage(app) {
+    // венок вокруг аватарки
+    var hero = app.querySelector('.hero'), emblem = hero && hero.querySelector('.emblem');
+    if (emblem && !hero.querySelector('.wd-wreath')) {
+      var wr = document.createElement('div');
+      wr.className = 'wd-wreath';
+      wr.innerHTML = wreathSVG();
+      hero.insertBefore(wr, emblem);
+      var place = function () {
+        var size = Math.max(200, emblem.offsetWidth * 1.9);
+        wr.style.width = wr.style.height = size + 'px';
+        wr.style.marginLeft = (-size / 2) + 'px';
+        wr.style.top = (emblem.offsetTop + emblem.offsetHeight / 2 - size / 2) + 'px';
+      };
+      place(); setTimeout(place, 600);
+    }
+    // панели: снег сверху, сосульки снизу, веточка в углу; над первой — фонарь
+    Array.prototype.forEach.call(app.querySelectorAll('.panel'), function (p, i) {
+      if (p.querySelector('.wd-snow')) return;
+      p.insertAdjacentHTML('afterbegin',
+        '<span class="wd-snow" aria-hidden="true"></span><span class="wd-ice" aria-hidden="true"></span>' +
+        '<span class="wd-sprig ' + (i % 2 ? 'r' : 'l') + '" aria-hidden="true">' + sprig(31 + i * 17) + '</span>');
+      if (i === 0) {
+        p.classList.add('lit');
+        p.insertAdjacentHTML('afterbegin', '<span class="wd-light" aria-hidden="true"></span>' +
+          '<button type="button" class="wd-lantern" aria-pressed="true" aria-label="Фонарь над панелью: включить или выключить">' + lanternSVG() + '</button>');
+        p.querySelector('.wd-lantern').addEventListener('click', function (e) {
+          var on = !p.classList.contains('lit');
+          p.classList.toggle('lit', on);
+          e.currentTarget.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+    });
   }
 
   /* ---------- переключение погоды ---------- */
@@ -676,8 +885,16 @@ window.SCENES = SCENES;
         forceFull: /[?&]full\b/.test(location.search),
         flakes: [], sparks: [], shoots: [], nextShoot: 0, nextAuto: 0,
         p: { snow: 0, size: 1, fall: 0.5, wind: 0, sparkle: 0, shoot: 0 }, pt: {},
-        mx: 0, my: 0, tx: 0, ty: 0, mode: 'auto', weather: 'aurora'
+        mx: 0, my: 0, tx: 0, ty: 0, mode: 'auto', weather: 'aurora',
+        lamps: Array.prototype.slice.call(root.querySelectorAll('.w-lamp')), lampPos: [], lampT: 0
       };
+      st.spr.push(sprite('255,214,120', [[0, 0.9], [0.3, 0.45], [1, 0]]));
+      root.addEventListener('click', onLampClick);
+      st.flakeBox = document.createElement('div');
+      st.flakeBox.className = 'wd-flakes';
+      st.flakeBox.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(st.flakeBox);
+      document.addEventListener('pointerover', onOver);
       resize();
       buildUI();
 
@@ -714,6 +931,7 @@ window.SCENES = SCENES;
     decorate: function (app) {
       var h1 = app.querySelector('.hero h1');
       if (h1) h1.setAttribute('data-text', h1.textContent);
+      decoratePage(app);
     },
 
     unmount: function () {
@@ -723,6 +941,8 @@ window.SCENES = SCENES;
       window.removeEventListener('resize', st.onResize);
       window.removeEventListener('pointermove', onMouse);
       document.removeEventListener('click', st.onDocClick);
+      document.removeEventListener('pointerover', onOver);
+      st.flakeBox.remove();
       if (st.ui) st.ui.remove();
       st.stage.classList.remove('scene-winter', 'winter-lite');
       if (st.root.parentNode) st.root.parentNode.removeChild(st.root);
