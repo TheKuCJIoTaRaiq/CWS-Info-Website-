@@ -128,7 +128,8 @@ var MEMBERS = [
       { src: 'img/members/dasmotheus/art-3.webp', ratio: 0.794, alt: 'Фото: фигура в капюшоне с вороном на руке, туман' },
       { src: 'img/members/dasmotheus/art-4.webp', ratio: 0.655, alt: 'Арт: зелёный дракон с золотыми шипами' }
     ] },
-  { nick: 'Роза',     rank: 'first', roblox: 2493028657 },
+  { nick: 'Роза',     rank: 'first', roblox: 2493028657,
+    scene: 'winter' }, // зимний лес с погодой (scenes/winter.js)
   { nick: 'Ева',      rank: 'first', roblox: 2005206088 },
   { nick: 'Ариша',    rank: 'first', roblox: 6098449998 },
   { nick: 'Утка',     rank: 'first', roblox: 2977040593 },

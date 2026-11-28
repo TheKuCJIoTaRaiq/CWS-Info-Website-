@@ -1,0 +1,200 @@
+/* ============================================================
+   СЦЕНА «ЗИМНИЙ ЛЕС» (scene: 'winter') — оформление.
+   Цвета леса берутся из переменных (--sky0, --fir, --snow…), их меняет
+   погода в scenes/winter.js. Здесь: какие части леса каким цветом,
+   анимации, переключатель погоды и вид страницы.
+   ============================================================ */
+
+.scene-winter {
+  /* палитра страницы: её любимые жёлтый и немного зелёного + зимний лёд */
+  --w-gold: #f5c84c;
+  --w-honey: #ffdf8a;
+  --w-green: #8fd3a5;
+  --w-pine: #2f5d4a;
+  --w-ice: #dcecf3;
+  --w-ink: #0b1822;
+
+  --fg: #f1f6f8;
+  --muted: #b9cdd6;
+  --line: #3d5a66;
+  --bg-2: #13283a;
+  --font-display: 'Yeseva One', Georgia, serif;
+  --font-body: 'Nunito', 'Segoe UI', sans-serif;
+  --fs: 17px;
+}
+.scene-winter::before { display: none; } /* обычное свечение фона не нужно: вместо него лес */
+
+/* ---------- сам лес ---------- */
+.winter {
+  position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
+  background: #0b1822; opacity: 0; transition: opacity 1.6s ease;
+}
+.winter.on { opacity: 1; }
+.winter svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.winter canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.winter .layer { position: absolute; inset: 0; transform-origin: 50% 70%; will-change: transform; }
+@supports (animation-timeline: scroll()) {
+  .winter .layer { animation: winterDepth linear both; animation-timeline: scroll(root); animation-range: 0px 1000px; }
+}
+@keyframes winterDepth {
+  from { translate: 0 0; scale: 1; }
+  to { translate: 0 calc(var(--d) * -800px); scale: calc(1 + var(--d) * .5); }
+}
+
+/* какие части леса каким цветом (цвета задаёт погода) */
+.winter .c-mtnf { fill: var(--mtnf); }
+.winter .c-mtn { fill: var(--mtn); }
+.winter .c-peak { fill: var(--peak); }
+.winter .c-firf { fill: var(--firf); }
+.winter .c-fir { fill: var(--fir); }
+.winter .c-fs { fill: var(--fs); }
+.winter .c-fir2 { fill: var(--fir2); }
+.winter .c-fir2s { stroke: var(--fir2); }
+.winter .c-fs2 { fill: var(--fs2); }
+.winter .c-trunk { fill: var(--trunk); }
+.winter .c-snow { fill: var(--snow); }
+.winter .c-shade { fill: var(--shade); }
+.winter .c-ice { fill: var(--ice); }
+.winter .c-rock { fill: var(--rock); }
+.winter .c-wood { fill: var(--wood); }
+.winter .c-roof { fill: var(--fs); }
+.winter .c-grass { stroke: var(--fir); opacity: .7; }
+
+/* солнце или луна, отражение в озере */
+.winter .w-disc { opacity: var(--discA); transform: translate(calc(var(--dx) * 1px), calc(var(--dy) * 1px)); }
+.winter .w-disc .disc { fill: var(--disc); }
+.winter .w-refl { opacity: calc(var(--discA) * .45); transform: translate(calc(var(--dx) * 1px), 712px) scale(1.4, 1); }
+
+/* звёзды, облака, туман, метель, морозные узоры, окна */
+.winter .w-stars { opacity: var(--stars); }
+.winter .w-stars .tw { animation: wTwinkle 3.6s ease-in-out infinite alternate; }
+.winter .w-clouds { opacity: var(--cloud); animation: wDrift 140s ease-in-out infinite alternate; }
+.winter .w-fog { opacity: var(--fogA); animation: wDrift 80s ease-in-out infinite alternate; }
+.winter .w-fog.slow { animation-duration: 120s; animation-direction: alternate-reverse; }
+.winter .w-veil { fill: var(--fog); opacity: var(--veil); }
+.winter .w-frost { opacity: calc(var(--frost) * .55); }
+.winter .w-win { opacity: var(--win); }
+.winter .w-win rect { animation: wFlicker 5s ease-in-out infinite alternate; }
+
+/* северное сияние: ленты колышутся и «дышат» */
+.winter .w-aur { opacity: var(--aur); mix-blend-mode: screen; }
+.winter .aur { transform-box: view-box; transform-origin: 50% 40%; will-change: transform, opacity; }
+.winter .aur0 { animation: wAur 19s ease-in-out infinite alternate, wAurPulse 7s ease-in-out infinite alternate; }
+.winter .aur1 { animation: wAur 26s ease-in-out infinite alternate-reverse, wAurPulse 9s ease-in-out 2s infinite alternate; }
+.winter .aur2 { animation: wAur 15s ease-in-out infinite alternate, wAurPulse 6s ease-in-out 1s infinite alternate-reverse; }
+
+/* дым из трубы: клубы поднимаются, растут и тают; ветер их сносит */
+.winter .w-smoke { transform-box: view-box; }
+.winter .w-smoke .puff { fill: var(--fog); opacity: 0; animation: wPuff 9s linear infinite; transform-box: fill-box; transform-origin: center; }
+.winter[data-weather="blizzard"] .w-smoke .puff { animation-name: wPuffWind; animation-duration: 4s; }
+
+/* еловые лапы качаются, в метель — сильнее */
+.winter .sway { will-change: transform; animation: wSway 9s ease-in-out infinite alternate; }
+.winter .sway.r { animation-duration: 11s; animation-direction: alternate-reverse; }
+.winter[data-weather="blizzard"] .sway { animation-name: wGale; animation-duration: 2.6s; }
+.winter[data-weather="blizzard"] .sway.r { animation-duration: 3.1s; }
+
+@keyframes wTwinkle { from { opacity: .2; } to { opacity: 1; } }
+@keyframes wDrift { from { transform: translateX(-80px); } to { transform: translateX(80px); } }
+@keyframes wFlicker { 0% { opacity: .85; } 40% { opacity: 1; } 55% { opacity: .9; } 100% { opacity: 1; } }
+@keyframes wAur {
+  0% { transform: translateX(-50px) skewX(-6deg) scaleY(.92); }
+  50% { transform: translateX(20px) skewX(3deg) scaleY(1.06); }
+  100% { transform: translateX(60px) skewX(7deg) scaleY(.96); }
+}
+@keyframes wAurPulse { from { opacity: .55; } to { opacity: 1; } }
+@keyframes wPuff {
+  0% { opacity: 0; transform: translate(0, 0) scale(.5); }
+  12% { opacity: .55; }
+  100% { opacity: 0; transform: translate(-40px, -150px) scale(2.6); }
+}
+@keyframes wPuffWind {
+  0% { opacity: 0; transform: translate(0, 0) scale(.5); }
+  10% { opacity: .5; }
+  100% { opacity: 0; transform: translate(-190px, -30px) scale(2.2); }
+}
+@keyframes wSway { from { transform: rotate(-.8deg); } to { transform: rotate(.8deg); } }
+@keyframes wGale { from { transform: rotate(-2.6deg); } to { transform: rotate(1.4deg); } }
+
+/* облегчённый режим и «без анимаций» */
+.winter.lite .w-stars .tw, .winter.lite .w-clouds, .winter.lite .w-fog, .winter.lite .sway, .winter.lite .w-win rect { animation: none; }
+.winter.lite .w-aur { mix-blend-mode: normal; }
+.winter.lite .aur { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .winter *, .winter *::before { animation: none !important; }
+}
+
+/* ---------- переключатель погоды ---------- */
+.winter-ui {
+  position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(12px, env(safe-area-inset-bottom, 0px)); z-index: 20;
+  font-family: var(--font-body); font-size: 14px; color: var(--fg);
+}
+.winter-ui .wu-btn {
+  display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 10px; cursor: pointer;
+  font: 600 14px var(--font-body); color: var(--fg);
+  background: rgba(11, 24, 34, .62); border: 1px solid rgba(245, 200, 76, .45); border-radius: 999px;
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, .3); transition: border-color .3s ease, box-shadow .3s ease;
+}
+.winter-ui .wu-btn:hover, .winter-ui.open .wu-btn { border-color: var(--w-gold); box-shadow: 0 6px 20px rgba(0, 0, 0, .3), 0 0 16px rgba(245, 200, 76, .35); }
+.winter-ui .wu-ico { color: var(--w-ice); font-size: 16px; line-height: 1; }
+.winter-ui .wu-temp { color: var(--w-gold); font-weight: 700; }
+.winter-ui .wu-list {
+  display: none; position: absolute; left: 0; bottom: calc(100% + 8px); min-width: 220px; padding: 10px;
+  background: rgba(11, 24, 34, .86); border: 1px solid rgba(245, 200, 76, .35); border-radius: 16px;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, .4);
+}
+.winter-ui.open .wu-list { display: grid; gap: 4px; }
+.winter-ui .wu-list b { font-family: var(--font-display); font-weight: 400; font-size: 16px; color: var(--w-gold); padding: 0 6px 4px; }
+.winter-ui .wu-list button {
+  text-align: left; padding: 7px 10px; cursor: pointer; border-radius: 10px;
+  font: 14px var(--font-body); color: var(--fg); background: transparent; border: 1px solid transparent;
+}
+.winter-ui .wu-list button:hover { background: rgba(255, 255, 255, .07); }
+.winter-ui .wu-list button[aria-pressed="true"] { color: var(--w-ink); background: var(--w-gold); font-weight: 700; }
+.winter-ui .wu-list button[data-w="auto"] { margin-bottom: 4px; border-color: rgba(143, 211, 165, .35); }
+
+/* ---------- страница (этап 1: аккуратное «ледяное стекло»; доски, ветки и фонари — на следующем этапе) ---------- */
+.scene-winter .hero .emblem {
+  border: 2px solid rgba(245, 200, 76, .7);
+  background: radial-gradient(circle at 35% 30%, #3f6f86, #15324a 60%, #0b1822);
+  box-shadow: 0 0 0 5px rgba(220, 236, 243, .18), 0 0 30px rgba(245, 200, 76, .3);
+}
+.scene-winter .eyebrow { color: var(--w-ice); letter-spacing: .3em; text-shadow: 0 1px 8px rgba(0, 0, 0, .6); }
+.scene-winter .hero h1 {
+  font-weight: 400; font-size: clamp(2.6rem, 9vw, 4.6rem); line-height: 1.1; position: relative;
+  background: linear-gradient(100deg, #ffffff 0%, #dcecf3 25%, #ffe9a6 45%, #f5c84c 55%, #dcecf3 75%, #ffffff 100%);
+  background-size: 240% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: wIce 9s ease-in-out infinite alternate;
+}
+.scene-winter .hero h1::before {
+  content: attr(data-text); position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  color: transparent; -webkit-text-fill-color: transparent;
+  text-shadow: 0 0 18px rgba(220, 236, 243, .55), 0 0 40px rgba(245, 200, 76, .35), 0 2px 10px rgba(0, 0, 0, .5);
+}
+@keyframes wIce { from { background-position: 0% 0; } to { background-position: 100% 0; } }
+.scene-winter .hero .real { color: var(--w-honey); }
+.scene-winter .profile-link { color: var(--w-gold); }
+
+.scene-winter .back, .scene-winter .pager a, .scene-winter .pill, .scene-winter .chips li {
+  background: rgba(11, 24, 34, .58); border: 1px solid rgba(220, 236, 243, .3);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: border-color .3s ease, box-shadow .3s ease;
+}
+.scene-winter .back:hover, .scene-winter .pager a:hover, .scene-winter .chips li:hover, .scene-winter .pill:hover {
+  border-color: var(--w-gold); box-shadow: 0 0 16px rgba(245, 200, 76, .35);
+}
+.scene-winter .panel {
+  background: linear-gradient(160deg, rgba(220, 236, 243, .16), rgba(11, 24, 34, .66) 45%, rgba(47, 93, 74, .4));
+  border: 1px solid rgba(220, 236, 243, .32); border-radius: 18px;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  box-shadow: 0 16px 44px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+.scene-winter .panel h2 { font-family: var(--font-display); font-weight: 400; color: var(--w-gold); letter-spacing: .04em; }
+.scene-winter .skin-note { color: var(--muted); }
+
+.scene-winter.winter-lite .hero h1 { animation: none; }
+.scene-winter.winter-lite .back, .scene-winter.winter-lite .pager a, .scene-winter.winter-lite .pill, .scene-winter.winter-lite .chips li,
+.scene-winter.winter-lite .panel { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(11, 24, 34, .84); }
