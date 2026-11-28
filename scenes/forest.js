@@ -533,11 +533,16 @@ window.SCENES = SCENES;
     return s + '</g>';
   }
 
-  // Тварь целиком для слоя поверх экрана (когда она совсем близко); только голова — для маски, выглядывающей из-за края
-  function creatureSVG() { return '<svg viewBox="-80 -410 160 420" aria-hidden="true">' + creature(0, 0) + '</svg>'; }
-  function maskSVG() {
-    var head = creature(0, 0), a = head.indexOf('<g class="c-head">'), b = head.lastIndexOf('</g>', head.lastIndexOf('<rect'));
-    return '<svg viewBox="-58 -404 116 166" aria-hidden="true">' + head.slice(a, b) + '</svg>';
+  // Та же тварь, но ближе: k — во сколько раз крупнее, cls — c2 (среди средних деревьев) или c3 (среди ближних)
+  function creatureStep(x, base, k, cls) {
+    return creature(0, 0).replace('class="creature egg" data-egg="creature" transform="translate(0 0)"',
+      'class="c-step ' + cls + '" transform="translate(' + x + ' ' + base + ') scale(' + k + ')"');
+  }
+
+  // Только рога (без черепа) — их край выглядывает сбоку, когда она подошла вплотную
+  function antlersSVG() {
+    var head = creature(0, 0), a = head.indexOf('<g class="c-head">'), b = head.indexOf('<path d="M-15 -300');
+    return '<svg viewBox="-58 -400 116 104" aria-hidden="true">' + head.slice(a, b) + '</g></svg>';
   }
 
   /* ---------- гнев леса ----------
@@ -643,6 +648,24 @@ window.SCENES = SCENES;
     };
   }
 
+  // Тень руки: тёмный силуэт ладони с длинными костлявыми пальцами, тянется к экрану и растёт
+  function shadowHand() {
+    var f = [[-62, -92, -0.45], [-24, -118, -0.15], [14, -122, 0.1], [50, -104, 0.38]], d = '';
+    f.forEach(function (p) { // пальцы: из трёх фаланг, слегка согнуты, на концах когти
+      var x0 = 100 + p[0] * 0.45, y0 = 188, a = p[2], L = -p[1];
+      var x1 = x0 + Math.sin(a) * L * 0.42, y1 = y0 - Math.cos(a) * L * 0.42;
+      var x2 = x1 + Math.sin(a + 0.12) * L * 0.33, y2 = y1 - Math.cos(a + 0.12) * L * 0.33;
+      var x3 = x2 + Math.sin(a + 0.3) * L * 0.3, y3 = y2 - Math.cos(a + 0.3) * L * 0.3;
+      d += '<path d="M' + n(x0) + ' ' + y0 + 'L' + n(x1) + ' ' + n(y1) + 'L' + n(x2) + ' ' + n(y2) + 'L' + n(x3) + ' ' + n(y3) + '" stroke="#060304" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+        '<circle cx="' + n(x1) + '" cy="' + n(y1) + '" r="7.5" fill="#060304"/><circle cx="' + n(x2) + '" cy="' + n(y2) + '" r="6.5" fill="#060304"/>' +
+        '<path d="M' + n(x3 - 4) + ' ' + n(y3 + 2) + 'L' + n(x3 + Math.sin(a + 0.5) * 16) + ' ' + n(y3 - Math.cos(a + 0.5) * 16) + 'L' + n(x3 + 4) + ' ' + n(y3) + 'Z" fill="#060304"/>';
+    });
+    return '<svg viewBox="0 0 200 300" aria-hidden="true">' +
+      '<path d="M70 300L74 236Q60 214 66 190Q100 168 136 190Q144 214 128 236L132 300Z" fill="#060304"/>' +
+      '<path d="M68 214Q44 206 30 178Q28 168 36 168Q52 186 72 194Z" fill="#060304"/>' + // большой палец
+      d + '</svg>';
+  }
+
   // Засыпаешь: веки борются со сном, каждый раз открываются медленнее и не до конца
   var LIDS_CLOSE = [[0, 1], [1.2, 0.55], [1.6, 0.85], [3.0, 0.34], [3.5, 0.62], [4.8, 0.17], [5.4, 0.4], [6.4, 0.06], [6.8, 0.18], [7.6, 0], [8.1, 0]];
   // Просыпаешься на главной
@@ -655,31 +678,32 @@ window.SCENES = SCENES;
     found('wrath');
     st.nextEvent = Infinity; // обычные события леса больше не начинаются
     if (typeof sceneView === 'function') sceneView(true); // блоки уезжают, чтобы ничего не закрывало лес
-    root.classList.add('wrath', 'still', 'blinking'); // замирает
+    root.classList.add('wrath', 'still', 'blinking');
     var T = st.wrathT = [];
     function at(ms, fn) { T.push(setTimeout(fn, ms)); }
     function blink(then) { root.classList.add('blink'); at(240, function () { then(); root.classList.remove('blink'); }); }
-    var near = document.createElement('div'), peek = document.createElement('div'), arm = document.createElement('div'), red = document.createElement('div');
-    near.className = 'wrath-near'; near.innerHTML = creatureSVG();
-    peek.className = 'wrath-peek'; peek.innerHTML = maskSVG();
-    arm.className = 'wrath-arm'; arm.innerHTML = '<img src="img/members/dasmotheus/creature-arm.webp" alt="">';
+    var peek = document.createElement('div'), hand = document.createElement('div'), red = document.createElement('div');
+    peek.className = 'wrath-peek'; peek.innerHTML = antlersSVG();
+    hand.className = 'wrath-hand'; hand.innerHTML = shadowHand();
     red.className = 'wrath-red';
-    st.wrathEls = [near, peek, arm, red];
-    at(300, function () { root.classList.add('grin'); });                     // щель в черепе медленно расползается в оскал
-    at(2500, function () { root.classList.add('point'); });                   // на пике: голова наклоняется, глаза вспыхивают
-    at(3300, function () { blink(function () { root.classList.add('gone'); document.body.appendChild(near); }); }); // шаг: совсем близко, справа, наполовину за краем
-    at(4900, function () { blink(function () { near.remove(); root.classList.remove('blinking'); }); });           // ещё шаг — и её нет
-    at(6100, function () { document.body.appendChild(peek); });               // слева выглядывает край маски с рогами
-    at(6600, function () { document.body.appendChild(arm); });                // и тянется её лапа
-    at(7400, function () { root.classList.add('watching'); });
-    at(8400, function () { root.classList.add('hush'); document.body.appendChild(red); requestAnimationFrame(function () { red.classList.add('on'); }); });
-    at(9800, function () {
+    st.wrathEls = [peek, hand, red];
+    at(700, function () { blink(function () { root.classList.add('step2'); }); });   // рывок ближе
+    at(2000, function () { blink(function () { root.classList.add('step3'); }); });  // ещё ближе — среди ближних деревьев
+    at(2400, function () { root.classList.remove('blinking'); root.classList.add('grin'); }); // стоит и медленно расплывается в оскале
+    at(4200, function () { root.classList.add('point'); });                          // на пике: голова наклоняется, глаза вспыхивают
+    at(5000, function () { root.classList.add('blinking'); blink(function () { root.classList.add('gone'); }); }); // шаг — и она вплотную, за краем экрана
+    at(5500, function () { document.body.appendChild(peek); });                      // сбоку видна только часть рогов
+    at(6000, function () { document.body.appendChild(hand); });                      // и к экрану тянется её лапа
+    at(6100, function () { root.classList.add('watching'); });
+    at(7300, function () { root.classList.add('hush'); });
+    at(8500, function () { document.body.appendChild(red); requestAnimationFrame(function () { red.classList.add('on'); }); });
+    at(10100, function () {
       st.lids = eyelids(LIDS_CLOSE, function () {
         // глаза закрылись — просыпаемся на главной
         var lids = st && st.lids;
         if (st) { st.lids = null; st.wrathEls = null; }
         location.hash = '#hub';
-        [near, peek, arm, red].forEach(function (el) { el.remove(); });
+        [peek, hand, red].forEach(function (el) { el.remove(); });
         if (lids) lids.stop();
         var wake = eyelids(LIDS_OPEN, function () { wake.stop(); });
       });
@@ -933,6 +957,7 @@ window.SCENES = SCENES;
     mid += branch(bx2 - 8, 300, 160, -170, 6, midCol, R2);
     midAnim += perchedRaven(bx2 - 86, 278, 0.75, true, '#8A1F3D', -7) + stickWard(640, 40, 230, 0.8);
     midAnim += runeStone(1440, 880, R) + perchedRaven(1432, 702, 0.9, true, '#C9A35A', -11);
+    midAnim += creatureStep(1075, 905, 1.15, 'c2'); // тварь после первого рывка
     // земля среднего плана — тоже уходит вниз
     mid = '<path d="M-40 2300L-40 884Q300 870 620 884T1100 878T1640 884L1640 2300Z" fill="url(#fGroundMid)"/>' +
       undergrowth(seeded(7070), 80, 884, 940, 22, ['#15231c', '#21362b'], function (x) { return x > 700 && x < 920; }) + mid;
@@ -960,6 +985,7 @@ window.SCENES = SCENES;
     ground += undergrowth(seeded(8080), 70, 885, 995, 26, ['#13211a', '#24392e'], function (x, y) {
       return x > trailEdge(TRAIL_L, y) - 16 && x < trailEdge(TRAIL_R, y) + 16;
     });
+    groundAnim += creatureStep(975, 992, 1.3, 'c3'); // после второго рывка — среди ближних деревьев, в половину экрана
     groundAnim += stoneCircle(seeded(1313)) +
       boulders([[520, 930, 22], [548, 952, 14], [470, 915, 12], [1120, 930, 26], [1160, 948, 16], [1092, 960, 11],
         [690, 902, 10], [930, 902, 12], [985, 916, 9], [640, 962, 18], [1210, 925, 9], [420, 940, 15]], seeded(9292), 1);

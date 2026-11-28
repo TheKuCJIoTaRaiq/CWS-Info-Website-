@@ -115,26 +115,38 @@
 .forest.wrath .c-head { transform: rotate(-6deg); }
 /* замерла; щель в черепе расползается в оскал; на пике — наклон головы и вспышка глаз */
 .forest.wrath .c-body { animation: none; }
-.forest.gone .creature { opacity: 0 !important; transition: none; }
-.mouth { transform-box: fill-box; transform-origin: 50% 35%; transform: scale(.42, .14); transition: transform 2.2s cubic-bezier(.45, 0, .3, 1.25); }
-.forest.grin .mouth, .wrath-near .mouth, .wrath-peek .mouth { transform: none; }
-.forest .c-eye, .wrath-near .c-eye, .wrath-peek .c-eye { transform-box: fill-box; transform-origin: center; transition: transform 1.2s ease, opacity 1s ease; }
+.mouth { transform-box: fill-box; transform-origin: 50% 35%; transform: scale(.42, .14); transition: transform 1.8s cubic-bezier(.45, 0, .3, 1.25); }
+.forest.grin .mouth { transform: none; }
+.forest .c-eye { transform-box: fill-box; transform-origin: center; transition: transform 1.2s ease, opacity 1s ease; }
 .forest.point .c-head { transform: rotate(-9deg) scale(1.08); }
-.forest.point .c-eye, .wrath-near .c-eye, .wrath-peek .c-eye { opacity: 1; transform: scale(1.9); }
-/* совсем близко: справа, наполовину за краем экрана; красная кайма, чтобы силуэт читался в темноте */
-.wrath-near, .wrath-peek, .wrath-arm { position: fixed; z-index: 58; pointer-events: none; }
-.wrath-near { height: 96vh; width: calc(96vh * 160 / 420); right: calc(96vh * 160 / 420 * -.38); bottom: -3vh;
-  filter: drop-shadow(0 0 2px rgba(255, 70, 60, .7)) drop-shadow(0 0 14px rgba(140, 0, 20, .55)); }
-.wrath-near svg, .wrath-peek svg { display: block; width: 100%; height: 100%; overflow: visible; }
-/* край маски с рогами выглядывает слева */
-.wrath-peek { height: 62vh; width: calc(62vh * 116 / 166); left: calc(62vh * 116 / 166 * -.4); top: 3vh;
-  filter: drop-shadow(0 0 3px rgba(255, 70, 60, .6)); animation: peekIn 1.8s cubic-bezier(.2, .7, .2, 1) both; }
-@keyframes peekIn { from { transform: translateX(-35%) rotate(4deg); opacity: 0; } to { transform: rotate(11deg); opacity: 1; } }
-/* её лапа тянется из левого нижнего угла к середине экрана */
-.wrath-arm { left: 4vw; top: 106vh; width: 1px; height: 1px; animation: armIn 2.8s cubic-bezier(.2, .6, .2, 1) both; }
-.wrath-arm img { position: absolute; left: 0; top: 0; height: 74vh; width: auto; transform-origin: 50% 0; transform: translate(-50%, 0) rotate(-128deg);
-  filter: drop-shadow(0 0 2px rgba(255, 70, 60, .7)) drop-shadow(0 0 16px rgba(140, 0, 20, .6)); }
-@keyframes armIn { from { transform: translate(-22vw, 30vh) rotate(-10deg); } 75% { transform: translate(1vw, -1vh) rotate(2deg); } to { transform: none; } }
+.forest.point .c-eye { opacity: 1; transform: scale(1.9); }
+/* рывки: та же тварь всё ближе; после последнего шага её нет — она уже вплотную */
+.forest .c-step { opacity: 0; }
+.forest.step2 .c2 { opacity: 1; }
+.forest.step3 .c2 { opacity: 0; }
+.forest.step3 .c3 { opacity: 1; }
+.forest.step2 .creature, .forest.step3 .creature, .forest.gone .creature { opacity: 0 !important; transition: none; }
+.forest.gone .c-step { opacity: 0 !important; }
+/* сбоку, из-за левого края, видна только часть её рогов */
+.wrath-peek { position: fixed; z-index: 58; pointer-events: none; height: 54vh; width: calc(54vh * 116 / 104); left: calc(54vh * 116 / 104 * -.64); top: 4vh;
+  transform-origin: 0 100%; filter: drop-shadow(0 0 2px rgba(255, 70, 60, .55)) drop-shadow(0 0 12px rgba(120, 0, 16, .5));
+  animation: peekIn 1.8s cubic-bezier(.2, .7, .2, 1) both, peekSway 5s ease-in-out 1.8s infinite alternate; }
+.wrath-peek svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes peekIn { from { transform: translateX(-30%) rotate(-6deg); opacity: 0; } to { transform: rotate(8deg); opacity: 1; } }
+@keyframes peekSway { from { transform: rotate(8deg); } to { transform: rotate(5deg) translateX(-2%); } }
+/* тень руки тянется к экрану: двигается только сдвигом и масштабом, размытие считается один раз */
+.wrath-hand {
+  position: fixed; left: 50%; top: 50%; width: min(70vw, 520px); z-index: 59; pointer-events: none;
+  filter: blur(3px) drop-shadow(0 0 18px rgba(110, 0, 12, .55)); will-change: transform, opacity;
+  animation: reachHand 3.4s cubic-bezier(.3, .1, .2, 1) forwards;
+}
+.wrath-hand svg { display: block; width: 100%; height: auto; }
+@keyframes reachHand {
+  0% { opacity: 0; transform: translate(10%, 40%) scale(.25) rotate(14deg); }
+  25% { opacity: .9; }
+  70% { transform: translate(-48%, -42%) scale(1.25) rotate(-4deg); }
+  100% { opacity: .95; transform: translate(-50%, -46%) scale(1.35) rotate(-6deg); }
+}
 /* «моргнул» — короткое затемнение без вспышек, и тварь уже ближе */
 .forest.blinking .veil { transition: opacity .14s ease; }
 .forest.blink .veil { opacity: .92; }
