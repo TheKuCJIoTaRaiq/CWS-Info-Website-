@@ -410,65 +410,79 @@ window.SCENES = SCENES;
     return list.map(function (b) { return boulder(b[0], b[1], b[2], R, tone); }).join('');
   }
 
-  // Огромное старое дерево рядом с аркой: толстый перекрученный ствол, корни ползут по земле к руинам,
-  // одна ветвь нависает над аркой, на коре мох и светящиеся грибы-трутовики
-  function bigTree(x, base) {
-    var c = '#1c2b24', dk = '#0c1511', s = '';
-    // ствол с расширением к корням
-    s += '<path d="M' + (x - 130) + ' ' + (base + 8) + 'C' + (x - 70) + ' ' + (base - 20) + ' ' + (x - 62) + ' ' + (base - 120) + ' ' + (x - 70) + ' ' + (base - 260) +
-      'C' + (x - 80) + ' ' + (base - 420) + ' ' + (x - 40) + ' ' + (base - 560) + ' ' + (x - 56) + ' ' + (base - 720) +
-      'L' + (x - 50) + ' -30L' + (x + 56) + ' -30' +
-      'C' + (x + 40) + ' ' + (base - 600) + ' ' + (x + 76) + ' ' + (base - 420) + ' ' + (x + 60) + ' ' + (base - 250) +
-      'C' + (x + 52) + ' ' + (base - 120) + ' ' + (x + 70) + ' ' + (base - 24) + ' ' + (x + 140) + ' ' + (base + 8) + 'Z" fill="' + c + '"/>';
-    // корни
-    var roots = [[-1, 210, 30, 26], [-1, 120, 14, 18], [1, 180, 18, 24], [1, 260, 34, 18], [0.2, 90, 40, 14]];
-    roots.forEach(function (r) {
-      var ex = x + r[0] * r[1], ey = base + r[2];
-      s += '<path d="M' + (x + r[0] * 30) + ' ' + (base - 30) + 'Q' + n(x + r[0] * r[1] * 0.5) + ' ' + (base - 10) + ' ' + n(ex) + ' ' + ey +
-        'Q' + n(x + r[0] * r[1] * 0.55) + ' ' + (base + 4) + ' ' + (x + r[0] * 10) + ' ' + (base + 6) + 'Z" fill="' + c + '"/>' +
-        '<path d="M' + (x + r[0] * 34) + ' ' + (base - 26) + 'Q' + n(x + r[0] * r[1] * 0.5) + ' ' + (base - 12) + ' ' + n(ex) + ' ' + ey + '" stroke="' + dk + '" stroke-width="2" fill="none" opacity=".7"/>';
-    });
-    // толстые ветви: одна нависает над аркой (вправо), две уходят влево и вверх
-    function limb(x0, y0, x1, y1, cx, cy, w) {
-      return '<path d="M' + x0 + ' ' + (y0 - w) + 'Q' + cx + ' ' + (cy - w) + ' ' + x1 + ' ' + y1 + 'Q' + cx + ' ' + (cy + w * 0.6) + ' ' + x0 + ' ' + (y0 + w) + 'Z" fill="' + c + '"/>';
-    }
-    s += limb(x + 40, base - 560, x + 300, base - 470, x + 170, base - 610, 26) +
-      limb(x + 220, base - 500, x + 330, base - 430, x + 290, base - 500, 10) +
-      limb(x - 40, base - 640, x - 260, base - 760, x - 160, base - 640, 22) +
-      limb(x - 30, base - 420, x - 190, base - 470, x - 110, base - 410, 14) +
-      limb(x + 30, base - 760, x + 160, base - 900, x + 110, base - 790, 16);
-    // кора: глубокие трещины
-    var bark = '';
-    for (var i = 0; i < 9; i++) {
-      var bx = x - 40 + i * 10, wob = (i % 2 ? 8 : -8);
-      bark += 'M' + bx + ' ' + (base - 20) + 'Q' + (bx + wob) + ' ' + (base - 220) + ' ' + (bx - wob * 0.5) + ' ' + (base - 420) + 'T' + (bx + wob * 0.3) + ' ' + (base - 700);
-    }
-    s += '<path d="' + bark + '" stroke="' + dk + '" stroke-width="2.2" fill="none" opacity=".75"/>';
-    // объём: тень с левой стороны ствола и светлые гребни коры
-    s += '<path d="M' + (x - 130) + ' ' + (base + 8) + 'C' + (x - 70) + ' ' + (base - 20) + ' ' + (x - 62) + ' ' + (base - 120) + ' ' + (x - 70) + ' ' + (base - 260) +
-      'C' + (x - 80) + ' ' + (base - 420) + ' ' + (x - 40) + ' ' + (base - 560) + ' ' + (x - 56) + ' ' + (base - 720) + 'L' + (x - 50) + ' -30L' + (x - 22) + ' -30' +
-      'C' + (x - 20) + ' ' + (base - 560) + ' ' + (x - 46) + ' ' + (base - 400) + ' ' + (x - 36) + ' ' + (base - 250) + 'C' + (x - 30) + ' ' + (base - 120) + ' ' + (x - 50) + ' ' + (base - 30) + ' ' + (x - 90) + ' ' + (base + 8) + 'Z" fill="#111c17" opacity=".85"/>';
-    var ridges = '';
-    for (var j = 0; j < 5; j++) {
-      var rx = x + 4 + j * 11;
-      ridges += 'M' + rx + ' ' + (base - 30) + 'Q' + (rx + (j % 2 ? 6 : -6)) + ' ' + (base - 250) + ' ' + (rx - 2) + ' ' + (base - 480) + 'T' + (rx + 4) + ' ' + (base - 760);
+  // Гроздь листвы: много листочков-лодочек; цвета склеены по одному пути на цвет, чтобы было дёшево.
+  // cols — цвета от частых к редким (последний — редкий осенний)
+  function leafCluster(x, y, r, R, cols, count) {
+    var paths = cols.map(function () { return ''; }), weights = [0.4, 0.3, 0.22, 0.08];
+    count = count || Math.round(r * 0.9);
+    for (var i = 0; i < count; i++) {
+      var a = R() * Math.PI * 2, d = Math.sqrt(R()) * r, lx = x + Math.cos(a) * d, ly = y + Math.sin(a) * d * 0.7;
+      var L = 4 + R() * 6, wd = L * 0.42, rot = R() * Math.PI, c = Math.cos(rot), s = Math.sin(rot);
+      var P = function (px, py) { return n(lx + px * c - py * s) + ' ' + n(ly + px * s + py * c); };
+      var q = R(), idx = 0, acc = 0;
+      for (var k = 0; k < cols.length; k++) { acc += weights[k] || 0.1; if (q <= acc) { idx = k; break; } idx = k; }
+      paths[idx] += 'M' + P(-L, 0) + 'Q' + P(0, -wd) + ' ' + P(L, 0) + 'Q' + P(0, wd) + ' ' + P(-L, 0) + 'Z';
     }
-    s += '<path d="' + ridges + '" stroke="#2a3d33" stroke-width="2.4" fill="none" opacity=".7"/>';
-    // дупло
-    s += '<ellipse cx="' + (x - 6) + '" cy="' + (base - 300) + '" rx="20" ry="34" fill="#070c0a"/><ellipse cx="' + (x - 6) + '" cy="' + (base - 300) + '" rx="24" ry="38" fill="none" stroke="#22322a" stroke-width="5"/>';
-    // мох и холодный отсвет со стороны арки
-    s += '<path d="M' + (x - 66) + ' ' + (base - 160) + 'Q' + (x - 60) + ' ' + (base - 60) + ' ' + (x - 120) + ' ' + (base + 2) + '" stroke="#1f3328" stroke-width="12" stroke-linecap="round" fill="none" opacity=".7"/>' +
-      '<path d="M' + (x + 62) + ' ' + (base - 300) + 'C' + (x + 54) + ' ' + (base - 150) + ' ' + (x + 70) + ' ' + (base - 40) + ' ' + (x + 132) + ' ' + (base + 4) + '" stroke="#7fb8d6" stroke-width="3" fill="none" opacity=".18"/>';
-    return s;
-  }
-  // грибы-трутовики на коре — тлеют бирюзовым (отдельно, чтобы мерцали)
-  function bracketFungi(x, base) {
-    var s = '';
-    [[x + 50, base - 180, 16], [x + 46, base - 160, 12], [x - 58, base - 380, 14], [x + 40, base - 470, 11]].forEach(function (f, i) {
-      s += '<path class="shroom" d="M' + f[0] + ' ' + f[1] + 'q' + (f[0] > x ? f[2] : -f[2]) + ' -4 ' + (f[0] > x ? f[2] * 1.1 : -f[2] * 1.1) + ' 4z" fill="#9fe0bd" opacity=".8" style="animation-delay:' + (-i * 1.3) + 's"/>';
-    });
-    return '<g filter="url(#fGlowS)">' + s + '</g>';
-  }
+    return paths.map(function (p, i) { return p ? '<path d="' + p + '" fill="' + cols[i] + '"/>' : ''; }).join('');
+  }
+
+  // Дерево, которое растёт прямо у арки и обнимает её: ствол слева вдавлен там, где в него упирается арка,
+  // толстая ветвь лежит поверх свода и уходит вправо и вверх. Камни арки целы.
+  // back — за аркой, front — корень, переползающий через основание левой опоры
+  function portalTree() {
+    var cx = 800, cy = 702, c = '#1d2c25', sh = '#14201a', R = seeded(2424);
+    function arcPt(r, deg) { var a = deg * Math.PI / 180; return n(cx + Math.cos(a) * r) + ' ' + n(cy + Math.sin(a) * r); }
+    var back = '';
+    // ствол: слева расширяется к корням, справа вмят дугой арки
+    var trunk = 'M600 840C650 824 640 760 642 700C646 560 628 420 642 250C650 120 636 40 640 -30L716 -30C712 60 724 160 718 300C712 420 706 520 712 600' +
+      'L' + arcPt(90, 205) + 'A90 90 0 0 0 ' + arcPt(90, 180) + 'L714 760C712 800 724 826 752 842Z';
+    back += '<path d="' + trunk + '" fill="' + c + '"/>';
+    // тень на левой стороне ствола
+    back += '<path d="M600 840C650 824 640 760 642 700C646 560 628 420 642 250C650 120 636 40 640 -30L664 -30C662 100 668 260 660 420C654 560 666 700 650 800Q640 830 600 840Z" fill="' + sh + '"/>';
+    // толстая ветвь: нижний край прижат к своду (идёт по дуге арки), верхний — неровный, как у настоящей ветви;
+    // дальше ветвь уходит вправо и вверх
+    var outer = [], ang;
+    for (ang = 214; ang <= 330; ang += 8) outer.push(arcPt(118 + Math.sin(ang * 0.21) * 6 + (R() - 0.5) * 6, ang));
+    var limb = 'M' + arcPt(91, 210) + 'A91 91 0 0 1 ' + arcPt(91, 332) + 'Q925 618 962 528Q985 474 1008 432' +
+      'L1022 444Q1002 500 978 562Q948 636 ' + outer[outer.length - 1] + outer.slice(0, -1).reverse().map(function (p) { return 'L' + p; }).join('') + 'L' + arcPt(104, 206) + 'Z';
+    back += '<path d="' + limb + '" fill="#22332a"/>';
+    // низ ветви в тени (там, где она лежит на арке), кора штрихами, сучок
+    back += '<path d="M' + arcPt(91, 214) + 'A91 91 0 0 1 ' + arcPt(91, 330) + '" stroke="' + sh + '" stroke-width="9" fill="none"/>';
+    var lb = '';
+    for (ang = 222; ang < 326; ang += 7) lb += 'M' + arcPt(100 + (R() - 0.5) * 8, ang) + 'L' + arcPt(100 + (R() - 0.5) * 8, ang + 3 + R() * 3);
+    back += '<path d="' + lb + '" stroke="#121c17" stroke-width="2" stroke-linecap="round" fill="none" opacity=".8"/>' +
+      '<ellipse cx="' + arcPt(106, 262).split(' ')[0] + '" cy="' + arcPt(106, 262).split(' ')[1] + '" rx="6" ry="4" fill="#121c17"/>';
+    // ветви наверху
+    back += branch(690, 260, 220, -150, 14, c, R) + branch(700, 180, 260, -30, 12, c, R) + branch(990, 470, 160, -70, 9, c, R) + branch(680, 420, 140, -160, 9, c, R);
+    // кора, мох, холодный отсвет со стороны арки
+    var bark = '';
+    for (var i = 0; i < 6; i++) { var bx = 652 + i * 10; bark += 'M' + bx + ' 820Q' + (bx + (i % 2 ? 6 : -6)) + ' 600 ' + (bx - 2) + ' 380T' + (bx + 3) + ' 40'; }
+    back += '<path d="' + bark + '" stroke="#0f1813" stroke-width="2" fill="none" opacity=".7"/>' +
+      '<path d="M' + arcPt(112, 236) + 'A112 112 0 0 1 ' + arcPt(112, 262) + '" stroke="#2d4a3a" stroke-width="8" stroke-linecap="round" fill="none" opacity=".75"/>' +
+      '<path d="M712 600L' + arcPt(90, 205) + 'A90 90 0 0 0 ' + arcPt(90, 180) + 'L714 760" stroke="#8cc8ee" stroke-width="3" fill="none" opacity=".35"/>' +
+      '';
+    // дупло
+    back += '<ellipse cx="676" cy="470" rx="14" ry="24" fill="#070c0a"/><ellipse cx="676" cy="470" rx="17" ry="27" fill="none" stroke="#2a3a32" stroke-width="4"/>';
+    // корни слева
+    [[520, 846, 600, 828], [560, 852, 620, 836], [470, 840, 610, 822]].forEach(function (r) {
+      back += '<path d="M' + r[2] + ' ' + (r[3] - 8) + 'Q' + ((r[0] + r[2]) / 2) + ' ' + (r[3] - 12) + ' ' + r[0] + ' ' + r[1] + 'Q' + ((r[0] + r[2]) / 2) + ' ' + (r[3] + 4) + ' ' + r[2] + ' ' + (r[3] + 6) + 'Z" fill="' + c + '"/>';
+    });
+    // листва: кроны наверху и на ветви над аркой
+    var cols = ['#1f3329', '#29412f', '#35523d', '#5a2030'];
+    [[640, 230, 70], [740, 150, 80], [600, 330, 50], [880, 420, 46], [960, 450, 58], [1010, 400, 50], [760, 60, 70], [830, 560, 34], [905, 520, 40]].forEach(function (f) {
+      back += leafCluster(f[0], f[1], f[2], R, cols);
+    });
+    // грибы-трутовики на стволе — тлеют бирюзовым
+    var fungi = '';
+    [[642, 640, -12], [646, 620, -9], [712, 380, 11], [640, 300, -10]].forEach(function (f, k) {
+      fungi += '<path class="shroom" d="M' + f[0] + ' ' + f[1] + 'q' + f[2] + ' -4 ' + n(f[2] * 1.1) + ' 4z" fill="#9fe0bd" opacity=".85" style="animation-delay:' + (-k * 1.3) + 's"/>';
+    });
+    back += '<g filter="url(#fGlowS)">' + fungi + '</g>';
+    // корень, переползающий через основание левой опоры
+    var front = '<path d="M700 842Q712 826 738 822Q756 820 768 832Q752 828 738 832Q720 838 714 846Z" fill="' + c + '"/>' +
+      '<path d="M704 840Q716 828 736 826" stroke="#2d4a3a" stroke-width="3" fill="none" opacity=".7"/>';
+    return { back: back, front: front };
+  }
 
   // Олень с огромными рогами иногда выходит из тумана у арки, смотрит и уходит
   function deer(x, y) {
@@ -656,7 +670,10 @@ window.SCENES = SCENES;
       '<path d="M790 822L812 822L836 872L766 872Z" fill="#3b5560" opacity=".55"/>' + // начало тропы у арки, в холодном свете
       '<path d="M600 826Q700 816 800 820T1000 824" stroke="#3a5048" stroke-width="3" fill="none" opacity=".5"/>' +
       undergrowth(seeded(6060), 46, 826, 866, 13, ['#22332b', '#2f4439'], function (x) { return x > 700 && x < 900; });
-    s += layer(0.06, [['', farGround + far], ['', silhouette(250, 805, 1, -8) + silhouette(1330, 790, 0.82, -31)], ['', deer(690, 824) + portal() + boulders([[700, 830, 14], [684, 837, 9], [894, 832, 16], [920, 838, 10], [862, 843, 7], [742, 845, 6]], seeded(8181), 0)]]);
+    var PT = portalTree();
+    s += layer(0.06, [['', farGround + far], ['', silhouette(250, 805, 1, -8) + silhouette(1330, 790, 0.82, -31)],
+      ['', PT.back + '<g transform="translate(1975 0) scale(-1 1)">' + deer(990, 826) + '</g>' + portal() + PT.front +
+        boulders([[686, 840, 24], [652, 845, 14], [910, 838, 26], [942, 845, 14], [870, 847, 9], [732, 848, 8]], seeded(8181), 0)]]);
 
     // туман
     var fog = '';
@@ -682,8 +699,16 @@ window.SCENES = SCENES;
       if (i % 2 === 0) midAnim += treeSigil(x + bend * 0.8, 430 + R2() * 220, i / 2, n(-R2() * 13), n(11 + R2() * 9));
     }
     var RB = seeded(4747);
-    mid += bigTree(610, 886) + boulders([[470, 892, 18], [430, 902, 10], [752, 890, 13], [780, 896, 8]], RB, 1);
-    midAnim += bracketFungi(610, 886);
+    mid += boulders([[470, 892, 18], [430, 902, 10], [752, 890, 13], [780, 896, 8]], RB, 1);
+    // листва на части средних деревьев
+    var RL = seeded(5555), midCols = ['#162820', '#1d3328', '#24402f', '#4a1726'];
+    midTrees.forEach(function (tx, k) {
+      if (k % 3 === 2) return;
+      for (var q = 0; q < 2 + Math.floor(RL() * 2); q++) {
+        var side = RL() < 0.5 ? -1 : 1;
+        mid += leafCluster(tx + side * (40 + RL() * 70), 170 + RL() * 380, 30 + RL() * 26, RL, midCols);
+      }
+    });
     mid += canopy(70, -30, 110, 28, 70, '#0f1a15', R, moonGap(160));
     midAnim += eyes(90, 470, '#C9A35A', -2, 19) + eyes(330, 700, '#8A1F3D', -9, 23) + eyes(1260, 610, '#C9A35A', -14, 21) +
       eyes(1490, 540, '#b5d6c2', -5, 27) + eyes(612, 690, '#8A1F3D', -17, 31) + eyes(1000, 720, '#C9A35A', -24, 29);
@@ -745,6 +770,8 @@ window.SCENES = SCENES;
       var vy = 175 + (x - 100) * -0.2;
       swayL += '<path d="M' + n(x) + ' ' + n(vy) + ' q' + n((R() - 0.5) * 30) + ' ' + n(60 + R() * 60) + ' ' + n((R() - 0.5) * 12) + ' ' + n(100 + R() * 130) + '" stroke="#1F352D" stroke-width="' + n(1.5 + R() * 2) + '" fill="none" opacity=".75"/>';
     }
+    var nearCols = ['#0c1711', '#12211a', '#1a2e23', '#3d1220'], RN = seeded(6767);
+    swayL += leafCluster(430, 128, 58, RN, nearCols) + leafCluster(505, 110, 44, RN, nearCols) + leafCluster(300, 440, 44, RN, nearCols) + leafCluster(380, 456, 36, RN, nearCols);
     swayL += stickWard(462, 116, 110, 1) + perchedRaven(326, 121, 1.25, false, '#8A1F3D', -5);
     swayR += branch(1505, 240, 380, -168, 14, near, R) + branch(1520, 470, 260, 172, 9, near, R);
     for (i = 0; i < 6; i++) {
@@ -752,6 +779,7 @@ window.SCENES = SCENES;
       var vy2 = 230 + (1505 - x) * -0.2;
       swayR += '<path d="M' + n(x) + ' ' + n(vy2) + ' q' + n((R() - 0.5) * 30) + ' ' + n(60 + R() * 60) + ' ' + n((R() - 0.5) * 12) + ' ' + n(90 + R() * 120) + '" stroke="#1F352D" stroke-width="' + n(1.5 + R() * 2) + '" fill="none" opacity=".75"/>';
     }
+    swayR += leafCluster(1190, 168, 54, RN, nearCols) + leafCluster(1140, 158, 40, RN, nearCols) + leafCluster(1300, 500, 42, RN, nearCols) + leafCluster(1372, 488, 34, RN, nearCols);
     swayR += boneCharm(1189, 164, 120) + perchedRaven(1319, 167, 1.2, true, '#C9A35A', -9);
     nearFront += canopy(60, -60, 25, 40, 90, '#060a08', R, moonGap(190)) + canopy(110, 15, 70, 9, 24, '#060a08', R, moonGap(175));
     for (i = 0; i < 12; i++) nearFront += fern(R() < 0.5 ? R() * 260 : W - R() * 260, 985 + R() * 20, 70 + R() * 50, '#0d1a13', R);
