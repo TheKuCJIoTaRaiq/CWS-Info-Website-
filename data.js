@@ -102,10 +102,20 @@ var MEMBERS = [
       { src: 'img/members/vlad/art-6.webp', ratio: 0.666, alt: 'Скетч: маленькое существо с шипастой головой' }
     ]
   },
-  { nick: 'TheKuCJloTa', rank: 'founders', roblox: 8360800077, mains: ['Raiquazok', 'Sarchias'],
+  { nick: 'TheKuCJloTa', rank: 'founders', roblox: 8360800077, mains: [ // объекты Кислоты; down: true — «выведен из строя»; icon пока пустой — потом вписать путь к картинке
+      { name: 'Raiquazok',          icon: '', down: true },
+      { name: 'Sarchias',           icon: '' },
+      { name: 'Dynasta',            icon: '' },
+      { name: 'Lmakosauruodon',     icon: '' },
+      { name: 'Wewuix',             icon: '' },
+      { name: 'Thryxx',             icon: '' },
+      { name: 'Danténos',           icon: '', down: true },
+      { name: 'Novus Warden',       icon: '', down: true }
+    ],
     scene: 'ultrakill', // страница в виде меню игры (scenes/ultrakill.js)
-    video: { src: 'video/kislota.mp4', eject: 86 } }, // видео по кнопке «Воспроизвести»; на 1:26 (86 с) выбрасывает на главную
-
+    music: { src: 'music/the-fire-is-gone.mp3', title: 'The Fire Is Gone — Heaven Pierce Her' }, // начинает играть после экрана загрузки, на время видео — пауза
+    video: { src: 'video/kislota.mp4', eject: 86 }}, // видео по кнопке «Воспроизвести»; на 1:26 (86 с) выбрасывает на главную
+    
   // ---- Первый состав ----
   { nick: 'DasMotheus', name: 'Макс', rank: 'first', roblox: 4777103475,
     colors: ['#365244', '#C9A35A'],

@@ -345,6 +345,7 @@ function setMusicBlockedUI(blocked) {
 
 function startMusic() {
   if (!currentMusic) return;
+  if (document.documentElement.classList.contains('ukm-playing')) return; // пока идёт видео на весь экран, музыка молчит
   player.volume = volume();
   var p = player.play();
   if (p && typeof p.then === 'function') {
@@ -556,7 +557,8 @@ function route() {
     document.title = m.nick + ' · ' + CLAN;
     setScene(m.scene);
     if (m.scene && SCENES[m.scene].decorate) SCENES[m.scene].decorate(app, m);
-    setMusic(m.music);
+    // сцена с holdMusic сама включает музыку (например, после экрана загрузки)
+    setMusic(m.scene && SCENES[m.scene].holdMusic ? null : m.music);
     vidRoute(m);
   } else {
     setScene('');
