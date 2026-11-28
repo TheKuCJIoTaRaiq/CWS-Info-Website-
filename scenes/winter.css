@@ -124,6 +124,23 @@
   .winter *, .winter *::before { animation: none !important; }
 }
 
+/* снегири на ветках подпрыгивают и вертятся */
+.winter .w-finch { transform-box: fill-box; animation: wFinch 7s ease-in-out infinite; }
+@keyframes wFinch {
+  0%, 70%, 100% { translate: 0 0; rotate: 0deg; }
+  74% { translate: 0 -5px; rotate: -6deg; }
+  78% { translate: 0 0; rotate: 0deg; }
+  86% { rotate: 8deg; }
+  92% { rotate: 0deg; }
+}
+.winter.lite .w-finch { animation: none; }
+
+/* 8 сентября сияние розовое */
+.winter.special #wAur stop:nth-child(2) { stop-color: #ff9ccf; }
+.winter.special #wAur stop:nth-child(3) { stop-color: #ffd36b; }
+.winter.special #wAur stop:nth-child(4) { stop-color: #c77dff; }
+.winter.special #wAur stop:nth-child(5) { stop-color: #c77dff; }
+
 /* ---------- фонари в лесу: свет зависит от погоды (--lamp), нажатие гасит и зажигает ---------- */
 .winter .w-lamp { pointer-events: auto; cursor: pointer; }
 .winter .w-lamp .halo { opacity: var(--lamp); transform-box: fill-box; transform-origin: center; animation: wLampFlicker 3.4s ease-in-out infinite; transition: opacity .6s ease; }

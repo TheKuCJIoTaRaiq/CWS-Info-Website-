@@ -1484,6 +1484,8 @@ window.SCENES = SCENES;
       var place = function () { c.style.top = (emblem.offsetTop + emblem.offsetHeight / 2 - 135) + 'px'; };
       place();
       setTimeout(place, 600); // после анимации появления
+      // ворон DasMotheus сидит на аватарке, к нему прилетает сова Розы (scenes/birds.js)
+      if (window.CWSBirds) CWSBirds.mount({ anchor: emblem, host: 'raven' });
     },
 
     unmount: function () {
@@ -1495,6 +1497,7 @@ window.SCENES = SCENES;
       var rw = document.querySelector('.forest-reward'); if (rw) rw.remove();
       if (st.disarmSound) st.disarmSound();
       if (window.ForestSound) ForestSound.stop();
+      if (window.CWSBirds) CWSBirds.unmount();
       st.stage.classList.remove('bloodmoon');
       clearTimeout(st.flareT);
       window.removeEventListener('resize', st.onResize);
