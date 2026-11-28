@@ -328,6 +328,8 @@ window.SCENES = SCENES;
       '<radialGradient id="fFogV"><stop offset="0" stop-color="#7d55a8" stop-opacity=".22"/><stop offset="1" stop-color="#563478" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="fVignette" cx=".5" cy=".45" r=".78"><stop offset=".5" stop-color="#0F1714" stop-opacity="0"/><stop offset="1" stop-color="#040706" stop-opacity=".92"/></radialGradient>' +
       '<linearGradient id="fCrystal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b993e6"/><stop offset=".5" stop-color="#6b3f96"/><stop offset="1" stop-color="#2a1640"/></linearGradient>' +
+      '<linearGradient id="fGroundFar" gradientUnits="userSpaceOnUse" x1="0" y1="805" x2="0" y2="920"><stop offset="0" stop-color="#2b3d35"/><stop offset=".5" stop-color="#1b2a23"/><stop offset="1" stop-color="#142019"/></linearGradient>' +
+      '<linearGradient id="fGroundMid" gradientUnits="userSpaceOnUse" x1="0" y1="870" x2="0" y2="960"><stop offset="0" stop-color="#1a2822"/><stop offset="1" stop-color="#101b16"/></linearGradient>' +
       '<radialGradient id="pGlow"><stop offset="0" stop-color="#bfe6ff" stop-opacity=".5"/><stop offset=".35" stop-color="#8cc8ee" stop-opacity=".18"/><stop offset="1" stop-color="#8cc8ee" stop-opacity="0"/></radialGradient>' +
       '<linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050c16"/><stop offset=".6" stop-color="#0f2b33"/><stop offset="1" stop-color="#1d4648"/></linearGradient>' +
       '<linearGradient id="wAurP" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8dffb8" stop-opacity="0"/><stop offset=".15" stop-color="#8dffb8" stop-opacity=".9"/><stop offset=".55" stop-color="#d9f56b" stop-opacity=".45"/><stop offset="1" stop-color="#7a6cff" stop-opacity="0"/></linearGradient>' +
@@ -501,7 +503,11 @@ window.SCENES = SCENES;
       far += trunk(x, 800 + R() * 40, -20, w, (R() - 0.5) * 22, '#1f332a');
     }
     far += canopy(30, -30, 110, 40, 95, '#18281f', R, moonGap(150)) + '</g>';
-    s += layer(0.06, [['', far], ['', silhouette(250, 805, 1, -8) + silhouette(1330, 790, 0.82, -31)], ['', deer(690, 824) + portal()]]);
+    // земля дальнего плана: арка и дальние деревья стоят на ней, при прокрутке под ними не открывается пустота
+    var farGround = '<path d="M-40 2300L-40 830Q220 812 430 826T840 818T1250 828T1640 818L1640 2300Z" fill="url(#fGroundFar)"/>' +
+      '<path d="M790 822L812 822L836 872L766 872Z" fill="#3b5560" opacity=".55"/>' + // начало тропы у арки, в холодном свете
+      '<path d="M600 826Q700 816 800 820T1000 824" stroke="#3a5048" stroke-width="3" fill="none" opacity=".5"/>';
+    s += layer(0.06, [['', farGround + far], ['', silhouette(250, 805, 1, -8) + silhouette(1330, 790, 0.82, -31)], ['', deer(690, 824) + portal()]]);
 
     // туман
     var fog = '';
@@ -538,6 +544,8 @@ window.SCENES = SCENES;
     mid += branch(bx2 - 8, 300, 160, -170, 6, midCol, R2);
     midAnim += perchedRaven(bx2 - 86, 278, 0.75, true, '#8A1F3D', -7) + stickWard(640, 40, 230, 0.8);
     midAnim += runeStone(1440, 880, R) + perchedRaven(1432, 702, 0.9, true, '#C9A35A', -11);
+    // земля среднего плана — тоже уходит вниз
+    mid = '<path d="M-40 2300L-40 884Q300 870 620 884T1100 878T1640 884L1640 2300Z" fill="url(#fGroundMid)"/>' + mid;
     s += layer(0.13, [['', mid], ['', midAnim]]);
 
     var fog2 = '';
