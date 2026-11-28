@@ -261,6 +261,19 @@ a { color: inherit; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+/* На страницах со сценой пустые прозрачные места страницы пропускают нажатия к самой сцене
+   (арка, фонари, звери, снеговик), а кнопки, ник, аватарка и блоки работают как обычно */
+.scene-forest .wrap, .scene-forest .card-layout, .scene-forest .card-main, .scene-forest .topbar, .scene-forest .pager,
+.scene-forest .hero, .scene-forest .hero-text, .scene-forest .pills, .scene-forest .sections, .scene-forest .rail,
+.scene-winter .wrap, .scene-winter .card-layout, .scene-winter .card-main, .scene-winter .topbar, .scene-winter .pager,
+.scene-winter .hero, .scene-winter .hero-text, .scene-winter .pills, .scene-winter .sections, .scene-winter .rail { pointer-events: none; }
+.scene-forest .panel, .scene-forest .frame, .scene-forest .back, .scene-forest .pager a, .scene-forest .profile-link, .scene-forest .pill,
+.scene-forest .emblem, .scene-forest .hero h1, .scene-forest .hero .real, .scene-forest .eyebrow, .scene-forest .warn,
+.scene-winter .panel, .scene-winter .frame, .scene-winter .back, .scene-winter .pager a, .scene-winter .profile-link, .scene-winter .pill,
+.scene-winter .emblem, .scene-winter .hero h1, .scene-winter .hero .real, .scene-winter .eyebrow, .scene-winter .warn { pointer-events: auto; }
+/* в режиме «Смотреть лес» спрятанные блоки нажатия не ловят */
+.stage.view-scene .topbar *, .stage.view-scene .sections *, .stage.view-scene .rail * { pointer-events: none !important; }
+
 /* Режим «Смотреть лес» (кнопка есть у сцен): блоки уезжают вниз, остаются аватарка с ником и сцена */
 .stage .topbar, .stage .sections, .stage .rail { transition: transform .8s cubic-bezier(.5, 0, .3, 1), opacity .6s ease; }
 .stage.view-scene .topbar { opacity: 0; pointer-events: none; transform: translateY(-24px); }
