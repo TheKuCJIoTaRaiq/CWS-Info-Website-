@@ -393,24 +393,24 @@ window.SCENES = SCENES;
     return '<g class="portal egg" data-egg="portal">' + s + '</g>';
   }
 
-  // Булыжник: неровный, сверху светлее и во мху. tone: 0 — вдали (в дымке), 1 — ближе (темнее)
-  function boulder(x, y, r, R, tone) {
+  // Булыжник: неровный, сверху светлее и во мху. tone: 0 — вдали (в дымке), 1 — ближе (темнее)
+  function boulder(x, y, r, R, tone) {
     var pts = [], k = 7 + Math.floor(R() * 3),
-      base = tone === 2 ? ['#34433c', '#46584f', '#3e6a52'] : tone ? ['#1c2621', '#29352f', '#2d4a3a'] : ['#2a3832', '#34443d', '#3a5a4a'];
-    for (var i = 0; i < k; i++) {
-      var a = Math.PI + (i / (k - 1)) * Math.PI, rr = r * (0.8 + R() * 0.35);
-      pts.push([x + Math.cos(a) * rr * (1.2 + R() * 0.2), y + Math.sin(a) * rr * (0.75 + R() * 0.2)]);
-    }
-    var d = 'M' + n(x - r * 1.25) + ' ' + n(y + 2) + pts.map(function (p) { return 'L' + n(p[0]) + ' ' + n(p[1]); }).join('') + 'L' + n(x + r * 1.25) + ' ' + n(y + 2) + 'Z';
-    var top = 'M' + n(pts[1][0]) + ' ' + n(pts[1][1] + 2) + pts.slice(2, k - 2).map(function (p) { return 'L' + n(p[0]) + ' ' + n(p[1] + 2); }).join('') + 'L' + n(pts[k - 2][0]) + ' ' + n(pts[k - 2][1] + 2) + 'L' + n(x + r * 0.2) + ' ' + n(y - r * 0.25) + 'Z';
-    var s = '<path d="' + d + '" fill="' + base[0] + '"/><path d="' + top + '" fill="' + base[1] + '"/>';
-    if (R() < 0.6) s += '<path d="M' + n(pts[2][0]) + ' ' + n(pts[2][1] + 1) + 'Q' + n(x) + ' ' + n(y - r * 1.05) + ' ' + n(pts[k - 3][0]) + ' ' + n(pts[k - 3][1] + 1) + '" stroke="' + base[2] + '" stroke-width="' + n(Math.max(2, r * 0.22)) + '" stroke-linecap="round" fill="none"/>';
-    return s;
-  }
-  function boulders(list, R, tone) {
-    return list.map(function (b) { return boulder(b[0], b[1], b[2], R, tone); }).join('');
-  }
-
+      base = tone === 2 ? ['#34433c', '#46584f', '#3e6a52'] : tone ? ['#1c2621', '#29352f', '#2d4a3a'] : ['#2a3832', '#34443d', '#3a5a4a'];
+    for (var i = 0; i < k; i++) {
+      var a = Math.PI + (i / (k - 1)) * Math.PI, rr = r * (0.8 + R() * 0.35);
+      pts.push([x + Math.cos(a) * rr * (1.2 + R() * 0.2), y + Math.sin(a) * rr * (0.75 + R() * 0.2)]);
+    }
+    var d = 'M' + n(x - r * 1.25) + ' ' + n(y + 2) + pts.map(function (p) { return 'L' + n(p[0]) + ' ' + n(p[1]); }).join('') + 'L' + n(x + r * 1.25) + ' ' + n(y + 2) + 'Z';
+    var top = 'M' + n(pts[1][0]) + ' ' + n(pts[1][1] + 2) + pts.slice(2, k - 2).map(function (p) { return 'L' + n(p[0]) + ' ' + n(p[1] + 2); }).join('') + 'L' + n(pts[k - 2][0]) + ' ' + n(pts[k - 2][1] + 2) + 'L' + n(x + r * 0.2) + ' ' + n(y - r * 0.25) + 'Z';
+    var s = '<path d="' + d + '" fill="' + base[0] + '"/><path d="' + top + '" fill="' + base[1] + '"/>';
+    if (R() < 0.6) s += '<path d="M' + n(pts[2][0]) + ' ' + n(pts[2][1] + 1) + 'Q' + n(x) + ' ' + n(y - r * 1.05) + ' ' + n(pts[k - 3][0]) + ' ' + n(pts[k - 3][1] + 1) + '" stroke="' + base[2] + '" stroke-width="' + n(Math.max(2, r * 0.22)) + '" stroke-linecap="round" fill="none"/>';
+    return s;
+  }
+  function boulders(list, R, tone) {
+    return list.map(function (b) { return boulder(b[0], b[1], b[2], R, tone); }).join('');
+  }
+
   // Гроздь листвы: много листочков-лодочек; цвета склеены по одному пути на цвет, чтобы было дёшево.
   // cols — цвета от частых к редким (последний — редкий осенний)
   function leafCluster(x, y, r, R, cols, count) {
@@ -508,13 +508,22 @@ window.SCENES = SCENES;
         '<path d="M' + (sd * 50) + ' -108l' + (sd * -8) + ' 40M' + (sd * 50) + ' -108l' + (sd * -2) + ' 44M' + (sd * 50) + ' -108l' + (sd * 5) + ' 42M' + (sd * 50) + ' -108l' + (sd * 10) + ' 34" stroke="' + b + '" stroke-width="2.6" stroke-linecap="round"/></g>';
     }
     s += arm(-1, 'arm-l') + arm(1, 'arm-r');
-    // поднятая рука: тварь вытягивает её к середине экрана и указывает длинным пальцем на смотрящего
-    s += '<g class="arm-point"><path d="M-36 -246Q-74 -262 -112 -258" stroke="' + b + '" stroke-width="7" stroke-linecap="round" fill="none"/>' +
-      '<ellipse cx="-116" cy="-258" rx="9" ry="7" fill="' + b + '"/>' +
-      '<path d="M-118 -252q-6 4 -2 8M-112 -251q-4 5 1 8M-106 -253q-2 5 3 7" stroke="' + b + '" stroke-width="3" stroke-linecap="round" fill="none"/>' +
-      '<path d="M-122 -261L-164 -266" stroke="' + b + '" stroke-width="3.4" stroke-linecap="round"/>' +
-      '<path d="M-120 -264q-6 -6 -2 -11" stroke="' + b + '" stroke-width="3" stroke-linecap="round" fill="none"/>' +
-      '<path d="M-36 -248Q-74 -264 -112 -260M-122 -263L-164 -268" stroke="#5a1a20" stroke-width="1.2" fill="none" opacity=".7"/></g>';
+    // рука, указывающая прямо на зрителя: предплечье идёт вперёд и расширяется к нам (перспектива),
+    // костлявый кулак, указательный палец смотрит в экран и чуть вниз — видно ноготь и складки суставов
+    var bone = '#9a9282', boneD = '#5e574c', nail = '#ddd5c4';
+    s += '<g class="arm-point">' +
+      '<path d="M30 -250L40 -244L26 -228L6 -232Z" fill="' + b + '"/>' +
+      '<path d="M26 -228L6 -232" stroke="#1f1416" stroke-width="2"/>' +
+      // кулак: костяшки согнутых пальцев справа, большой палец слева
+      '<path d="M2 -236Q-2 -222 6 -212L24 -210Q32 -218 30 -230L24 -236Z" fill="' + bone + '"/>' +
+      '<path d="M20 -234q5 2 4 7M26 -232q4 3 2 8M24 -224q4 2 3 6" stroke="' + boneD + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
+      '<path d="M2 -234q-6 4 -4 12q2 4 6 3" fill="' + bone + '" stroke="' + boneD + '" stroke-width="1.2"/>' +
+      // указательный палец к зрителю: короткий и толстый из-за перспективы, на конце ноготь
+      '<path d="M7 -226Q4 -212 8 -202Q13 -197 18 -202Q21 -212 17 -226Z" fill="' + bone + '" stroke="' + boneD + '" stroke-width="1.2"/>' +
+      '<path d="M8 -218q5 2 9 0M8.5 -211q4 2 8 0" stroke="' + boneD + '" stroke-width="1.1" fill="none"/>' +
+      '<ellipse cx="13" cy="-202.5" rx="4" ry="3" fill="' + nail + '"/>' +
+      '<path d="M4 -238Q16 -242 28 -236" stroke="#1f1416" stroke-width="2.4" fill="none" opacity=".7"/>' + // тень от рукава/запястья
+      '</g>';
     // череп с рогами
     s += '<g class="c-head">' +
       '<path d="M-12 -304Q-30 -340 -26 -382M-22 -350L-46 -362M-26 -372L-40 -398M-27 -330L-52 -332M12 -304Q30 -340 26 -382M22 -350L46 -362M26 -372L40 -398M27 -330L52 -332" stroke="#1b1612" stroke-width="4" stroke-linecap="round" fill="none"/>' +
@@ -544,10 +553,10 @@ window.SCENES = SCENES;
 
   // Веки на весь экран (canvas поверх страницы). keys — [секунда, насколько открыты 0..1]
   function eyelids(keys, onDone) {
-    var c = document.createElement('canvas'), g = c.getContext('2d'), stage = document.getElementById('stage');
+    var c = document.createElement('canvas'), g = c.getContext('2d');
     c.className = 'wrath-lids';
     document.body.appendChild(c);
-    var d = Math.min(window.devicePixelRatio || 1, 2), w, h, veins = [], lashes = [], t0 = performance.now(), raf, R = seeded(3131);
+    var d = 1, w, h, veins = [], lashes = [], t0 = performance.now(), raf, R = seeded(3131); // веки мягкие — высокая чёткость им не нужна
     function size() {
       w = window.innerWidth; h = window.innerHeight;
       c.width = Math.round(w * d); c.height = Math.round(h * d); g.setTransform(d, 0, 0, d, 0, 0);
@@ -604,23 +613,24 @@ window.SCENES = SCENES;
           for (x = -10; x <= w + 10; x += 12) { var y = edge(x, o, sgn); if (x === -10) g.moveTo(x, y); else g.lineTo(x, y); }
           g.stroke();
           // ресницы вблизи — не в фокусе: мягкие, полупрозрачные, свисают в щель
-          g.save();
-          g.filter = 'blur(2.5px)';
-          g.strokeStyle = 'rgba(8,3,3,.75)'; g.lineCap = 'round';
-          lashes.forEach(function (L) {
-            var ey = edge(L.x, o, sgn), len = L.len * (sgn < 0 ? 1 : 0.55) * (0.6 + 0.4 * o);
-            g.lineWidth = L.wd * (sgn < 0 ? 1.3 : 1);
+          g.lineCap = 'round';
+          [[3.2, 'rgba(8,3,3,.28)'], [1, 'rgba(8,3,3,.7)']].forEach(function (pass) { // мягкая «тень» и сама ресница
+            g.strokeStyle = pass[1];
             g.beginPath();
-            g.moveTo(L.x, ey);
-            g.quadraticCurveTo(L.x + L.bend * 0.4, ey - sgn * len * 0.6, L.x + L.bend, ey - sgn * len);
+            lashes.forEach(function (L) {
+              var ey = edge(L.x, o, sgn), len = L.len * (sgn < 0 ? 1 : 0.55) * (0.6 + 0.4 * o);
+              g.moveTo(L.x, ey);
+              g.quadraticCurveTo(L.x + L.bend * 0.4, ey - sgn * len * 0.6, L.x + L.bend, ey - sgn * len);
+            });
+            g.lineWidth = pass[0] * (sgn < 0 ? 1.6 : 1.1);
             g.stroke();
           });
-          g.restore();
         });
       }
       if (o <= 0.01) { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); } // сомкнулись — полная темнота
-      // за веками всё плывёт и бледнеет
-      if (stage) stage.style.filter = o > 0.98 ? '' : 'blur(' + ((1 - o) * 5).toFixed(1) + 'px) saturate(' + (0.35 + 0.65 * o).toFixed(2) + ')';
+      // за веками всё тускнеет: сероватая дымка поверх, чем сильнее закрыты глаза — тем гуще
+      // (без фильтров на всю страницу — они очень тяжёлые)
+      if (o < 0.995) { g.globalCompositeOperation = 'destination-over'; g.fillStyle = 'rgba(14,10,12,' + ((1 - o) * 0.55).toFixed(3) + ')'; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over'; }
     }
     function loop(now) {
       var sec = (now - t0) / 1000;
@@ -632,7 +642,7 @@ window.SCENES = SCENES;
     window.addEventListener('resize', size);
     return {
       el: c,
-      stop: function () { cancelAnimationFrame(raf); window.removeEventListener('resize', size); c.remove(); if (stage) stage.style.filter = ''; }
+      stop: function () { cancelAnimationFrame(raf); window.removeEventListener('resize', size); c.remove(); }
     };
   }
 

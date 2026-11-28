@@ -113,10 +113,11 @@
 .forest.wrath .c-eye { opacity: 1; }
 .forest .c-head { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 1.2s ease; }
 .forest.wrath .c-head { transform: rotate(-6deg); }
-.forest .arm-point { opacity: 0; transform-box: fill-box; transform-origin: 100% 40%; transform: rotate(-70deg); transition: opacity .5s ease, transform 1.8s cubic-bezier(.3, 1.2, .4, 1); }
-.forest.point .arm-point { opacity: 1; transform: none; }
-.forest .arm-l { transition: opacity .4s ease; }
-.forest.point .arm-l { opacity: 0; }
+/* рука к зрителю: поднимается от бедра и растёт — кисть будто приближается к экрану */
+.forest .arm-point { opacity: 0; transform-box: fill-box; transform-origin: 80% 10%; transform: translate(10px, 50px) scale(.45); transition: opacity .6s ease, transform 2.2s cubic-bezier(.25, .9, .3, 1); }
+.forest.point .arm-point { opacity: 1; transform: scale(1.4); }
+.forest .arm-r { transition: opacity .5s ease; }
+.forest.point .arm-r { opacity: 0; }
 .forest .c-step { opacity: 0; }
 .forest.step2 .c2 { opacity: 1; }
 .forest.step3 .c2 { opacity: 0; }
