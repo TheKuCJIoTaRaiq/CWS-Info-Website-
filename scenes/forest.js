@@ -328,11 +328,123 @@ window.SCENES = SCENES;
       '<radialGradient id="fFogV"><stop offset="0" stop-color="#7d55a8" stop-opacity=".22"/><stop offset="1" stop-color="#563478" stop-opacity="0"/></radialGradient>' +
       '<radialGradient id="fVignette" cx=".5" cy=".45" r=".78"><stop offset=".5" stop-color="#0F1714" stop-opacity="0"/><stop offset="1" stop-color="#040706" stop-opacity=".92"/></radialGradient>' +
       '<linearGradient id="fCrystal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b993e6"/><stop offset=".5" stop-color="#6b3f96"/><stop offset="1" stop-color="#2a1640"/></linearGradient>' +
+      '<radialGradient id="pGlow"><stop offset="0" stop-color="#bfe6ff" stop-opacity=".5"/><stop offset=".35" stop-color="#8cc8ee" stop-opacity=".18"/><stop offset="1" stop-color="#8cc8ee" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="pSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050c16"/><stop offset=".6" stop-color="#0f2b33"/><stop offset="1" stop-color="#1d4648"/></linearGradient>' +
+      '<linearGradient id="wAurP" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#8dffb8" stop-opacity="0"/><stop offset=".15" stop-color="#8dffb8" stop-opacity=".9"/><stop offset=".55" stop-color="#d9f56b" stop-opacity=".45"/><stop offset="1" stop-color="#7a6cff" stop-opacity="0"/></linearGradient>' +
+      '<linearGradient id="pPath" gradientUnits="userSpaceOnUse" x1="0" y1="850" x2="0" y2="1010"><stop offset="0" stop-color="#2f4650"/><stop offset=".35" stop-color="#1d2b25"/><stop offset="1" stop-color="#16221c"/></linearGradient>' +
+      '<clipPath id="pClip"><path d="M748 822V702A52 52 0 0 1 852 702V822Z"/></clipPath>' +
       '<mask id="fMoonMask"><circle r="36" fill="#fff"/><circle cx="15" cy="-9" r="31" fill="#000"/></mask>' +
       '<filter id="fBlur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.4"/></filter>' +
       '<filter id="fGlowS" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
       '<filter id="fGlowL" x="-150%" y="-150%" width="400%" height="400%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>' +
       '</defs>';
+  }
+
+  /* ---------- центр: тропа, каменный круг, арка в зимний лес ---------- */
+
+  // Руины арки вдалеке. Внутри — другой мир: снег, ёлки и северное сияние зимнего леса Розы.
+  // Холодный свет из арки ложится на камни и землю. Нажми на арку — откроется её страница.
+  function portal() {
+    var x = 800, base = 822, s = '';
+    s += '<circle class="pglow" cx="' + x + '" cy="742" r="190" fill="url(#pGlow)"/>';
+    s += '<ellipse class="pglow" cx="' + x + '" cy="' + (base + 6) + '" rx="150" ry="20" fill="url(#pGlow)"/>';
+    // что видно сквозь арку
+    var inner = '<rect x="730" y="630" width="140" height="200" fill="url(#pSky)"/>';
+    for (var i = 0; i < 22; i++) {
+      var ax = 735 + i * 6, ah = 40 + Math.abs(Math.sin(i * 0.7)) * 40;
+      inner += '<rect class="pa" x="' + ax + '" y="' + (690 - ah * 0.4) + '" width="5" height="' + n(ah) + '" fill="url(#wAurP)" style="animation-delay:' + n(-i * 0.37) + 's"/>';
+    }
+    inner += '<path d="M730 790Q770 774 800 784T870 778V830H730Z" fill="#cfe6f2"/><path d="M730 804Q780 792 820 802T870 798V830H730Z" fill="#e8f4fa"/>';
+    [[752, 790, 26], [776, 786, 18], [838, 788, 30], [858, 792, 16]].forEach(function (f) {
+      inner += '<path d="M' + f[0] + ' ' + (f[1] - f[2]) + 'L' + (f[0] - f[2] * 0.32) + ' ' + f[1] + 'H' + (f[0] + f[2] * 0.32) + 'Z" fill="#1d3a48"/>' +
+        '<path d="M' + f[0] + ' ' + (f[1] - f[2]) + 'L' + (f[0] - f[2] * 0.16) + ' ' + (f[1] - f[2] * 0.55) + 'H' + (f[0] + f[2] * 0.1) + 'Z" fill="#e8f4fa"/>';
+    });
+    for (i = 0; i < 16; i++) inner += '<circle class="psnow" cx="' + (734 + (i * 37) % 134) + '" cy="640" r="' + (0.9 + (i % 3) * 0.5) + '" fill="#fff" style="animation-delay:' + n(-i * 0.55) + 's;animation-duration:' + n(5 + (i % 4)) + 's"/>';
+    s += '<g clip-path="url(#pClip)">' + inner + '</g>';
+    // снег, просочившийся наружу, и следы ворона и совы рядом
+    s += '<ellipse cx="' + x + '" cy="' + (base + 2) + '" rx="74" ry="9" fill="#cfe6f2" opacity=".8"/>' +
+      '<ellipse cx="' + (x + 14) + '" cy="' + (base + 10) + '" rx="46" ry="6" fill="#cfe6f2" opacity=".55"/>';
+    var tracks = '';
+    for (i = 0; i < 4; i++) {
+      var ty = base - 2 + i * 4, rx = x - 22 - i * 5, owx = x + 10 + i * 7;
+      tracks += 'M' + rx + ' ' + ty + 'l-3 -3M' + rx + ' ' + ty + 'v-4M' + rx + ' ' + ty + 'l3 -3M' + rx + ' ' + ty + 'v2';               // ворон
+      tracks += 'M' + owx + ' ' + ty + 'l-2 -3M' + owx + ' ' + ty + 'l2 -3M' + owx + ' ' + ty + 'l-2 3M' + owx + ' ' + ty + 'l2 3';     // сова
+    }
+    s += '<path d="' + tracks + '" stroke="#5f7a88" stroke-width="1.1" stroke-linecap="round" fill="none"/>';
+    // камни арки: левая опора целая, правая обломана, свод обрушен справа
+    var stones = '';
+    for (i = 0; i < 6; i++) stones += '<rect x="722" y="' + (802 - i * 20) + '" width="' + (24 + (i % 2) * 4) + '" height="19" rx="3"/>';
+    for (i = 0; i < 3; i++) stones += '<rect x="' + (852 - (i % 2) * 2) + '" y="' + (802 - i * 20) + '" width="26" height="19" rx="3"/>';
+    stones += '<path d="M852 742l8-9l6 6l6-8l6 11z"/>';
+    for (var a = 180; a <= 300; a += 24) {
+      var r0 = 55, r1 = 80, a0 = (a - 11) * Math.PI / 180, a1 = (a + 11) * Math.PI / 180, cy = 702;
+      stones += '<path d="M' + n(x + Math.cos(a0) * r0) + ' ' + n(cy + Math.sin(a0) * r0) + 'L' + n(x + Math.cos(a0) * r1) + ' ' + n(cy + Math.sin(a0) * r1) +
+        'L' + n(x + Math.cos(a1) * r1) + ' ' + n(cy + Math.sin(a1) * r1) + 'L' + n(x + Math.cos(a1) * r0) + ' ' + n(cy + Math.sin(a1) * r0) + 'Z"/>';
+    }
+    stones += '<path d="M884 812l30 -2l4 12l-36 2z"/>'; // упавший камень
+    s += '<g fill="#232d29" stroke="#0c120f" stroke-width="1.2">' + stones + '</g>';
+    // холодный отсвет на внутренних краях
+    s += '<path d="M748 822V705A52 52 0 0 1 822 656M852 822V746" stroke="#9fd2ee" stroke-width="2.4" fill="none" opacity=".55"/>' +
+      '<path d="M724 700q8 -4 18 2M726 760q6 -3 14 1M858 790q8 -3 16 1" stroke="#2d4a3a" stroke-width="5" stroke-linecap="round" fill="none"/>'; // мох
+    // невидимая область нажатия
+    s += '<path d="M716 826V700A84 84 0 0 1 884 700V826Z" fill="transparent"/>';
+    return '<g class="portal egg" data-egg="portal">' + s + '</g>';
+  }
+
+  // Олень с огромными рогами иногда выходит из тумана у арки, смотрит и уходит
+  function deer(x, y) {
+    var s = '<g class="deer" transform="translate(' + x + ' ' + y + ')">' +
+      '<path d="M-26 -38Q-30 -50 -14 -54H18Q30 -54 30 -42L32 -36Q30 -30 22 -30H-20Q-28 -30 -26 -38Z" fill="#0b120f"/>' +
+      '<path d="M18 -50L28 -76L40 -78L36 -66L26 -46Z" fill="#0b120f"/>' +
+      '<path d="M28 -78l14 4l-4 4l-12 -2z" fill="#0b120f"/>' +
+      '<path d="M-20 -32v32M-12 -32v32M14 -32v32M22 -32v32" stroke="#0b120f" stroke-width="3.2" stroke-linecap="round"/>' +
+      '<path d="M32 -80Q22 -96 12 -100M24 -91L18 -104M28 -84Q40 -100 50 -104M40 -95L44 -108M46 -101L56 -108M18 -97L8 -106" stroke="#0b120f" stroke-width="2.6" stroke-linecap="round" fill="none"/>' +
+      '<path d="M30 -54Q34 -44 30 -36M38 -76L36 -66" stroke="#9fd2ee" stroke-width="1.4" fill="none" opacity=".7"/>' +
+      '</g>';
+    return s;
+  }
+
+  // Тропа: петляет от нижнего края вглубь, к каменному кругу и арке; ближе к арке на ней холодный свет
+  function trail() {
+    var L = [[740, 1400], [748, 1000], [745, 960], [715, 920], [772, 890], [775, 868], [790, 852]];
+    var Rr = [[1060, 1400], [1052, 1000], [975, 960], [865, 920], [868, 890], [835, 868], [810, 852]];
+    var d = 'M' + L[0][0] + ' ' + L[0][1];
+    for (var i = 1; i < L.length; i++) d += 'L' + L[i][0] + ' ' + L[i][1];
+    for (i = Rr.length - 1; i >= 0; i--) d += 'L' + Rr[i][0] + ' ' + Rr[i][1];
+    var s = '<path d="' + d + 'Z" fill="url(#pPath)"/>';
+    s += '<path d="M900 1000Q860 960 800 924T820 870" stroke="#2a3a32" stroke-width="10" stroke-linecap="round" fill="none" opacity=".45"/>';
+    [[790, 985, 7], [960, 990, 5], [770, 940, 4], [905, 950, 6], [820, 905, 3], [760, 910, 4]].forEach(function (p) {
+      s += '<ellipse cx="' + p[0] + '" cy="' + p[1] + '" rx="' + p[2] * 1.6 + '" ry="' + p[2] + '" fill="#26332c"/>';
+    });
+    return s;
+  }
+
+  // Каменный круг: старые камни во мху, на них тлеют знаки; один повален, на нём сидит ворон;
+  // у правого камня — кости и ржавый клинок
+  function stoneCircle(R) {
+    var cx = 800, cy = 905, s = '';
+    var STONES = [[200, 62, 30], [240, 70, 34], [300, 72, 32], [340, 64, 30], [160, 100, 44], [20, 104, 46]];
+    STONES.sort(function (a, b) { return Math.sin(a[0] * Math.PI / 180) - Math.sin(b[0] * Math.PI / 180); }); // дальние раньше
+    STONES.forEach(function (st0, k) {
+      var a = st0[0] * Math.PI / 180, x = cx + Math.cos(a) * 250, y = cy + Math.sin(a) * 50, h = st0[1], w = st0[2], tilt = (R() - 0.5) * 8;
+      s += '<g transform="translate(' + n(x) + ' ' + n(y) + ') rotate(' + n(tilt) + ')">' +
+        '<path d="M' + n(-w / 2) + ' 4L' + n(-w * 0.46) + ' ' + n(-h * 0.7) + 'Q' + n(-w * 0.34) + ' ' + n(-h) + ' ' + n(w * 0.05) + ' ' + n(-h * 1.02) + 'Q' + n(w * 0.42) + ' ' + n(-h * 0.92) + ' ' + n(w * 0.48) + ' ' + n(-h * 0.6) + 'L' + n(w / 2) + ' 4Z" fill="#1b2420"/>' +
+        '<path d="M' + n(-w / 2) + ' 4L' + n(-w * 0.46) + ' ' + n(-h * 0.7) + 'Q' + n(-w * 0.34) + ' ' + n(-h) + ' ' + n(w * 0.05) + ' ' + n(-h * 1.02) + 'L' + n(-w * 0.1) + ' ' + n(-h * 0.7) + 'L' + n(-w * 0.2) + ' 4Z" fill="#26322c"/>' +
+        '<path d="M' + n(-w * 0.4) + ' ' + n(-h * 0.86) + 'Q' + n(-w * 0.1) + ' ' + n(-h * 1.04) + ' ' + n(w * 0.3) + ' ' + n(-h * 0.92) + '" stroke="#2d4a3a" stroke-width="5" stroke-linecap="round" fill="none"/>' +
+        '<path class="mrune" d="' + RUNEP[(k * 5 + 3) % RUNEP.length] + '" transform="translate(0 ' + n(-h * 0.5) + ') scale(' + n(w / 34) + ')" stroke="' + (k % 2 ? '#C9A35A' : '#c22a45') + '" stroke-width="2" fill="none" stroke-linecap="round" filter="url(#fGlowS)" style="animation-delay:' + n(-k * 1.7) + 's"/>' +
+        '</g>';
+    });
+    // поваленный камень и ворон на нём
+    s += '<path d="M556 940L572 914L650 906L668 926L650 944Z" fill="#1b2420"/><path d="M572 914L650 906L660 916L580 924Z" fill="#26322c"/>' +
+      '<path d="M584 914q30 -8 60 -6" stroke="#2d4a3a" stroke-width="4" stroke-linecap="round" fill="none"/>';
+    s += perchedRaven(618, 910, 0.8, false, '#C9A35A', -3);
+    // кости и ржавый клинок
+    s += '<g transform="translate(1080 934)">' +
+      '<path d="M-90 10L-6 -10" stroke="#6b3a22" stroke-width="4" stroke-linecap="round"/><path d="M-80 2L-76 14M-84 4l8 4" stroke="#3a2a20" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M-60 6L-56 3" stroke="#a5703f" stroke-width="2"/>' +
+      '<ellipse cx="6" cy="-4" rx="11" ry="9" fill="#cfc7b4"/><path d="M0 2h12v5h-12z" fill="#cfc7b4"/><circle cx="2" cy="-4" r="2.6" fill="#0c120f"/><circle cx="10" cy="-4" r="2.6" fill="#0c120f"/>' +
+      '<path d="M20 6L44 2M22 2l-3 6M42 -2l3 7M-24 8L-4 12M-24 6l-3 5" stroke="#bfb7a4" stroke-width="3" stroke-linecap="round"/></g>';
+    return s;
   }
 
   // просвет в кронах, через который видно луну
@@ -389,7 +501,7 @@ window.SCENES = SCENES;
       far += trunk(x, 800 + R() * 40, -20, w, (R() - 0.5) * 22, '#1f332a');
     }
     far += canopy(30, -30, 110, 40, 95, '#18281f', R, moonGap(150)) + '</g>';
-    s += layer(0.06, [['', far], ['', silhouette(250, 805, 1, -8) + silhouette(1330, 790, 0.82, -31)]]);
+    s += layer(0.06, [['', far], ['', silhouette(250, 805, 1, -8) + silhouette(1330, 790, 0.82, -31)], ['', deer(690, 824) + portal()]]);
 
     // туман
     var fog = '';
@@ -403,19 +515,21 @@ window.SCENES = SCENES;
     for (i = 0; i < 11; i++) {
       x = 70 + i * 148 + R() * 60; w = 26 + R() * 22;
       var base = 865 + R() * 25, bend = (R() - 0.5) * 30;
-      midTrees.push(x); TREES.push({ x: x + bend * 0.8, w: w });
-      mid += trunk(x, base, -20, w, bend, midCol) + roots(x, base, w, midCol, R);
+      var clearing = x > 680 && x < 930; // поляна с каменным кругом и аркой — там деревьев нет
+      if (!clearing) { midTrees.push(x); TREES.push({ x: x + bend * 0.8, w: w }); }
+      var tr = trunk(x, base, -20, w, bend, midCol) + roots(x, base, w, midCol, R);
       for (var b = 0; b < 3; b++) {
         var side = R() < 0.5 ? -1 : 1;
-        mid += branch(x + side * w * 0.2, 160 + R() * 360, 70 + R() * 130, side > 0 ? -40 + R() * 30 : -140 - R() * 30, 3 + R() * 4, midCol, R);
+        tr += branch(x + side * w * 0.2, 160 + R() * 360, 70 + R() * 130, side > 0 ? -40 + R() * 30 : -140 - R() * 30, 3 + R() * 4, midCol, R);
       }
+      if (!clearing) mid += tr;
       // знаки на стволах
       if (i % 2 === 0) midAnim += treeSigil(x + bend * 0.8, 430 + R2() * 220, i / 2, n(-R2() * 13), n(11 + R2() * 9));
     }
     mid += canopy(70, -30, 110, 28, 70, '#0f1a15', R, moonGap(160));
     midAnim += eyes(90, 470, '#C9A35A', -2, 19) + eyes(330, 700, '#8A1F3D', -9, 23) + eyes(1260, 610, '#C9A35A', -14, 21) +
-      eyes(1490, 540, '#b5d6c2', -5, 27) + eyes(720, 660, '#8A1F3D', -17, 31) + eyes(1000, 720, '#C9A35A', -24, 29);
-    [[95, 760, '#8A1F3D'], [520, 560, '#C9A35A'], [880, 600, '#8A1F3D'], [1120, 690, '#b5d6c2'], [1380, 560, '#8A1F3D'],
+      eyes(1490, 540, '#b5d6c2', -5, 27) + eyes(612, 690, '#8A1F3D', -17, 31) + eyes(1000, 720, '#C9A35A', -24, 29);
+    [[95, 760, '#8A1F3D'], [520, 560, '#C9A35A'], [990, 590, '#8A1F3D'], [1120, 690, '#b5d6c2'], [1380, 560, '#8A1F3D'],
       [600, 770, '#C9A35A'], [1545, 700, '#8A1F3D'], [260, 450, '#b5d6c2'], [1180, 470, '#C9A35A'], [430, 800, '#8A1F3D']].forEach(function (e) {
       midAnim += eyes(e[0], e[1], e[2], 0, 1, true);
     });
@@ -444,6 +558,8 @@ window.SCENES = SCENES;
     for (i = 0; i < 22; i++) ground += flower(R() * W, 900 + R() * 80, 6 + R() * 5, R);
     groundAnim += crystals(1520, 905, 54, R) + crystals(70, 945, 44, R) + crystals(1330, 960, 30, R);
     groundAnim += groundSigil(160, 930) + totem(160, 912, R2);
+    ground += trail();
+    groundAnim += stoneCircle(seeded(1313));
     // ниже края картинки: тёмная почва с мхом, папоротниками и грибами (видно при прокрутке)
     var R5 = seeded(5150), below = '<rect x="-40" y="995" width="1680" height="1400" fill="#0c1611"/>';
     for (i = 0; i < 6; i++) below += '<ellipse cx="' + n(R5() * W) + '" cy="' + n(1040 + i * 55) + '" rx="' + n(220 + R5() * 200) + '" ry="' + n(18 + R5() * 14) + '" fill="#13221b" opacity=".8"/>';
@@ -750,6 +866,7 @@ window.SCENES = SCENES;
     st.g.setTransform(d, 0, 0, d, 0, 0);
     // оси, вокруг которых качаются ветки, — из координат леса в пиксели экрана
     var vs = Math.max(st.w / W, st.h / H), ox = (st.w - W * vs) / 2, oy = (st.h - H * vs) / 2;
+    st.vs = vs; st.ox = ox; st.oy = oy;
     Array.prototype.forEach.call(st.root.querySelectorAll('[data-ox]'), function (el) {
       el.style.transformOrigin = n(el.getAttribute('data-ox') * vs + ox) + 'px ' + n(el.getAttribute('data-oy') * vs + oy) + 'px';
     });
@@ -757,6 +874,32 @@ window.SCENES = SCENES;
     if (st.lowQ) want = Math.ceil(want / 2);
     while (st.flies.length < want) st.flies.push(makeFirefly(st.w, st.h));
     st.flies.length = want;
+  }
+
+  // Точка леса на экране с учётом того, как слой глубины d сдвинулся при прокрутке
+  function layerScreen(x, y, d) {
+    var p = Math.min(window.scrollY || 0, 1000) / 1000, o = st.h * 0.7, sx = st.ox + x * st.vs, sy = st.oy + y * st.vs;
+    return [st.w / 2 + (sx - st.w / 2) * (1 + d * 0.5 * p) - st.mx * d * 70, o + (sy - o) * (1 + d * 0.5 * p) - p * d * 800 - st.my * d * 35];
+  }
+
+  // Блуждающие огоньки над тропой: если подвести к ним курсор, уплывают вглубь, к арке, будто заманивают
+  var LURES = [[812, 880], [836, 910], [828, 948], [880, 980]];
+  function drawLures(g, t, k, dim) {
+    if (!st.lures) st.lures = LURES.map(function (p, i) { return { x: p[0], y: p[1], pull: 0, ph: i * 1.7 }; });
+    var arch = layerScreen(800, 760, 0.06);
+    g.globalCompositeOperation = 'lighter';
+    st.lures.forEach(function (L) {
+      var b = layerScreen(L.x, L.y, 0.2);
+      L.ph += 0.03 * k;
+      var cx = b[0] + (arch[0] - b[0]) * L.pull, cy = b[1] + (arch[1] - b[1]) * L.pull + Math.sin(L.ph) * 8;
+      var near = st.px != null && Math.abs(st.px - cx) < 130 && Math.abs(st.py - cy) < 110;
+      L.pull += ((near ? 0.85 : 0) - L.pull) * (near ? 0.03 : 0.006) * k;
+      var a = (0.55 + 0.45 * Math.sin(L.ph * 1.7)) * dim * (1 - L.pull * 0.5), r = 16 + 6 * Math.sin(L.ph);
+      g.globalAlpha = a;
+      g.drawImage(st.lureSpr, cx - r, cy - r, r * 2, r * 2);
+    });
+    g.globalCompositeOperation = 'source-over';
+    g.globalAlpha = 1;
   }
 
   // Если компьютер не успевает (меньше ~40 кадров в секунду), тихо убираем часть эффектов
@@ -904,6 +1047,7 @@ window.SCENES = SCENES;
       g.globalAlpha = 0.95; drawRaven(g, B);
     }
 
+    drawLures(g, t, k, dim);
     drawWisp(g, k, dim);
 
     // случайные события: в лесу никогда не знаешь, что будет дальше
@@ -990,8 +1134,24 @@ window.SCENES = SCENES;
     } else if (kind === 'totem') {
       found('totem');
       forestEvent('awaken');
+    } else if (kind === 'portal') {
+      openPortal();
     }
   }
+  // Арка: снег внутри закручивается, и открывается страница с зимним лесом (если такая есть)
+  function openPortal() {
+    if (st.root.classList.contains('portal-open')) return;
+    st.root.classList.add('portal-open');
+    found('portal');
+    var to = (typeof LIST !== 'undefined') ? LIST.filter(function (m) { return m.scene === 'winter'; })[0] : null;
+    toast(to ? '❄ Проход в зимний лес открывается…' : '❄ За аркой идёт снег…');
+    setTimeout(function () {
+      if (!st) return;
+      st.root.classList.remove('portal-open');
+      if (to && typeof link === 'function') location.hash = link(to);
+    }, 1800);
+  }
+
   // Ворон взлетает с ветки и через 20 секунд возвращается
   function flyOff(egg) {
     if (egg.classList.contains('gone')) return;
@@ -1196,7 +1356,8 @@ window.SCENES = SCENES;
     ['lumos', 'Произнести заклинание света', 'Скажи слово света'],
     ['nevermore', 'Призвать стаю', 'Скажи то, что каркал ворон'],
     ['bloodmoon', 'Назвать его по имени', 'Назови его по имени. Руны подскажут'],
-    ['witching', 'Прийти в час ведьм', 'Приходи, когда все спят']
+    ['witching', 'Прийти в час ведьм', 'Приходи, когда все спят'],
+    ['portal', 'Пройти через арку', 'Тропа куда-то ведёт…']
   ];
   var STORE = 'cws-forest-secrets';
   var RIDDLE = ['ᚱ', 'ᚨ', 'ᚹ', 'ᛖ', 'ᚾ']; // RAVEN
@@ -1445,7 +1606,8 @@ window.SCENES = SCENES;
         overEgg: false, overUI: false, orb: 0, sparks: [], trackT: 0, cacheT: 0, eyeC: null, perchC: null, hiddenImg: null,
         light: softSprite('236,208,130', [[0, 0.32], [0.35, 0.12], [1, 0]]),
         mask: softSprite('0,0,0', [[0, 1], [0.55, 0.85], [1, 0]]),
-        tmp: document.createElement('canvas')
+        tmp: document.createElement('canvas'),
+        lureSpr: glowSprite('190,228,255')
       };
       st.tmpG = st.tmp.getContext('2d');
       resize();

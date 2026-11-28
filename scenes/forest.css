@@ -80,6 +80,29 @@
 }
 @keyframes silhouette { 0%, 55% { opacity: 0; } 66%, 78% { opacity: .55; } 90%, 100% { opacity: 0; } }
 
+/* ---------- центр: каменный круг, арка в зимний лес, олень ---------- */
+.forest .mrune { opacity: .15; animation: mRune 7s ease-in-out infinite; }
+@keyframes mRune { 0%, 100% { opacity: .12; } 45% { opacity: .15; } 60% { opacity: .85; } 75% { opacity: .35; } }
+.forest .pglow { animation: pGlow 5s ease-in-out infinite alternate; }
+@keyframes pGlow { from { opacity: .75; } to { opacity: 1; } }
+.forest .pa { animation: pAur 7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+@keyframes pAur { from { transform: translateX(-4px) scaleY(.8); opacity: .6; } to { transform: translateX(4px) scaleY(1.1); opacity: 1; } }
+.forest .psnow { animation: pSnow 6s linear infinite; }
+@keyframes pSnow { from { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } to { transform: translate(-10px, 190px); opacity: .6; } }
+.forest.portal-open .psnow { animation-duration: 1.2s !important; }
+.forest.portal-open .pglow { animation: none; opacity: 1; filter: brightness(1.8); }
+.forest .portal { transition: filter .6s ease; }
+.forest .portal:hover { filter: brightness(1.15); }
+.forest .deer { opacity: 0; animation: deerWalk 80s ease-in-out infinite; animation-delay: -50s; }
+@keyframes deerWalk {
+  0%, 78% { opacity: 0; transform: translateX(-14px); }
+  83% { opacity: .95; transform: translateX(0); }
+  93% { opacity: .95; transform: translateX(0); }
+  98%, 100% { opacity: 0; transform: translateX(-10px); }
+}
+.forest.lite .mrune, .forest.lite .pa, .forest.lite .psnow, .forest.lite .pglow { animation: none; }
+.forest.lite .mrune { opacity: .5; }
+
 /* ---------- вороны, тотем, обереги, знаки ---------- */
 .forest .perch { transition: opacity .25s ease; }
 .forest .perch.gone { opacity: 0; pointer-events: none; }
@@ -157,6 +180,11 @@
   background: rgba(15, 23, 20, .88); border: 1px solid rgba(86, 52, 120, .6); border-radius: 14px 4px 14px 4px;
 }
 .forest-secrets.open .fs-list { display: block; }
+/* телефон: кнопки столбиком, чтобы не залезать под музыку и громкость */
+@media (max-width: 560px) {
+  .forest-secrets { flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+  .forest-secrets .fs-btn, .forest-secrets .fs-sound { padding: 5px 10px; font-size: 13px; }
+}
 .forest-secrets .fs-list li { padding: 3px 0; color: var(--f-mist); font-style: italic; opacity: .75; }
 .forest-secrets .fs-list li.ok { color: var(--f-gold); font-style: normal; opacity: 1; }
 .forest-toast {
