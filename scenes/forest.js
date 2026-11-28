@@ -1688,7 +1688,7 @@ window.SCENES = SCENES;
     g.drawImage(st.light, st.wx - R0 * 1.3, st.wy - R0 * 1.3, R0 * 2.6, R0 * 2.6);
     g.globalCompositeOperation = 'source-over';
     // спрятанное: вырезаем кусок вокруг огонька и мягко гасим к краям
-    if (!st.hiddenImg) return;
+    if (!st.hiddenImg || !st.hiddenImg.width || !st.hiddenImg.height) return;
     var tg = st.tmpG;
     if (st.tmp.width !== D) { st.tmp.width = st.tmp.height = D; }
     tg.globalCompositeOperation = 'source-over';
@@ -1724,6 +1724,7 @@ window.SCENES = SCENES;
   // Рисуем тайник в картинку один раз (и заново при смене размера окна)
   function renderHidden() {
     var w = st.w, h = st.h, img = new Image(), mine = st;
+    if (!w || !h) return; // окно ещё без размера (вкладка скрыта) — нарисуем при следующей смене размера
     img.onload = function () {
       if (st !== mine) return;
       var c = document.createElement('canvas');
