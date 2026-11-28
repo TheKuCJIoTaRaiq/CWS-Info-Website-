@@ -15,7 +15,7 @@ var PLACEHOLDER = {
 };
 
 var FIELDS = ['nick', 'rank', 'roblox', 'profile', 'name', 'subrole', 'colors', 'hue', 'about', 'mains', 'skins', 'contact', 'id',
-  'avatar', 'gallery', 'background', 'theme', 'effect', 'drips', 'music', 'scene', 'video'];
+  'avatar', 'gallery', 'background', 'theme', 'effect', 'drips', 'music', 'scene', 'video', 'logo', 'figure'];
 if (typeof SCENES === 'undefined') var SCENES = {}; // сцены из папки scenes/ (если подключены в index.html)
 var EFFECTS = ['rain', 'embers'];
 var RANK_KEYS = Object.keys(RANKS);
@@ -95,6 +95,8 @@ function prepare(raw) {
       drips: !!src.drips,
       music: (src.music && src.music.src) ? src.music : null,
       video: (src.video && src.video.src) ? src.video : null,
+      logo: src.logo || '',
+      figure: src.figure || '',
       scene: (src.scene && SCENES[src.scene]) ? src.scene : ''
     });
   });
@@ -606,6 +608,8 @@ function checkFiles() {
     m.gallery.forEach(function (g) { files.push([g.src, 'Арт ' + who, 'img']); });
     if (m.music) files.push([m.music.src, 'Музыка ' + who, 'audio']);
     if (m.video) files.push([m.video.src, 'Видео ' + who, 'audio']);
+    if (m.logo) files.push([m.logo, 'Логотип ' + who, 'img']);
+    if (m.figure) files.push([m.figure, 'Картинка меню ' + who, 'img']);
   });
   var seen = {};
   files.forEach(function (f) {
