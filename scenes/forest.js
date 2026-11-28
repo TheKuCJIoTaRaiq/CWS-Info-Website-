@@ -491,6 +491,84 @@ window.SCENES = SCENES;
     return { back: back, front: front };
   }
 
+  // Тварь между деревьями: высокая, худая, с оленьим черепом вместо головы и руками до колен.
+  // Видна, только если какое-то время не шевелить мышкой. Если потревожить — указывает на тебя.
+  function creature(x, base) {
+    var b = '#040605', s = '<g class="creature egg" data-egg="creature" transform="translate(' + x + ' ' + base + ')">';
+    s += '<g class="c-body">';
+    // ноги
+    s += '<path d="M-12 -150Q-20 -80 -16 0M12 -150Q21 -80 16 0M-16 0l-8 3M16 0l8 3" stroke="' + b + '" stroke-width="8" stroke-linecap="round" fill="none"/>';
+    // туловище, рёбра, шея
+    s += '<path d="M-18 -150Q-27 -200 -40 -250L40 -250Q27 -200 18 -150Z" fill="' + b + '"/>';
+    s += '<path d="M-24 -232Q0 -224 24 -232M-21 -218Q0 -210 21 -218M-18 -204Q0 -196 18 -204M-15 -190Q0 -183 15 -190" stroke="#1f1416" stroke-width="2" fill="none" opacity=".8"/>';
+    s += '<rect x="-5" y="-270" width="10" height="24" fill="' + b + '"/>';
+    // руки до колен с длинными пальцами (правая — пока опущена)
+    function arm(sd, cls) {
+      return '<g class="' + cls + '"><path d="M' + (sd * 36) + ' -246Q' + (sd * 54) + ' -180 ' + (sd * 50) + ' -108" stroke="' + b + '" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+        '<path d="M' + (sd * 50) + ' -108l' + (sd * -8) + ' 40M' + (sd * 50) + ' -108l' + (sd * -2) + ' 44M' + (sd * 50) + ' -108l' + (sd * 5) + ' 42M' + (sd * 50) + ' -108l' + (sd * 10) + ' 34" stroke="' + b + '" stroke-width="2.6" stroke-linecap="round"/></g>';
+    }
+    s += arm(-1, 'arm-l') + arm(1, 'arm-r');
+    // поднятая рука: тварь вытягивает её к середине экрана и указывает длинным пальцем на смотрящего
+    s += '<g class="arm-point"><path d="M-36 -246Q-74 -262 -112 -258" stroke="' + b + '" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+      '<ellipse cx="-116" cy="-258" rx="9" ry="7" fill="' + b + '"/>' +
+      '<path d="M-118 -252q-6 4 -2 8M-112 -251q-4 5 1 8M-106 -253q-2 5 3 7" stroke="' + b + '" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+      '<path d="M-122 -261L-164 -266" stroke="' + b + '" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<path d="M-120 -264q-6 -6 -2 -11" stroke="' + b + '" stroke-width="3" stroke-linecap="round" fill="none"/>' +
+      '<path d="M-36 -248Q-74 -264 -112 -260M-122 -263L-164 -268" stroke="#5a1a20" stroke-width="1.2" fill="none" opacity=".7"/></g>';
+    // череп с рогами
+    s += '<g class="c-head">' +
+      '<path d="M-12 -304Q-30 -340 -26 -382M-22 -350L-46 -362M-26 -372L-40 -398M-27 -330L-52 -332M12 -304Q30 -340 26 -382M22 -350L46 -362M26 -372L40 -398M27 -330L52 -332" stroke="#1b1612" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+      '<path d="M-15 -300Q-18 -280 -10 -262L-4 -246Q0 -240 4 -246L10 -262Q18 -280 15 -300Q0 -312 -15 -300Z" fill="#c9c1ad"/>' +
+      '<path d="M-4 -258Q0 -252 4 -258L2 -248Q0 -245 -2 -248Z" fill="#2a2420"/>' +
+      '<ellipse cx="-7" cy="-288" rx="4.5" ry="6" fill="' + b + '"/><ellipse cx="7" cy="-288" rx="4.5" ry="6" fill="' + b + '"/>' +
+      '<g filter="url(#fGlowS)"><circle class="c-eye" cx="-7" cy="-287" r="2" fill="#ff3a3a"/><circle class="c-eye" cx="7" cy="-287" r="2" fill="#ff3a3a"/></g></g>';
+    s += '</g>';
+    // невидимая область нажатия чуть больше самой твари
+    s += '<rect x="-60" y="-400" width="120" height="404" fill="transparent"/>';
+    return s + '</g>';
+  }
+
+  /* ---------- гнев леса ----------
+     Нажать на тварь (или тронуть кости и клинок у камня) — она поднимает руку и указывает прямо на тебя.
+     Все глаза в лесу открываются и смотрят туда же, лес темнеет, края краснеют, потом сверху и снизу
+     наползают «веки»: дёргаются, будто пытаются удержаться открытыми, — и схлопываются. Выкидывает на главную. */
+  function wrath() {
+    if (!st || st.wrathAt) return;
+    st.wrathAt = performance.now();
+    var root = st.root;
+    found('wrath');
+    st.nextEvent = Infinity; // обычные события леса больше не начинаются
+    root.classList.add('wrath', 'still');
+    var T = st.wrathT = [];
+    function at(ms, fn) { T.push(setTimeout(fn, ms)); }
+    at(300, function () { root.classList.add('point'); });
+    at(1300, function () { root.classList.add('watching'); });
+    at(2600, function () { root.classList.add('hush'); });
+    var red = document.createElement('div'), lids = document.createElement('div');
+    red.className = 'wrath-red';
+    lids.className = 'wrath-lids';
+    lids.innerHTML = '<i class="lid top"></i><i class="lid bot"></i>';
+    st.wrathEls = [red, lids];
+    at(5000, function () { document.body.appendChild(red); requestAnimationFrame(function () { red.classList.add('on'); }); });
+    at(6500, function () { document.body.appendChild(lids); });
+    at(13300, function () {
+      st.wrathEls = null; // теперь их убираем сами, уже на главной
+      location.hash = '#hub';
+      setTimeout(function () {
+        red.style.transition = lids.style.transition = 'opacity .9s ease';
+        red.style.opacity = lids.style.opacity = '0';
+        setTimeout(function () { red.remove(); lids.remove(); }, 1000);
+      }, 300);
+    });
+  }
+
+  // Неподвижность: если мышку не трогали 7 секунд, между деревьями проступает тварь
+  function stillCheck() {
+    if (!st || st.wrathAt) return;
+    st.root.classList.toggle('still', performance.now() - st.lastMove > 7000);
+  }
+  function moved() { if (st) st.lastMove = performance.now(); }
+
   // Олень с огромными рогами иногда выходит из тумана у арки, смотрит и уходит
   function deer(x, y) {
     var s = '<g class="deer" transform="translate(' + x + ' ' + y + ')">' +
@@ -610,7 +688,7 @@ window.SCENES = SCENES;
       '<path d="M584 914q30 -8 60 -6" stroke="#2d4a3a" stroke-width="4" stroke-linecap="round" fill="none"/>';
     s += perchedRaven(618, 910, 0.8, false, '#C9A35A', -3);
     // кости и ржавый клинок
-    s += '<g transform="translate(1080 934)">' +
+    s += '<g class="egg" data-egg="bones" transform="translate(1080 934)">' + // тронешь кости — лес разгневается
       '<path d="M-90 10L-6 -10" stroke="#6b3a22" stroke-width="4" stroke-linecap="round"/><path d="M-80 2L-76 14M-84 4l8 4" stroke="#3a2a20" stroke-width="3" stroke-linecap="round"/>' +
       '<path d="M-60 6L-56 3" stroke="#a5703f" stroke-width="2"/>' +
       '<ellipse cx="6" cy="-4" rx="11" ry="9" fill="#cfc7b4"/><path d="M0 2h12v5h-12z" fill="#cfc7b4"/><circle cx="2" cy="-4" r="2.6" fill="#0c120f"/><circle cx="10" cy="-4" r="2.6" fill="#0c120f"/>' +
@@ -679,7 +757,7 @@ window.SCENES = SCENES;
       undergrowth(seeded(6060), 46, 826, 866, 13, ['#22332b', '#2f4439'], function (x) { return x > 700 && x < 900; });
     var PT = portalTree();
     s += layer(0.06, [['', farGround + far], ['', silhouette(250, 805, 1, -8) + silhouette(1330, 790, 0.82, -31)],
-      ['', PT.back + '<g transform="translate(1975 0) scale(-1 1)">' + deer(990, 826) + '</g>' + portal() + PT.front +
+      ['', PT.back + '<g transform="translate(1975 0) scale(-1 1)">' + deer(990, 826) + '</g>' + creature(1052, 834) + portal() + PT.front +
         boulders([[652, 846, 16], [942, 846, 16]], seeded(8181), 0) +
         boulders([[708, 842, 30], [900, 840, 32], [748, 850, 12], [868, 850, 11]], seeded(8282), 2) +
         // холодный блик от арки на валунах
@@ -1340,6 +1418,10 @@ window.SCENES = SCENES;
       forestEvent('awaken');
     } else if (kind === 'portal') {
       openPortal();
+    } else if (kind === 'creature') {
+      if (st.wrathAt || parseFloat(getComputedStyle(egg).opacity) > 0.3) wrath(); // нажать можно, только пока её видно
+    } else if (kind === 'bones') {
+      wrath();
     }
   }
   // Арка: снег внутри закручивается, и открывается страница с зимним лесом (если такая есть)
@@ -1561,7 +1643,8 @@ window.SCENES = SCENES;
     ['nevermore', 'Призвать стаю', 'Скажи то, что каркал ворон'],
     ['bloodmoon', 'Назвать его по имени', 'Назови его по имени. Руны подскажут'],
     ['witching', 'Прийти в час ведьм', 'Приходи, когда все спят'],
-    ['portal', 'Пройти через арку', 'Тропа куда-то ведёт…']
+    ['portal', 'Пройти через арку', 'Тропа куда-то ведёт…'],
+    ['wrath', 'Разгневать лес', 'Не тревожь того, кто стоит меж деревьев. И не трогай чужие кости']
   ];
   var STORE = 'cws-forest-secrets';
   var RIDDLE = ['ᚱ', 'ᚨ', 'ᚹ', 'ᛖ', 'ᚾ']; // RAVEN
@@ -1827,6 +1910,10 @@ window.SCENES = SCENES;
       window.addEventListener('resize', st.onResize);
       window.addEventListener('scroll', st.onScroll, { passive: true });
       root.addEventListener('click', onClick);
+      // тварь между деревьями видна, только если какое-то время не шевелиться (?tvar — сразу)
+      st.lastMove = /[?&]tvar\b/.test(location.search) ? -1e9 : performance.now();
+      ['pointermove', 'pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { window.addEventListener(ev, moved, { passive: true }); });
+      st.stillT = setInterval(stillCheck, 400);
       document.addEventListener('click', onEmblem);
       document.addEventListener('keydown', onKey);
       if (!reduce) {
@@ -1892,6 +1979,10 @@ window.SCENES = SCENES;
       clearTimeout(st.hidT);
       document.removeEventListener('click', onEmblem);
       document.removeEventListener('sceneview', st.onView);
+      clearInterval(st.stillT);
+      ['pointermove', 'pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { window.removeEventListener(ev, moved); });
+      if (st.wrathT) st.wrathT.forEach(clearTimeout);
+      if (st.wrathEls) st.wrathEls.forEach(function (el) { el.remove(); });
       document.removeEventListener('keydown', onKey);
       st.stage.classList.remove('scene-forest', 'forest-lite', 'wisp-on');
       if (st.root.parentNode) st.root.parentNode.removeChild(st.root);

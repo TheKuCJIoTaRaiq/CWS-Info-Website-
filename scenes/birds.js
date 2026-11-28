@@ -253,8 +253,8 @@
     g.beginPath(); g.moveTo(-30 * u, -32 * u); g.lineTo(-60 * u, -42 * u); g.lineTo(-62 * u, -24 * u); g.lineTo(-30 * u, -26 * u); g.fill();
     g.fillStyle = '#2d2545'; g.beginPath(); g.arc(38 * u, -37 * u, 2.2 * u, 0, TAU); g.fill();
     wingPath(1, false);
-    g.strokeStyle = sheen(g, -30 * u, -34 * u - wing * 60 * u, 16 * u, -36 * u, t, 0.9); g.lineWidth = 2.4 * u;
-    g.beginPath(); g.moveTo(14 * u, -36 * u); g.quadraticCurveTo(4 * u, -34 * u - wing * 44 * u, -18 * u, -34 * u - wing * 70 * u); g.stroke();
+    if (!o.plain) g.strokeStyle = sheen(g, -30 * u, -34 * u - wing * 60 * u, 16 * u, -36 * u, t, 0.9); g.lineWidth = 2.4 * u;
+    if (!o.plain) { g.beginPath(); g.moveTo(14 * u, -36 * u); g.quadraticCurveTo(4 * u, -34 * u - wing * 44 * u, -18 * u, -34 * u - wing * 70 * u); g.stroke(); }
     if (o.gift === 'ring') drawRing(g, 60 * u, -30 * u, u, t);
   }
   function drawRing(g, x, y, u, t) {
@@ -349,6 +349,7 @@
     }
     // stay: гость сидит; если идёт занятие — меняем позы
     vis.look = 0.6;
+    if (bs.anger) { P.owl.puff = 0.55; P.owl.look = 0.9; P.owl.blink = Math.max(P.owl.blink, 0.25); return P; } // сова напугана
     if (bs.act) {
       var at = clamp((t - bs.actAt) / DUR[bs.act], 0, 1);
       var bump = Math.sin(at * Math.PI); // 0 → 1 → 0
@@ -406,6 +407,134 @@
     if (at >= 1) bs.act = '';
   }
 
+  /* ---------- гнев ворона: не обижай сову ----------
+     Если долго тыкать в сову (10 нажатий за несколько секунд) или елозить по ней мышкой,
+     ворон поворачивается к экрану и смотрит прямо на тебя. Слетаются вороны, садятся на ветки
+     и тоже смотрят. Потом вся стая разом летит прямо в экран, становится темно — и выкидывает на главную. */
+
+  var ANGER_CLICKS = 10, ANGER_WIGGLES = 24, ANGER_RUSH = 10500;
+
+  // Ворон анфас: смотрит прямо на зрителя, глаза тлеют красным. spread — крылья раскрыты (летит в экран)
+  function drawCrowFront(g, x, y, s, o, t) {
+    var u = s / 100, sd;
+    g.save();
+    g.translate(x, y);
+    if (o.spread) {
+      var up = Math.sin(o.ph || 0);
+      for (sd = -1; sd <= 1; sd += 2) {
+        g.fillStyle = '#07060b';
+        g.beginPath(); g.moveTo(sd * 14 * u, -44 * u);
+        g.quadraticCurveTo(sd * 60 * u, (-72 - up * 30) * u, sd * 112 * u, (-52 - up * 52) * u);
+        for (var f = 0; f < 4; f++) { g.lineTo(sd * (106 - f * 11) * u, (-38 - up * 40 + f * 8) * u); g.lineTo(sd * (99 - f * 11) * u, (-28 - up * 30 + f * 8) * u); }
+        g.quadraticCurveTo(sd * 50 * u, -20 * u, sd * 12 * u, -24 * u);
+        g.closePath(); g.fill();
+      }
+    } else {
+      g.fillStyle = '#07060b';
+      for (sd = -1; sd <= 1; sd += 2) { g.beginPath(); g.ellipse(sd * 20 * u, -32 * u, 12 * u, 28 * u, sd * 0.15, 0, TAU); g.fill(); }
+      g.strokeStyle = '#1b1a22'; g.lineWidth = 2.4 * u; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(-6 * u, -6 * u); g.lineTo(-8 * u, 0); g.moveTo(6 * u, -6 * u); g.lineTo(8 * u, 0); g.stroke();
+    }
+    g.fillStyle = '#0d0c13';
+    g.beginPath(); g.ellipse(0, -34 * u, 22 * u, 30 * u, 0, 0, TAU); g.fill();
+    g.beginPath(); g.arc(0, -70 * u, 17 * u, 0, TAU); g.fill();
+    // взъерошенные перья на горле
+    for (var h = -2; h <= 2; h++) { g.beginPath(); g.moveTo(h * 5 * u - 3 * u, -56 * u); g.lineTo(h * 5 * u, -44 * u); g.lineTo(h * 5 * u + 3 * u, -56 * u); g.fill(); }
+    if (o.sheen) { // переливы у ворона DasMotheus
+      g.strokeStyle = sheen(g, -16 * u, -80 * u, 16 * u, -40 * u, t, 0.9); g.lineWidth = 2.6 * u;
+      g.beginPath(); g.arc(0, -70 * u, 13 * u, -2.6, -0.5); g.stroke();
+      g.beginPath(); g.moveTo(-18 * u, -44 * u); g.quadraticCurveTo(0, -60 * u, 18 * u, -44 * u); g.stroke();
+    }
+    // клюв смотрит на нас
+    g.fillStyle = '#1c1b24';
+    g.beginPath(); g.moveTo(-6 * u, -68 * u); g.lineTo(6 * u, -68 * u); g.lineTo(0, -52 * u); g.closePath(); g.fill();
+    // глаза
+    var gl = o.glow == null ? 1 : o.glow;
+    for (sd = -1; sd <= 1; sd += 2) {
+      var ex = sd * 8 * u, ey = -74 * u, gr = g.createRadialGradient(ex, ey, 0, ex, ey, 8 * u);
+      gr.addColorStop(0, 'rgba(255,70,60,' + (0.85 * gl) + ')'); gr.addColorStop(1, 'rgba(255,40,40,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(ex, ey, 8 * u, 0, TAU); g.fill();
+      g.fillStyle = '#ff5a44'; g.beginPath(); g.arc(ex, ey, 2.2 * u, 0, TAU); g.fill();
+    }
+    g.restore();
+  }
+
+  // Куда садятся вороны, если страница не подсказала свои ветки
+  function defaultPerches() {
+    var w = bs.w, h = bs.h;
+    return [[0.07, 0.2], [0.16, 0.3], [0.26, 0.17], [0.74, 0.17], [0.84, 0.3], [0.93, 0.2], [0.05, 0.48], [0.95, 0.46],
+      [0.17, 0.6], [0.83, 0.6], [0.34, 0.12], [0.66, 0.12], [0.1, 0.75], [0.9, 0.74]].map(function (p) { return { x: p[0] * w, y: p[1] * h }; });
+  }
+
+  function startAnger(t) {
+    if (bs.anger) return;
+    bs.anger = { at: t, crows: [] };
+    if (bs.onSecret) bs.onSecret('anger');
+    bs.act = ''; bs.leaveAt = Infinity;
+    if (bs.visitor === 'raven' && bs.state !== 'stay') { bs.state = 'arrive'; bs.since = t; bs.fromLeft = true; bs.plan = []; } // ворон прилетает заступиться
+    var list = bs.perches ? bs.perches() : defaultPerches();
+    list.forEach(function (p, i) {
+      bs.anger.crows.push({
+        px: p.x, py: p.y, s: p.s || 30 + Math.random() * 12, from: p.x < bs.w / 2 ? -1 : 1,
+        arriveAt: t + 1800 + i * 380, ph: Math.random() * 6,
+        rx: bs.w / 2 + (Math.random() - 0.5) * bs.w * 0.7, ry: bs.h / 2 + (Math.random() - 0.5) * bs.h * 0.6
+      });
+    });
+  }
+
+  function drawAnger(g, t, k) {
+    var A = bs.anger, at = t - A.at, rushK = clamp((at - ANGER_RUSH) / 1700, 0, 1);
+    if (rushK > 0) bs.c.style.zIndex = 80; // стая летит поверх всего
+    A.crows.sort(function (a, b) { return (a.big || 0) - (b.big || 0); });
+    A.crows.forEach(function (C) {
+      var ct = t - C.arriveAt;
+      if (ct < 0) return;
+      C.ph += 0.3 * k;
+      if (rushK > 0) {
+        var e = Math.pow(rushK, 1.6);
+        C.big = e;
+        drawCrowFront(g, lerp(C.px, C.rx, e), lerp(C.py, C.ry, e) + C.s * 6 * e, C.s * (1 + e * 13), { spread: true, ph: C.ph * 1.6, glow: 1 }, t);
+        return;
+      }
+      if (ct < 1400) { // подлетает сбоку
+        var e2 = ease(ct / 1400), sx = C.from < 0 ? -80 : bs.w + 80, sy = C.py - 160;
+        var x = (1 - e2) * (1 - e2) * sx + 2 * (1 - e2) * e2 * ((sx + C.px) / 2) + e2 * e2 * C.px;
+        var y = (1 - e2) * (1 - e2) * sy + 2 * (1 - e2) * e2 * (Math.min(sy, C.py) - 60) + e2 * e2 * C.py;
+        drawRaven(g, x, y, C.s, { fly: true, ph: C.ph, dir: -C.from, plain: true }, t);
+      } else {
+        drawCrowFront(g, C.px, C.py + Math.sin(C.ph * 0.2) * 1.2, C.s, { glow: 0.6 + 0.4 * Math.sin(C.ph * 0.15) }, t);
+      }
+    });
+    // темнеет: сначала чуть-чуть, потом крылья закрывают всё
+    var dark = clamp((at - 3000) / 7000, 0, 0.35) + clamp((at - ANGER_RUSH - 600) / 1100, 0, 0.65);
+    if (dark > 0) { g.fillStyle = 'rgba(0,0,0,' + dark + ')'; g.fillRect(0, 0, bs.w, bs.h); }
+    if (at > ANGER_RUSH + 1900 && !A.done) {
+      A.done = true;
+      var black = document.createElement('div');
+      black.style.cssText = 'position:fixed;inset:0;z-index:90;background:#000;transition:opacity .9s ease;pointer-events:none';
+      document.body.appendChild(black);
+      location.hash = '#hub';
+      setTimeout(function () { black.style.opacity = '0'; setTimeout(function () { black.remove(); }, 1000); }, 250);
+    }
+  }
+
+  // Елозить мышкой по сове туда-сюда — тоже обижать её
+  function onMoveOwl(e) {
+    if (!bs || !bs.P || bs.anger) return;
+    var q = bs.P.owl;
+    if (q.hidden || Math.abs(e.clientX - q.x) > q.s * 0.55 || e.clientY > q.y + 6 || e.clientY < q.y - q.s * 1.15) { bs.lastDir = 0; return; }
+    var dx = e.clientX - (bs.lastMX == null ? e.clientX : bs.lastMX), dir = dx > 1 ? 1 : dx < -1 ? -1 : 0;
+    bs.lastMX = e.clientX;
+    if (!dir) return;
+    if (bs.lastDir && dir !== bs.lastDir) {
+      var t = performance.now();
+      bs.wiggles = (bs.wiggles || []).filter(function (w) { return t - w < 5000; });
+      bs.wiggles.push(t);
+      if (bs.wiggles.length >= ANGER_WIGGLES) startAnger(t);
+    }
+    bs.lastDir = dir;
+  }
+
   /* ---------- цикл ---------- */
 
   function resize() {
@@ -425,8 +554,8 @@
 
     // расписание визитов
     if (bs.state === 'away' && t > bs.next) { bs.state = 'arrive'; bs.since = t; bs.fromLeft = bs.visitor === 'raven'; bs.act = ''; bs.giftKind = bs.visitor === 'raven' ? 'ring' : 'cone'; bs.plan = pickActs(); }
-    if (bs.state === 'arrive' && t - bs.since > 2600) { bs.state = 'stay'; bs.since = t; bs.act = ''; bs.nextAct = t + 1200; bs.leaveAt = bs.special ? Infinity : t + 22000 + Math.random() * 12000; }
-    if (bs.state === 'stay') {
+    if (bs.state === 'arrive' && t - bs.since > 2600) { bs.state = 'stay'; bs.since = t; bs.act = ''; bs.nextAct = t + 1200; bs.leaveAt = (bs.special || bs.anger) ? Infinity : t + 22000 + Math.random() * 12000; }
+    if (bs.state === 'stay' && !bs.anger) {
       if (!bs.act && t > bs.nextAct) {
         var name = bs.plan.length ? bs.plan.shift() : ACTS[Math.floor(Math.random() * ACTS.length)];
         startAct(t, name);
@@ -443,7 +572,10 @@
     if (P.A.bottom > -200 && P.A.top < bs.h + 200) {
       // проявляются вместе со страницей, а не раньше аватарки
       g.globalAlpha = clamp((t - bs.born - 300) / 700, 0, 1);
-      if (!P.raven.hidden) drawRaven(g, P.raven.x, P.raven.y, P.raven.s, P.raven, t);
+      if (!P.raven.hidden) {
+        if (bs.anger && !P.raven.fly) drawCrowFront(g, P.raven.x, P.raven.y, P.raven.s, { sheen: true, glow: clamp((t - bs.anger.at) / 1500, 0, 1) }, t);
+        else drawRaven(g, P.raven.x, P.raven.y, P.raven.s, P.raven, t);
+      }
       if (!P.owl.hidden) drawOwl(g, P.owl.x, P.owl.y, P.owl.s, P.owl);
       g.globalAlpha = 1;
       // подарок, оставленный между ними
@@ -456,6 +588,7 @@
       }
       drawParts(g, k);
     }
+    if (bs.anger) drawAnger(g, t, k);
     bs.raf = requestAnimationFrame(frame);
   }
 
@@ -473,8 +606,13 @@
       if (q.hidden) return;
       if (Math.abs(e.clientX - q.x) < q.s * 0.5 && e.clientY < q.y + 6 && e.clientY > q.y - q.s * 1.1) hit = b;
     });
-    if (!hit) return;
+    if (!hit || bs.anger) return;
     var t = performance.now();
+    if (hit === 'owl') { // 10 нажатий по сове за несколько секунд — это уже обида
+      bs.angerClicks = (bs.angerClicks || []).filter(function (c) { return t - c < 6000; });
+      bs.angerClicks.push(t);
+      if (bs.angerClicks.length >= ANGER_CLICKS) { startAnger(t); return; }
+    }
     // три быстрых нажатия по сове — она поворачивает голову кругом (тайна на странице Розы)
     if (hit === 'owl' && !P.owl.fly) {
       bs.owlClicks = (bs.owlClicks || []).filter(function (c) { return t - c < 1600; });
@@ -493,7 +631,7 @@
   window.CWSBirds = {
     // anchor — аватарка; host — кто тут живёт ('owl' у Розы, 'raven' у DasMotheus)
     mount: function (opts) {
-      if (bs) { bs.anchor = opts.anchor; bs.onSecret = opts.onSecret; return; } // перерисовали страницу — просто новая аватарка
+      if (bs) { bs.anchor = opts.anchor; bs.onSecret = opts.onSecret; bs.perches = opts.perches; return; } // перерисовали страницу — просто новая аватарка
       var c = document.createElement('canvas');
       c.className = 'cws-birds';
       c.setAttribute('aria-hidden', 'true');
@@ -505,7 +643,7 @@
         c: c, g: c.getContext('2d'), anchor: opts.anchor, host: opts.host, visitor: opts.host === 'owl' ? 'raven' : 'owl',
         state: 'away', next: performance.now() + (special ? 1500 : 7000 + Math.random() * 5000), since: 0,
         act: '', actAt: 0, actFx: {}, plan: [], parts: [], blinkEvery: 4200, special: special, reduce: reduce, born: performance.now(),
-        onSecret: opts.onSecret, spinAt: 0
+        onSecret: opts.onSecret, spinAt: 0, perches: opts.perches
       };
       if (reduce && !special) bs.next = Infinity; // просили без анимаций — гость не прилетает (кроме 8 сентября)
       if (/[?&]birds\b/.test(location.search)) bs.next = performance.now() + 800; // ?birds — гость прилетает сразу
@@ -513,6 +651,8 @@
       bs.onResize = resize;
       window.addEventListener('resize', bs.onResize);
       document.addEventListener('click', onClick);
+      window.addEventListener('pointermove', onMoveOwl, { passive: true });
+      if (/[?&]gnev\b/.test(location.search)) setTimeout(function () { if (bs) startAnger(performance.now()); }, 2500); // ?gnev — посмотреть гнев ворона
       bs.raf = requestAnimationFrame(frame);
     },
     unmount: function () {
@@ -520,6 +660,7 @@
       cancelAnimationFrame(bs.raf);
       window.removeEventListener('resize', bs.onResize);
       document.removeEventListener('click', onClick);
+      window.removeEventListener('pointermove', onMoveOwl);
       bs.c.remove();
       bs = null;
     },

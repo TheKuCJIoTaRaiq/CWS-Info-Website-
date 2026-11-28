@@ -103,6 +103,35 @@
 .forest.lite .mrune, .forest.lite .pa, .forest.lite .psnow, .forest.lite .pglow { animation: none; }
 .forest.lite .mrune { opacity: .5; }
 
+/* ---------- тварь между деревьями и гнев леса ---------- */
+.forest .creature { opacity: 0; transition: opacity 2.6s ease; }
+.forest.still .creature { opacity: .92; transition: opacity 4s ease; }
+.forest.wrath .creature { opacity: 1; transition: opacity .5s ease; }
+.forest .c-body { transform-box: fill-box; transform-origin: 50% 100%; animation: cBreath 6s ease-in-out infinite alternate; }
+@keyframes cBreath { from { transform: scale(1, 1); } to { transform: scale(1.02, .985); } }
+.forest .c-eye { opacity: .55; }
+.forest.wrath .c-eye { opacity: 1; }
+.forest .c-head { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 1.2s ease; }
+.forest.wrath .c-head { transform: rotate(-6deg); }
+.forest .arm-point { opacity: 0; transform-box: fill-box; transform-origin: 100% 40%; transform: rotate(-70deg); transition: opacity .5s ease, transform 1.8s cubic-bezier(.3, 1.2, .4, 1); }
+.forest.point .arm-point { opacity: 1; transform: none; }
+.forest .arm-l { transition: opacity .4s ease; }
+.forest.point .arm-l { opacity: 0; }
+.wrath-red {
+  position: fixed; inset: 0; z-index: 60; pointer-events: auto; opacity: 0; transition: opacity 4s ease;
+  background: radial-gradient(ellipse at 50% 50%, rgba(120, 0, 10, 0) 25%, rgba(120, 0, 10, .45) 65%, rgba(45, 0, 0, .9) 100%);
+}
+.wrath-red.on { opacity: 1; }
+.wrath-lids { position: fixed; inset: 0; z-index: 61; pointer-events: none; }
+.wrath-lids .lid { position: absolute; left: -15%; right: -15%; height: 0; background: #000; box-shadow: 0 0 50px 24px rgba(80, 0, 0, .6); animation: lidClose 6.6s ease-in-out forwards; }
+.wrath-lids .lid.top { top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
+.wrath-lids .lid.bot { bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+/* веки дёргаются: то опускаются, то снова приоткрываются, щель всё уже — и схлопываются */
+@keyframes lidClose {
+  0% { height: 0; } 12% { height: 16%; } 20% { height: 7%; } 34% { height: 27%; } 42% { height: 15%; }
+  56% { height: 35%; } 64% { height: 25%; } 78% { height: 43%; } 86% { height: 37%; } 100% { height: 54%; }
+}
+
 /* ---------- вороны, тотем, обереги, знаки ---------- */
 .forest .perch { transition: opacity .25s ease; }
 .forest .perch.gone { opacity: 0; pointer-events: none; }

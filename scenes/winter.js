@@ -1051,6 +1051,24 @@ window.SCENES = SCENES;
     });
   }
 
+  // Точка леса на экране с учётом того, как слой глубины d сдвинулся при прокрутке и за мышью
+  function layerPt(x, y, d) {
+    var p = Math.min(window.scrollY || 0, 1000) / 1000, o = st.h * 0.7, sx = st.ox + x * st.scale, sy = st.oy + y * st.scale;
+    return { x: st.w / 2 + (sx - st.w / 2) * (1 + d * 0.5 * p) - st.mx * d * 70, y: o + (sy - o) * (1 + d * 0.5 * p) - p * d * 800 - st.my * d * 35 };
+  }
+  // Куда садятся вороны, когда ворон гневается: еловые лапы, верхушки елей, крыша домика, фонари
+  function crowPerches() {
+    if (!st) return null;
+    var out = [], t;
+    function add(x, y, d, s) { var p = layerPt(x, y, d); p.s = s * st.scale + 8; out.push(p); }
+    [0.25, 0.4, 0.55, 0.7, 0.85].forEach(function (t) { add(-20 + Math.cos(0.314) * 420 * t, 36 + Math.sin(0.314) * 420 * t + 67 * t * t, 0.34, 40); });
+    [0.25, 0.45, 0.65, 0.85].forEach(function (t) { add(1620 - Math.cos(0.384) * 400 * t, 56 + Math.sin(0.384) * 400 * t + 64 * t * t, 0.34, 40); });
+    [0.4, 0.7].forEach(function (t) { add(-30 + Math.cos(0.524) * 300 * t, 186 + Math.sin(0.524) * 300 * t + 48 * t * t, 0.34, 36); });
+    [0.45, 0.75].forEach(function (t) { add(1630 - Math.cos(0.593) * 260 * t, 226 + Math.sin(0.593) * 260 * t + 42 * t * t, 0.34, 36); });
+    add(190, 322, 0.22, 34); add(1525, 377, 0.22, 34); add(1290, 562, 0.07, 22); add(445, 783, 0.22, 26); add(1185, 793, 0.22, 24);
+    return out;
+  }
+
   /* ---------- тайны зимнего леса ----------
      10 тайн, найденное запоминается в браузере. Найдёшь все — откроется награда.
      Подсказки видны в списке, пока тайна не найдена. */
@@ -1067,7 +1085,8 @@ window.SCENES = SCENES;
     ['finch', 'Познакомиться со всеми снегирями', 'Снегирей на ветках трое'],
     ['wish', 'Поймать падающую звезду', 'Загадай желание, когда падают звёзды'],
     ['weather', 'Побывать в лесу в любую погоду', 'Лес бывает разным — проверь все восемь погод'],
-    ['word', 'Позвать северное сияние', 'Набери на клавиатуре, что хочешь увидеть в небе']
+    ['word', 'Позвать северное сияние', 'Набери на клавиатуре, что хочешь увидеть в небе'],
+    ['anger', 'Разозлить ворона', 'Не обижай сову…']
   ];
   // Слова в награде — можно поменять на свои
   var REWARD_TEXT = 'Ты нашла все тайны зимнего леса ❄';
@@ -1475,7 +1494,7 @@ window.SCENES = SCENES;
       decoratePage(app);
       // сова Розы сидит на аватарке, к ней прилетает ворон DasMotheus (scenes/birds.js)
       var emblem = app.querySelector('.hero .emblem');
-      if (emblem && window.CWSBirds) CWSBirds.mount({ anchor: emblem, host: 'owl', onSecret: function (id) { if (id === 'owl') found('owl'); } });
+      if (emblem && window.CWSBirds) CWSBirds.mount({ anchor: emblem, host: 'owl', perches: crowPerches, onSecret: function (id) { if (id === 'owl' || id === 'anger') found(id); } });
     },
 
     unmount: function () {
