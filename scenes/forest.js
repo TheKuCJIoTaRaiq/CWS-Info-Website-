@@ -528,37 +528,149 @@ window.SCENES = SCENES;
     return s + '</g>';
   }
 
+  // Та же тварь, но ближе: k — во сколько раз крупнее, cls — c2 (среди средних деревьев) или c3 (среди ближних)
+  function creatureStep(x, base, k, cls) {
+    return creature(0, 0).replace('class="creature egg" data-egg="creature" transform="translate(0 0)"',
+      'class="c-step ' + cls + '" transform="translate(' + x + ' ' + base + ') scale(' + k + ')"');
+  }
+
   /* ---------- гнев леса ----------
-     Нажать на тварь (или тронуть кости и клинок у камня) — она поднимает руку и указывает прямо на тебя.
-     Все глаза в лесу открываются и смотрят туда же, лес темнеет, края краснеют, потом сверху и снизу
-     наползают «веки»: дёргаются, будто пытаются удержаться открытыми, — и схлопываются. Выкидывает на главную. */
+     Нажать на тварь (или тронуть кости и клинок у камня) — и она рывками приближается: моргнул — она ближе,
+     ещё раз — уже среди ближних деревьев, в половину экрана. Поднимает руку и указывает на тебя.
+     Все глаза в лесу открываются и смотрят туда же, лес темнеет, края краснеют и пульсируют.
+     Потом веки: опускаются, ты будто дёргаешься и снова открываешь глаза — каждый раз медленнее
+     и не до конца, картинка плывёт и бледнеет — и последний раз они закрываются совсем.
+     Просыпаешься на главной: веки медленно приоткрываются. */
+
+  // Веки на весь экран (canvas поверх страницы). keys — [секунда, насколько открыты 0..1]
+  function eyelids(keys, onDone) {
+    var c = document.createElement('canvas'), g = c.getContext('2d'), stage = document.getElementById('stage');
+    c.className = 'wrath-lids';
+    document.body.appendChild(c);
+    var d = Math.min(window.devicePixelRatio || 1, 2), w, h, veins = [], lashes = [], t0 = performance.now(), raf, R = seeded(3131);
+    function size() {
+      w = window.innerWidth; h = window.innerHeight;
+      c.width = Math.round(w * d); c.height = Math.round(h * d); g.setTransform(d, 0, 0, d, 0, 0);
+      veins = [];
+      for (var i = 0; i < 14; i++) {
+        var x = R() * w, side = i % 2 ? 1 : -1, len = 14 + R() * 26, pts = [[x, 0]];
+        for (var k = 1; k < 4; k++) pts.push([x + (R() - 0.5) * 14 * k, side * len * k / 3]);
+        veins.push({ side: side, pts: pts });
+      }
+      // ресницы: неровно, разной длины — мягкие тёмные пряди у самого края
+      lashes = [];
+      for (var lx = 0; lx < w; lx += 9 + R() * 16) lashes.push({ x: lx, len: 18 + R() * 26, bend: (R() - 0.5) * 14, wd: 1.6 + R() * 2.2 });
+    }
+    size();
+    function openAt(sec) {
+      if (sec <= keys[0][0]) return keys[0][1];
+      for (var i = 0; i < keys.length - 1; i++) {
+        var a = keys[i], b = keys[i + 1];
+        if (sec <= b[0]) { var k = (sec - a[0]) / (b[0] - a[0]); k = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; return a[1] + (b[1] - a[1]) * k; }
+      }
+      return keys[keys.length - 1][1];
+    }
+    // край века: посередине открыто больше всего, к уголкам — меньше (форма глаза)
+    function edge(x, o, sgn) {
+      var gap = o * h * 0.95, f = (x - w / 2) / (w * 0.72);
+      return h / 2 + sgn * gap * Math.max(0, 1 - f * f) * 0.5;
+    }
+    function draw(sec) {
+      var o = Math.max(0, Math.min(1, openAt(sec)));
+      g.clearRect(0, 0, w, h);
+      if (o < 0.995) {
+        [-1, 1].forEach(function (sgn) {
+          // само веко
+          g.beginPath();
+          g.moveTo(-10, sgn < 0 ? -10 : h + 10);
+          for (var x = -10; x <= w + 10; x += 12) g.lineTo(x, edge(x, o, sgn));
+          g.lineTo(w + 10, sgn < 0 ? -10 : h + 10);
+          g.closePath();
+          var gy = edge(w / 2, o, sgn), gr = g.createLinearGradient(0, gy, 0, gy + sgn * 140);
+          gr.addColorStop(0, '#1d0a0b'); gr.addColorStop(0.25, '#0d0405'); gr.addColorStop(1, '#000');
+          g.fillStyle = gr; g.fill();
+          // прожилки у края
+          g.strokeStyle = 'rgba(110,14,22,.22)'; g.lineWidth = 0.9;
+          veins.forEach(function (v) {
+            if (v.side !== sgn) return;
+            var by = edge(v.pts[0][0], o, sgn);
+            g.beginPath();
+            v.pts.forEach(function (p, i) { var px = p[0], py = by + p[1] * 1.4 + sgn * 6; if (i) g.lineTo(px, py); else g.moveTo(px, py); });
+            g.stroke();
+          });
+          // кромка века и ресницы
+          g.strokeStyle = '#3a0c10'; g.lineWidth = 4;
+          g.beginPath();
+          for (x = -10; x <= w + 10; x += 12) { var y = edge(x, o, sgn); if (x === -10) g.moveTo(x, y); else g.lineTo(x, y); }
+          g.stroke();
+          // ресницы вблизи — не в фокусе: мягкие, полупрозрачные, свисают в щель
+          g.save();
+          g.filter = 'blur(2.5px)';
+          g.strokeStyle = 'rgba(8,3,3,.75)'; g.lineCap = 'round';
+          lashes.forEach(function (L) {
+            var ey = edge(L.x, o, sgn), len = L.len * (sgn < 0 ? 1 : 0.55) * (0.6 + 0.4 * o);
+            g.lineWidth = L.wd * (sgn < 0 ? 1.3 : 1);
+            g.beginPath();
+            g.moveTo(L.x, ey);
+            g.quadraticCurveTo(L.x + L.bend * 0.4, ey - sgn * len * 0.6, L.x + L.bend, ey - sgn * len);
+            g.stroke();
+          });
+          g.restore();
+        });
+      }
+      if (o <= 0.01) { g.fillStyle = '#000'; g.fillRect(0, 0, w, h); } // сомкнулись — полная темнота
+      // за веками всё плывёт и бледнеет
+      if (stage) stage.style.filter = o > 0.98 ? '' : 'blur(' + ((1 - o) * 5).toFixed(1) + 'px) saturate(' + (0.35 + 0.65 * o).toFixed(2) + ')';
+    }
+    function loop(now) {
+      var sec = (now - t0) / 1000;
+      draw(sec);
+      if (sec < keys[keys.length - 1][0] + 0.05) raf = requestAnimationFrame(loop);
+      else onDone && onDone();
+    }
+    raf = requestAnimationFrame(loop);
+    window.addEventListener('resize', size);
+    return {
+      el: c,
+      stop: function () { cancelAnimationFrame(raf); window.removeEventListener('resize', size); c.remove(); if (stage) stage.style.filter = ''; }
+    };
+  }
+
+  // Засыпаешь: веки борются со сном, каждый раз открываются медленнее и не до конца
+  var LIDS_CLOSE = [[0, 1], [1.2, 0.55], [1.6, 0.85], [3.0, 0.34], [3.5, 0.62], [4.8, 0.17], [5.4, 0.4], [6.4, 0.06], [6.8, 0.18], [7.6, 0], [8.1, 0]];
+  // Просыпаешься на главной
+  var LIDS_OPEN = [[0, 0], [0.6, 0], [1.6, 0.25], [2.0, 0.1], [3.1, 0.6], [3.6, 0.45], [4.8, 1]];
+
   function wrath() {
     if (!st || st.wrathAt) return;
     st.wrathAt = performance.now();
     var root = st.root;
     found('wrath');
     st.nextEvent = Infinity; // обычные события леса больше не начинаются
-    root.classList.add('wrath', 'still');
+    if (typeof sceneView === 'function') sceneView(true); // блоки уезжают, чтобы ничего не закрывало лес
+    root.classList.add('wrath', 'still', 'blinking');
     var T = st.wrathT = [];
     function at(ms, fn) { T.push(setTimeout(fn, ms)); }
-    at(300, function () { root.classList.add('point'); });
-    at(1300, function () { root.classList.add('watching'); });
-    at(2600, function () { root.classList.add('hush'); });
-    var red = document.createElement('div'), lids = document.createElement('div');
+    function blink(then) { root.classList.add('blink'); at(240, function () { then(); root.classList.remove('blink'); }); }
+    at(700, function () { blink(function () { root.classList.add('step2'); }); });   // рывок ближе
+    at(2000, function () { blink(function () { root.classList.add('step3'); }); });  // ещё ближе — среди ближних деревьев
+    at(2600, function () { root.classList.add('point'); root.classList.remove('blinking'); });
+    at(3400, function () { root.classList.add('watching'); });
+    at(4600, function () { root.classList.add('hush'); });
+    var red = document.createElement('div');
     red.className = 'wrath-red';
-    lids.className = 'wrath-lids';
-    lids.innerHTML = '<i class="lid top"></i><i class="lid bot"></i>';
-    st.wrathEls = [red, lids];
-    at(5000, function () { document.body.appendChild(red); requestAnimationFrame(function () { red.classList.add('on'); }); });
-    at(6500, function () { document.body.appendChild(lids); });
-    at(13300, function () {
-      st.wrathEls = null; // теперь их убираем сами, уже на главной
-      location.hash = '#hub';
-      setTimeout(function () {
-        red.style.transition = lids.style.transition = 'opacity .9s ease';
-        red.style.opacity = lids.style.opacity = '0';
-        setTimeout(function () { red.remove(); lids.remove(); }, 1000);
-      }, 300);
+    st.wrathEls = [red];
+    at(5800, function () { document.body.appendChild(red); requestAnimationFrame(function () { red.classList.add('on'); }); });
+    at(7400, function () {
+      st.lids = eyelids(LIDS_CLOSE, function () {
+        // глаза закрылись — просыпаемся на главной
+        var lids = st && st.lids;
+        if (st) { st.lids = null; st.wrathEls = null; }
+        location.hash = '#hub';
+        red.remove();
+        if (lids) lids.stop();
+        var wake = eyelids(LIDS_OPEN, function () { wake.stop(); });
+      });
     });
   }
 
@@ -809,6 +921,7 @@ window.SCENES = SCENES;
     mid += branch(bx2 - 8, 300, 160, -170, 6, midCol, R2);
     midAnim += perchedRaven(bx2 - 86, 278, 0.75, true, '#8A1F3D', -7) + stickWard(640, 40, 230, 0.8);
     midAnim += runeStone(1440, 880, R) + perchedRaven(1432, 702, 0.9, true, '#C9A35A', -11);
+    midAnim += creatureStep(1075, 905, 1.15, 'c2'); // тварь после первого рывка
     // земля среднего плана — тоже уходит вниз
     mid = '<path d="M-40 2300L-40 884Q300 870 620 884T1100 878T1640 884L1640 2300Z" fill="url(#fGroundMid)"/>' +
       undergrowth(seeded(7070), 80, 884, 940, 22, ['#15231c', '#21362b'], function (x) { return x > 700 && x < 920; }) + mid;
@@ -836,6 +949,7 @@ window.SCENES = SCENES;
     ground += undergrowth(seeded(8080), 70, 885, 995, 26, ['#13211a', '#24392e'], function (x, y) {
       return x > trailEdge(TRAIL_L, y) - 16 && x < trailEdge(TRAIL_R, y) + 16;
     });
+    groundAnim += creatureStep(975, 992, 1.3, 'c3'); // после второго рывка — среди ближних деревьев, в половину экрана
     groundAnim += stoneCircle(seeded(1313)) +
       boulders([[520, 930, 22], [548, 952, 14], [470, 915, 12], [1120, 930, 26], [1160, 948, 16], [1092, 960, 11],
         [690, 902, 10], [930, 902, 12], [985, 916, 9], [640, 962, 18], [1210, 925, 9], [420, 940, 15]], seeded(9292), 1);
@@ -1983,6 +2097,7 @@ window.SCENES = SCENES;
       ['pointermove', 'pointerdown', 'keydown', 'touchstart', 'wheel'].forEach(function (ev) { window.removeEventListener(ev, moved); });
       if (st.wrathT) st.wrathT.forEach(clearTimeout);
       if (st.wrathEls) st.wrathEls.forEach(function (el) { el.remove(); });
+      if (st.lids) st.lids.stop();
       document.removeEventListener('keydown', onKey);
       st.stage.classList.remove('scene-forest', 'forest-lite', 'wisp-on');
       if (st.root.parentNode) st.root.parentNode.removeChild(st.root);

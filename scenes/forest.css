@@ -117,20 +117,22 @@
 .forest.point .arm-point { opacity: 1; transform: none; }
 .forest .arm-l { transition: opacity .4s ease; }
 .forest.point .arm-l { opacity: 0; }
+.forest .c-step { opacity: 0; }
+.forest.step2 .c2 { opacity: 1; }
+.forest.step3 .c2 { opacity: 0; }
+.forest.step3 .c3 { opacity: 1; }
+.forest.step2 .creature, .forest.step3 .creature { opacity: 0 !important; transition: none; }
+/* «моргнул» — короткое затемнение без вспышек, и тварь уже ближе */
+.forest.blinking .veil { transition: opacity .14s ease; }
+.forest.blink .veil { opacity: .92; }
 .wrath-red {
-  position: fixed; inset: 0; z-index: 60; pointer-events: auto; opacity: 0; transition: opacity 4s ease;
-  background: radial-gradient(ellipse at 50% 50%, rgba(120, 0, 10, 0) 25%, rgba(120, 0, 10, .45) 65%, rgba(45, 0, 0, .9) 100%);
+  position: fixed; inset: 0; z-index: 60; pointer-events: auto; opacity: 0; transition: opacity 3s ease;
+  background: radial-gradient(ellipse at 50% 50%, rgba(120, 0, 10, 0) 28%, rgba(120, 0, 10, .4) 66%, rgba(45, 0, 0, .88) 100%);
 }
-.wrath-red.on { opacity: 1; }
-.wrath-lids { position: fixed; inset: 0; z-index: 61; pointer-events: none; }
-.wrath-lids .lid { position: absolute; left: -15%; right: -15%; height: 0; background: #000; box-shadow: 0 0 50px 24px rgba(80, 0, 0, .6); animation: lidClose 6.6s ease-in-out forwards; }
-.wrath-lids .lid.top { top: 0; border-radius: 0 0 50% 50% / 0 0 100% 100%; }
-.wrath-lids .lid.bot { bottom: 0; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
-/* веки дёргаются: то опускаются, то снова приоткрываются, щель всё уже — и схлопываются */
-@keyframes lidClose {
-  0% { height: 0; } 12% { height: 16%; } 20% { height: 7%; } 34% { height: 27%; } 42% { height: 15%; }
-  56% { height: 35%; } 64% { height: 25%; } 78% { height: 43%; } 86% { height: 37%; } 100% { height: 54%; }
-}
+.wrath-red.on { opacity: 1; animation: redPulse 1.5s ease-in-out 3s infinite; }
+@keyframes redPulse { 0%, 100% { opacity: 1; } 18% { opacity: .78; } 30% { opacity: .95; } 45% { opacity: .8; } }
+/* веки рисуются на canvas (scenes/forest.js → eyelids) */
+.wrath-lids { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 61; pointer-events: auto; }
 
 /* ---------- вороны, тотем, обереги, знаки ---------- */
 .forest .perch { transition: opacity .25s ease; }
