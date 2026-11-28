@@ -239,7 +239,7 @@ window.SCENES = SCENES;
 
   // Домик на скале: тёплые окна, снег на крыше, дым из трубы
   function cabin(x, y) {
-    var s = '<g transform="translate(' + x + ' ' + y + ')">';
+    var s = '<g class="w-cabin" transform="translate(' + x + ' ' + y + ')">';
     s += '<path class="c-rock" d="M-120 40L-96 4L-60 -6L-20 0L40 -8L86 2L118 40Z"/>' +
       '<path class="c-snow" d="M-104 18L-92 4L-60 -6L-20 0L40 -8L86 2L100 14L60 6L20 9L-30 6L-70 4Z" opacity=".9"/>';
     s += '<rect class="c-wood" x="-54" y="-58" width="104" height="58"/>';
@@ -247,6 +247,8 @@ window.SCENES = SCENES;
     s += '<g class="w-win">' +
       '<circle cx="-24" cy="-30" r="46" fill="url(#wWinGlow)"/><circle cx="24" cy="-30" r="40" fill="url(#wWinGlow)"/>' +
       '<rect x="-34" y="-40" width="18" height="20" fill="#ffd66b"/><rect x="16" y="-40" width="16" height="20" fill="#ffc94d"/>' +
+      // кошка в окне — видно, если заглянуть в домик (тайна)
+      '<path class="w-cat" d="M-31 -20v-9l2-4l2 3h4l2-3l2 4v9z" fill="#2a1d14"/>' +
       '<path d="M-25 -40V-20M-34 -30H-16M24 -40V-20M16 -30H32" stroke="#4a2e16" stroke-width="2"/></g>';
     s += '<path class="c-wood" d="M-66 -54L0 -100L64 -54Z"/>' +
       '<path class="c-roof" d="M-74 -52L0 -106L72 -52L62 -48L0 -94L-64 -48Z"/>' +
@@ -255,6 +257,7 @@ window.SCENES = SCENES;
     // дым: несколько клубов поднимаются по очереди, ветер их сносит
     s += '<g class="w-smoke" transform="translate(33 -120)">';
     for (var p = 0; p < 6; p++) s += '<circle class="puff" r="9" style="animation-delay:' + (-p * 1.5) + 's"/>';
+    s += '<path class="w-heart" d="M0 6C-14-4-10-16 0-9C10-16 14-4 0 6Z"/>';
     s += '</g></g>';
     return s;
   }
@@ -439,7 +442,7 @@ window.SCENES = SCENES;
       grass += 'M' + n(gx) + ' ' + n(gy) + 'q' + n((R() - 0.5) * 10) + ' ' + n(-gl * 0.6) + ' ' + n((R() - 0.5) * 16) + ' ' + n(-gl);
     }
     ground += '<path class="c-grass" d="' + grass + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
-    ground += lamp(430, 790, 1, 120) + lamp(1170, 800, 0.9, 118);
+    ground += lamp(430, 790, 1, 120) + lamp(1170, 800, 0.9, 118) + snowman(760, 930);
     // ниже края картинки: снег продолжается, на нём тени сугробов, следы и камни (видно при прокрутке)
     var R5 = seeded(5150), below = '<rect class="c-snow" x="-40" y="1005" width="1680" height="1400"/>';
     for (i = 0; i < 7; i++) {
@@ -672,7 +675,7 @@ window.SCENES = SCENES;
     g.save();
     g.translate(C.x, C.y - up);
     g.scale(C.dir, 1);
-    g.rotate(Math.cos(C.ph) * 0.12);
+    g.rotate(C.sitting ? -0.45 : Math.cos(C.ph) * 0.12); // столбиком — привстал на задние лапы
     g.fillStyle = 'rgba(0,0,0,.18)'; // тень на снегу
     g.beginPath(); g.ellipse(0, up + 2, s * 0.45, s * 0.07, 0, 0, TAU); g.fill();
     g.fillStyle = '#eef3f6';
@@ -696,6 +699,7 @@ window.SCENES = SCENES;
     g.scale(C.dir, 1);
     g.fillStyle = 'rgba(0,0,0,.18)';
     g.beginPath(); g.ellipse(0, 2, s * 0.6, s * 0.07, 0, 0, TAU); g.fill();
+    if (C.jy || C.rot) { g.translate(0, C.jy - s * 0.3); g.rotate(C.rot); g.translate(0, s * 0.3); }
     // ноги
     g.strokeStyle = '#2a1a12'; g.lineWidth = s * 0.06; g.lineCap = 'round';
     [[-0.28, 1], [-0.18, -1], [0.22, -1], [0.32, 1]].forEach(function (l) {
@@ -763,12 +767,28 @@ window.SCENES = SCENES;
       var C = st.critters[i];
       if (C.gy) { C.y = groundY(C.gy); C.s = (C.kind === 'hare' ? 34 : 46) * st.scale + (C.kind === 'hare' ? 10 : 12); } // стоят на земле, даже если окно поменялось или страницу прокрутили
       if (C.kind === 'hare') {
-        var before = Math.sin(C.ph);
-        C.ph += 0.11 * k; C.x += C.dir * C.speed * (0.4 + Math.abs(Math.sin(C.ph))) * k;
-        if (before > 0 && Math.sin(C.ph) <= 0) st.prints.push({ x: C.x, y: C.y + 2, r: C.s * 0.07, dir: C.dir, life: 0 });
+        C.sitting = C.sitUntil > t; // окликнули — садится столбиком, потом удирает вдвое быстрее
+        if (C.sitUntil && !C.sitting && !C.ran) { C.ran = true; C.speed *= 1.9; }
+        if (!C.sitting) {
+          var before = Math.sin(C.ph);
+          C.ph += 0.11 * k; C.x += C.dir * C.speed * (0.4 + Math.abs(Math.sin(C.ph))) * k;
+          if (before > 0 && Math.sin(C.ph) <= 0) st.prints.push({ x: C.x, y: C.y + 2, r: C.s * 0.07, dir: C.dir, life: 0 });
+        } else C.ph = 0;
         drawHare(g, C);
       } else {
-        C.ph += 0.16 * k; C.x += C.dir * C.speed * k;
+        C.jy = 0; C.rot = 0;
+        if (C.pounceAt > 0) { // мышкует: прыжок дугой и нырок носом в снег
+          var pp = (t - C.pounceAt) / 1400;
+          if (pp < 1) {
+            C.jy = -Math.sin(Math.min(1, pp / 0.8) * Math.PI) * C.s * 0.9;
+            C.rot = -0.5 + Math.min(1, pp / 0.8) * 2.0;
+            C.x += C.dir * 0.5 * k;
+            if (pp > 0.78 && !C.puffed) {
+              C.puffed = true;
+              for (var q = 0; q < 26; q++) st.clumps.push({ x: C.x + C.dir * C.s * 0.5 + (Math.random() - 0.5) * 20, y: C.y - 4, vx: (Math.random() - 0.5) * 2.6, vy: -1.5 - Math.random() * 2.2, r: 1.2 + Math.random() * 2.4, life: 0 });
+            }
+          } else C.pounceAt = -1;
+        } else { C.ph += 0.16 * k; C.x += C.dir * C.speed * k; }
         drawFox(g, C);
       }
       if (C.x < -140 || C.x > st.w + 140) st.critters.splice(i, 1);
@@ -777,7 +797,7 @@ window.SCENES = SCENES;
 
   // Снегири на ветках (svg): серые спинки, красные грудки, чёрные шапочки
   function bullfinch(x, y, k, flip, delay) {
-    return '<g class="w-finch" style="animation-delay:' + delay + 's" transform="translate(' + x + ' ' + y + ') scale(' + (flip ? -k : k) + ' ' + k + ')">' +
+    return '<g class="w-finch" data-f="' + x + '" style="animation-delay:' + delay + 's" transform="translate(' + x + ' ' + y + ') scale(' + (flip ? -k : k) + ' ' + k + ')">' +
       '<path d="M-10 -6L-20 -2L-19 2L-9 0Z" fill="#1d1e22"/>' +
       '<ellipse cx="0" cy="-7" rx="11" ry="8.5" fill="#5d6873"/>' +
       '<path d="M-2 -2Q8 6 11 -6Q10 -12 4 -12Q-3 -9 -2 -2Z" fill="#e5533f"/>' +
@@ -803,12 +823,6 @@ window.SCENES = SCENES;
     });
   }
 
-  function onLampClick(e) {
-    var el = e.target.closest && e.target.closest('.w-lamp');
-    if (!el) return;
-    el.classList.toggle('off');
-    st.lampT = 0;
-  }
 
   /* ---------- украшения страницы: веточки, снег, сосульки, фонарь, венок ---------- */
 
@@ -978,7 +992,7 @@ window.SCENES = SCENES;
   }
 
   // С досок при наведении осыпается снег
-  var PLANKS = '.scene-winter .back, .scene-winter .pager a, .scene-winter .profile-link[href], .winter-ui .wu-btn, .winter-ui .wu-view, .scene-winter .chips li';
+  var PLANKS = '.scene-winter .back, .scene-winter .pager a, .scene-winter .profile-link[href], .winter-ui .wu-btn, .winter-ui .wu-view, .winter-ui .wu-sec, .scene-winter .chips li';
   function onOver(e) {
     if (!st || st.reduce) return;
     var el = e.target.closest && e.target.closest(PLANKS);
@@ -1037,6 +1051,266 @@ window.SCENES = SCENES;
     });
   }
 
+  /* ---------- тайны зимнего леса ----------
+     10 тайн, найденное запоминается в браузере. Найдёшь все — откроется награда.
+     Подсказки видны в списке, пока тайна не найдена. */
+
+  var SECRETS_KEY = 'cws-winter-secrets', SEEN_KEY = 'cws-winter-seen';
+  // [id, что открыто, подсказка]
+  var SECRETS = [
+    ['lamps', 'Погасить все фонари в лесу', 'Иногда в темноте видно больше…'],
+    ['owl', 'Сова повернула голову', 'Совы умеют то, чего не умеют другие птицы'],
+    ['snowman', 'Слепить снеговика', 'Посреди поляны лежит подозрительный сугроб'],
+    ['cabin', 'Заглянуть в домик у озера', 'Кто-то живёт в домике у озера'],
+    ['hare', 'Окликнуть зайца', 'Заяц пробегает быстро — успей его остановить'],
+    ['fox', 'Увидеть, как лиса ныряет в снег', 'Лиса тоже охотится зимой'],
+    ['finch', 'Познакомиться со всеми снегирями', 'Снегирей на ветках трое'],
+    ['wish', 'Поймать падающую звезду', 'Загадай желание, когда падают звёзды'],
+    ['weather', 'Побывать в лесу в любую погоду', 'Лес бывает разным — проверь все восемь погод'],
+    ['word', 'Позвать северное сияние', 'Набери на клавиатуре, что хочешь увидеть в небе']
+  ];
+  // Слова в награде — можно поменять на свои
+  var REWARD_TEXT = 'Ты нашла все тайны зимнего леса ❄';
+  var REWARD_NOTE = 'Ворон и сова будут ждать тебя здесь в любую погоду';
+  var WORDS = ['сияние', 'cbzybt']; // второе — то же слово, набранное в английской раскладке
+
+  function loadList(key) { try { return JSON.parse(localStorage.getItem(key)) || []; } catch (e) { return []; } }
+  function saveList(key, list) { try { localStorage.setItem(key, JSON.stringify(list)); } catch (e) {} }
+
+  function found(id) {
+    if (!st || st.found.indexOf(id) >= 0) return;
+    st.found.push(id);
+    saveList(SECRETS_KEY, st.found);
+    var s = SECRETS.filter(function (x) { return x[0] === id; })[0];
+    renderSecrets();
+    toast('✦ Тайна найдена: ' + s[1] + ' · ' + st.found.length + ' / ' + SECRETS.length);
+    if (st.found.length === SECRETS.length) setTimeout(function () { if (st) { toast('✦ Все тайны зимнего леса найдены!'); showReward(); } }, 2600);
+  }
+
+  function toast(text) {
+    var el = st.toastEl;
+    el.textContent = text;
+    el.classList.add('show');
+    clearTimeout(st.toastT);
+    st.toastT = setTimeout(function () { el.classList.remove('show'); }, 3600);
+  }
+
+  function renderSecrets() {
+    var n = st.found.length, all = n === SECRETS.length;
+    st.secBtn.textContent = '✦ Тайны · ' + n + ' / ' + SECRETS.length;
+    st.secBtn.classList.toggle('all', all);
+    var h = '<b>Тайны зимнего леса</b><ol>';
+    SECRETS.forEach(function (s) {
+      var ok = st.found.indexOf(s[0]) >= 0;
+      h += '<li class="' + (ok ? 'ok' : '') + '">' + esc(ok ? s[1] : s[2]) + '</li>';
+    });
+    h += '</ol>';
+    if (all) h += '<button type="button" class="ws-reward">✦ Награда</button>';
+    st.secList.innerHTML = h;
+  }
+
+  // Награда: ворон и сова под розово-золотым сиянием
+  function showReward() {
+    if (!st || document.querySelector('.winter-reward')) return;
+    var el = document.createElement('div');
+    el.className = 'winter-reward';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', 'Награда за все тайны');
+    el.innerHTML = '<figure><canvas width="720" height="420" aria-hidden="true"></canvas>' +
+      '<figcaption>' + esc(REWARD_TEXT) + '<small>' + esc(REWARD_NOTE) + '</small></figcaption></figure>';
+    document.body.appendChild(el);
+    var c = el.querySelector('canvas'), g = c.getContext('2d'), t0 = performance.now();
+    function paint(t) {
+      if (!el.isConnected) return;
+      var k = (t - t0) / 1000;
+      var sky = g.createLinearGradient(0, 0, 0, 420);
+      sky.addColorStop(0, '#060b1a'); sky.addColorStop(0.6, '#152a44'); sky.addColorStop(1, '#2a4a5e');
+      g.fillStyle = sky; g.fillRect(0, 0, 720, 420);
+      // сияние
+      for (var b = 0; b < 3; b++) {
+        for (var x = 0; x < 720; x += 6) {
+          var y = 150 + b * 30 + Math.sin(x * 0.012 + k * 0.6 + b) * 26, hh = 120 + 60 * Math.sin(x * 0.02 + b * 2 + k * 0.4);
+          var gr = g.createLinearGradient(0, y, 0, y - hh);
+          gr.addColorStop(0, 'rgba(255,156,207,0)'); gr.addColorStop(0.1, 'rgba(255,156,207,.45)');
+          gr.addColorStop(0.45, 'rgba(255,211,107,.25)'); gr.addColorStop(1, 'rgba(160,110,255,0)');
+          g.fillStyle = gr; g.fillRect(x, y - hh, 7, hh);
+        }
+      }
+      // звёзды
+      g.fillStyle = '#fff';
+      for (var i = 0; i < 60; i++) {
+        var sx = (i * 137) % 720, sy = (i * 89) % 200, a = 0.4 + 0.6 * Math.abs(Math.sin(k * 1.5 + i));
+        g.globalAlpha = a; g.fillRect(sx, sy, 1.6, 1.6);
+      }
+      g.globalAlpha = 1;
+      // снег внизу и ветка
+      g.fillStyle = '#eaf4fa'; g.beginPath(); g.moveTo(0, 420); g.lineTo(0, 380); g.quadraticCurveTo(360, 350, 720, 385); g.lineTo(720, 420); g.fill();
+      g.strokeStyle = '#4a3020'; g.lineWidth = 9; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(120, 322); g.quadraticCurveTo(360, 300, 620, 318); g.stroke();
+      g.fillStyle = '#f4fbff'; g.beginPath(); g.ellipse(360, 304, 190, 7, 0, 0, Math.PI * 2); g.fill();
+      // птицы прижались друг к другу
+      if (window.CWSBirds) {
+        CWSBirds.draw.raven(g, 292, 308, 150, { dir: 1, look: 0.9, lean: 0.14 }, t);
+        CWSBirds.draw.owl(g, 432, 308, 135, { dir: -1, look: 0.9, lean: 0.14, blink: 0.75 });
+      }
+      // сердечко
+      var hy = 120 + Math.sin(k * 2) * 6, r = 14;
+      g.fillStyle = '#ffd36b'; g.globalAlpha = 0.9;
+      g.beginPath(); g.moveTo(362, hy + r * 0.7);
+      g.bezierCurveTo(362 - r * 1.2, hy - r * 0.1, 362 - r * 0.6, hy - r * 1.1, 362, hy - r * 0.45);
+      g.bezierCurveTo(362 + r * 0.6, hy - r * 1.1, 362 + r * 1.2, hy - r * 0.1, 362, hy + r * 0.7);
+      g.fill(); g.globalAlpha = 1;
+      requestAnimationFrame(paint);
+    }
+    requestAnimationFrame(paint);
+    requestAnimationFrame(function () { el.classList.add('show'); });
+    el.addEventListener('click', function () { el.classList.remove('show'); setTimeout(function () { el.remove(); }, 500); });
+  }
+
+  function buildSecrets() {
+    var wrap = document.createElement('div');
+    wrap.className = 'wu-secrets';
+    wrap.innerHTML = '<button type="button" class="wu-sec" aria-expanded="false" aria-controls="ws-list"></button><div class="ws-list" id="ws-list"></div>';
+    st.ui.appendChild(wrap);
+    st.secBtn = wrap.querySelector('.wu-sec');
+    st.secList = wrap.querySelector('.ws-list');
+    st.secBtn.addEventListener('click', function () {
+      var open = !st.ui.classList.contains('sec-open');
+      st.ui.classList.toggle('sec-open', open);
+      st.ui.classList.remove('open');
+      st.secBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    st.secList.addEventListener('click', function (e) { if (e.target.closest('.ws-reward')) showReward(); });
+    var tEl = document.createElement('div');
+    tEl.className = 'winter-toast';
+    tEl.setAttribute('role', 'status');
+    document.body.appendChild(tEl);
+    st.toastEl = tEl;
+    st.found = loadList(SECRETS_KEY).filter(function (id) { return SECRETS.some(function (s) { return s[0] === id; }); });
+    st.seen = loadList(SEEN_KEY);
+    renderSecrets();
+  }
+
+  // погода, в которой побывали
+  function sawWeather(key) {
+    if (!st.seen || st.seen.indexOf(key) >= 0) return;
+    st.seen.push(key);
+    saveList(SEEN_KEY, st.seen);
+    if (ORDER.every(function (k) { return st.seen.indexOf(k) >= 0; })) found('weather');
+  }
+
+  // снеговик растёт с каждым нажатием на сугроб
+  function buildSnowman(stage) {
+    st.snow = stage;
+    st.root.classList.remove('sm-1', 'sm-2', 'sm-3');
+    if (stage) st.root.classList.add('sm-' + stage);
+  }
+
+  function burstNote(x, y, ch) {
+    var f = document.createElement('i');
+    f.className = 'wd-note';
+    f.textContent = ch;
+    f.style.left = x + 'px'; f.style.top = y + 'px';
+    st.flakeBox.appendChild(f);
+    setTimeout(f.remove.bind(f), 1600);
+  }
+
+  // Нажатия по самому лесу: фонари, снегири, сугроб, домик, звери, падающие звёзды
+  function onSceneClick(e) {
+    if (!st) return;
+    var tg = e.target;
+    var lampEl = tg.closest && tg.closest('.w-lamp');
+    if (lampEl) {
+      lampEl.classList.toggle('off');
+      st.lampT = 0;
+      var allOff = st.lamps.every(function (l) { return l.classList.contains('off'); });
+      st.root.classList.toggle('dark', allOff);
+      if (allOff) found('lamps');
+      return;
+    }
+    var finch = tg.closest && tg.closest('.w-finch');
+    if (finch) {
+      finch.classList.remove('chirp'); void finch.getBoundingClientRect(); finch.classList.add('chirp');
+      burstNote(e.clientX, e.clientY - 10, '♪');
+      var fi = finch.getAttribute('data-f');
+      if (st.finches.indexOf(fi) < 0) st.finches.push(fi);
+      if (st.finches.length >= 3) found('finch');
+      return;
+    }
+    if (tg.closest && tg.closest('.w-drift')) {
+      if (st.snow < 3) {
+        buildSnowman(st.snow + 1);
+        burstNote(e.clientX, e.clientY - 10, '❄');
+        if (st.snow === 3) found('snowman');
+      }
+      return;
+    }
+    if (tg.closest && tg.closest('.w-cabin')) {
+      st.root.classList.add('peek');
+      clearTimeout(st.peekT);
+      st.peekT = setTimeout(function () { if (st) st.root.classList.remove('peek'); }, 6500);
+      found('cabin');
+      return;
+    }
+  }
+
+  // Звери и звёзды нарисованы на canvas — проверяем, попал ли клик по ним
+  function onCanvasClick(e) {
+    if (!st) return;
+    var tg = e.target;
+    if (tg.closest && tg.closest('a, button, input, .panel, .rail, .topbar, .winter-ui, .wd-lantern')) return;
+    var x = e.clientX, y = e.clientY, t = performance.now(), i;
+    for (i = 0; i < st.critters.length; i++) {
+      var C = st.critters[i], w = C.s * (C.kind === 'fox' ? 0.8 : 0.6);
+      if (Math.abs(x - C.x) < w && y < C.y + 8 && y > C.y - C.s * 0.9) {
+        if (C.kind === 'hare' && !C.sitUntil) { C.sitUntil = t + 2200; burstNote(x, y - 20, '!'); found('hare'); }
+        if (C.kind === 'fox' && !C.pounceAt) { C.pounceAt = t; found('fox'); }
+        return;
+      }
+    }
+    for (i = 0; i < st.shoots.length; i++) {
+      var Z = st.shoots[i];
+      if (Math.abs(x - Z.x) < 60 && Math.abs(y - Z.y) < 45) {
+        st.shoots.splice(i, 1);
+        for (var k = 0; k < 6; k++) burstNote(x + (Math.random() - 0.5) * 40, y + (Math.random() - 0.5) * 30, '✦');
+        found('wish');
+        return;
+      }
+    }
+  }
+
+  function onKeyWord(e) {
+    if (!st || !e.key || e.key.length !== 1 || (e.target && /input|textarea/i.test(e.target.tagName))) return;
+    st.typed = (st.typed + e.key.toLowerCase()).slice(-12);
+    if (WORDS.some(function (w) { return st.typed.slice(-w.length) === w; })) {
+      st.typed = '';
+      if (st.weather !== 'aurora') setWeather('aurora');
+      st.root.classList.add('burst');
+      clearTimeout(st.burstT);
+      st.burstT = setTimeout(function () { if (st) st.root.classList.remove('burst'); }, 12000);
+      found('word');
+    }
+  }
+
+  // Снеговик (svg): три кома, угольки, морковка, жёлтый шарф с зелёной полоской, руки-веточки
+  function snowman(x, y) {
+    return '<g transform="translate(' + x + ' ' + y + ') scale(1.5) translate(' + (-x) + ' ' + (-y) + ')">' + snowmanParts(x, y) + '</g>';
+  }
+  function snowmanParts(x, y) {
+    return '<g class="w-drift"><path class="c-shade" d="M' + (x - 70) + ' ' + (y + 14) + 'Q' + x + ' ' + (y - 30) + ' ' + (x + 72) + ' ' + (y + 14) + 'Z"/>' +
+      '<path class="c-snow" d="M' + (x - 62) + ' ' + (y + 14) + 'Q' + (x - 6) + ' ' + (y - 24) + ' ' + (x + 64) + ' ' + (y + 14) + 'Z"/></g>' +
+      '<g class="sm sm1"><circle class="c-snow" cx="' + x + '" cy="' + (y - 18) + '" r="28"/><path class="c-shade" opacity=".5" d="M' + (x - 26) + ' ' + (y - 10) + 'Q' + x + ' ' + (y + 14) + ' ' + (x + 26) + ' ' + (y - 10) + 'Q' + x + ' ' + (y + 4) + ' ' + (x - 26) + ' ' + (y - 10) + 'Z"/></g>' +
+      '<g class="sm sm2"><circle class="c-snow" cx="' + x + '" cy="' + (y - 58) + '" r="20"/>' +
+      '<path d="M' + (x - 18) + ' ' + (y - 62) + 'L' + (x - 46) + ' ' + (y - 80) + 'M' + (x - 38) + ' ' + (y - 75) + 'L' + (x - 44) + ' ' + (y - 88) + 'M' + (x + 18) + ' ' + (y - 62) + 'L' + (x + 48) + ' ' + (y - 76) + 'M' + (x + 40) + ' ' + (y - 72) + 'L' + (x + 48) + ' ' + (y - 86) + '" stroke="#4a3020" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="' + x + '" cy="' + (y - 62) + '" r="2.4" fill="#1d1e22"/><circle cx="' + x + '" cy="' + (y - 52) + '" r="2.4" fill="#1d1e22"/></g>' +
+      '<g class="sm sm3"><circle class="c-snow" cx="' + x + '" cy="' + (y - 90) + '" r="14"/>' +
+      '<path d="M' + (x - 16) + ' ' + (y - 78) + 'Q' + x + ' ' + (y - 70) + ' ' + (x + 16) + ' ' + (y - 78) + 'L' + (x + 15) + ' ' + (y - 72) + 'Q' + x + ' ' + (y - 64) + ' ' + (x - 15) + ' ' + (y - 72) + 'Z" fill="#f5c84c"/>' +
+      '<path d="M' + (x + 8) + ' ' + (y - 74) + 'l6 20l6-3l-6-17z" fill="#f5c84c"/><path d="M' + (x - 15) + ' ' + (y - 75) + 'Q' + x + ' ' + (y - 68) + ' ' + (x + 15) + ' ' + (y - 75) + '" stroke="#5f9c7c" stroke-width="2" fill="none"/>' +
+      '<circle cx="' + (x - 5) + '" cy="' + (y - 93) + '" r="2" fill="#1d1e22"/><circle cx="' + (x + 5) + '" cy="' + (y - 93) + '" r="2" fill="#1d1e22"/>' +
+      '<path d="M' + x + ' ' + (y - 89) + 'l14 3l-14 3z" fill="#f08a2c"/>' +
+      '<path d="M' + (x - 13) + ' ' + (y - 100) + 'Q' + x + ' ' + (y - 122) + ' ' + (x + 13) + ' ' + (y - 100) + 'Z" fill="#2f5d4a"/><circle cx="' + x + '" cy="' + (y - 114) + '" r="4" fill="#f5c84c"/></g>';
+  }
+
   /* ---------- переключение погоды ---------- */
 
   function setWeather(key, instant) {
@@ -1049,6 +1323,7 @@ window.SCENES = SCENES;
     COLOR_VARS.forEach(function (v) { root.style.setProperty('--' + v, Wt.c[v]); });
     NUM_VARS.forEach(function (v) { root.style.setProperty('--' + v, Wt.v[v]); });
     root.setAttribute('data-weather', key);
+    if (st.seen) sawWeather(key);
     for (var p in Wt.p) { st.pt[p] = Wt.p[p]; if (instant) st.p[p] = Wt.p[p]; }
     if (instant) { st.flakes.length = 0; }
     // табличка с погодой
@@ -1092,6 +1367,7 @@ window.SCENES = SCENES;
     btn.addEventListener('click', function () {
       var open = !el.classList.contains('open');
       el.classList.toggle('open', open);
+      el.classList.remove('sec-open');
       btn.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     el.querySelector('.wu-list').addEventListener('click', function (e) {
@@ -1099,7 +1375,7 @@ window.SCENES = SCENES;
       if (b) chooseMode(b.getAttribute('data-w'));
     });
     st.onDocClick = function (e) {
-      if (!el.contains(e.target) && el.classList.contains('open')) { el.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
+      if (!el.contains(e.target)) { el.classList.remove('open', 'sec-open'); btn.setAttribute('aria-expanded', 'false'); }
     };
     document.addEventListener('click', st.onDocClick);
     st.ui = el;
@@ -1144,7 +1420,10 @@ window.SCENES = SCENES;
       };
       st.spr.push(sprite('255,214,120', [[0, 0.9], [0.3, 0.45], [1, 0]]));
       if (/[?&]zveri/.test(location.search)) st.nextCritter = performance.now() + 1500; // ?zveri — заяц или лиса выбегают сразу
-      root.addEventListener('click', onLampClick);
+      root.addEventListener('click', onSceneClick);
+      st.finches = []; st.typed = ''; st.snow = 0;
+      document.addEventListener('click', onCanvasClick);
+      document.addEventListener('keydown', onKeyWord);
       st.flakeBox = document.createElement('div');
       st.flakeBox.className = 'wd-flakes';
       st.flakeBox.setAttribute('aria-hidden', 'true');
@@ -1152,6 +1431,8 @@ window.SCENES = SCENES;
       document.addEventListener('pointerover', onOver);
       resize();
       buildUI();
+      buildSecrets();
+      if (st.found.indexOf('snowman') >= 0) buildSnowman(3); // снеговик, однажды слепленный, так и стоит
 
       var saved = null;
       try { saved = localStorage.getItem(STORE); } catch (e) {}
@@ -1194,7 +1475,7 @@ window.SCENES = SCENES;
       decoratePage(app);
       // сова Розы сидит на аватарке, к ней прилетает ворон DasMotheus (scenes/birds.js)
       var emblem = app.querySelector('.hero .emblem');
-      if (emblem && window.CWSBirds) CWSBirds.mount({ anchor: emblem, host: 'owl' });
+      if (emblem && window.CWSBirds) CWSBirds.mount({ anchor: emblem, host: 'owl', onSecret: function (id) { if (id === 'owl') found('owl'); } });
     },
 
     unmount: function () {
@@ -1206,6 +1487,11 @@ window.SCENES = SCENES;
       document.removeEventListener('click', st.onDocClick);
       document.removeEventListener('pointerover', onOver);
       document.removeEventListener('sceneview', st.onView);
+      document.removeEventListener('click', onCanvasClick);
+      document.removeEventListener('keydown', onKeyWord);
+      clearTimeout(st.toastT); clearTimeout(st.peekT); clearTimeout(st.burstT);
+      if (st.toastEl) st.toastEl.remove();
+      var rw = document.querySelector('.winter-reward'); if (rw) rw.remove();
       if (st.ro) st.ro.disconnect();
       if (window.CWSBirds) CWSBirds.unmount();
       st.flakeBox.remove();

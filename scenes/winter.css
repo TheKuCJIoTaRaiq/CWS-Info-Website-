@@ -124,6 +124,50 @@
   .winter *, .winter *::before { animation: none !important; }
 }
 
+/* ---------- тайны зимнего леса ---------- */
+.winter .w-finch, .winter .w-drift, .winter .w-cabin { pointer-events: auto; cursor: pointer; }
+.winter .w-finch.chirp { animation: wChirp .6s ease; }
+@keyframes wChirp { 0%, 100% { translate: 0 0; } 35% { translate: 0 -12px; rotate: -10deg; } 65% { translate: 0 -4px; rotate: 6deg; } }
+.winter .sm { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.3); transition: opacity .4s ease, transform .5s cubic-bezier(.3, 1.6, .5, 1); }
+.winter.sm-1 .sm1, .winter.sm-2 .sm1, .winter.sm-2 .sm2, .winter.sm-3 .sm { opacity: 1; transform: none; }
+.winter .w-cat { opacity: 0; transition: opacity .6s ease; }
+.winter.peek .w-cat { opacity: 1; }
+.winter .w-heart { fill: var(--fog); opacity: 0; transform-box: fill-box; transform-origin: center; }
+.winter.peek .w-heart { animation: wHeart 3.2s ease-out 2; }
+@keyframes wHeart { 0% { opacity: 0; transform: translate(0, 0) scale(.6); } 15% { opacity: .9; } 100% { opacity: 0; transform: translate(-30px, -120px) scale(2.2); } }
+.winter.dark .w-stars { opacity: max(var(--stars), .85); }
+.winter.dark .w-veil { fill: #02060c; opacity: .35; }
+.winter.burst .w-aur { opacity: 1; filter: brightness(1.35) saturate(1.25); }
+.winter.burst .aur0 { animation-duration: 7s, 2.4s; }
+.winter.burst .aur1 { animation-duration: 9s, 3s; }
+.winter.burst .aur2 { animation-duration: 6s, 2s; }
+.wd-note {
+  position: absolute; font-style: normal; font-weight: 700; font-size: 18px; color: #ffe08a; pointer-events: none;
+  text-shadow: 0 0 8px rgba(245, 200, 76, .8); animation: wNote 1.5s ease-out both;
+}
+@keyframes wNote { from { opacity: 1; transform: translate(-50%, 0) scale(.8); } to { opacity: 0; transform: translate(-50%, -46px) scale(1.2); } }
+.winter-toast {
+  position: fixed; left: 50%; bottom: calc(max(14px, env(safe-area-inset-bottom, 0px)) + 60px); z-index: 25; pointer-events: none;
+  transform: translate(-50%, 20px); opacity: 0; transition: opacity .5s ease, transform .5s ease;
+  padding: 10px 18px; max-width: 90vw; text-align: center; font: 600 15px var(--font-body); color: #ffe08a;
+  background: linear-gradient(165deg, rgba(232, 244, 250, .2), rgba(11, 24, 34, .92) 50%); border: 1.5px solid rgba(245, 200, 76, .55); border-radius: 14px;
+  box-shadow: 0 0 22px rgba(245, 200, 76, .35);
+}
+.winter-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.winter-reward {
+  position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px;
+  background: rgba(4, 9, 16, .82); opacity: 0; transition: opacity .6s ease; cursor: pointer;
+}
+.winter-reward.show { opacity: 1; }
+.winter-reward figure {
+  margin: 0; max-width: min(760px, 94vw); padding: 10px; border-radius: 18px;
+  background: linear-gradient(165deg, rgba(232, 244, 250, .22), rgba(11, 24, 34, .92) 45%); border: 1.5px solid rgba(245, 200, 76, .6);
+  box-shadow: 0 0 40px rgba(245, 200, 76, .35), 0 0 80px rgba(255, 156, 207, .25);
+}
+.winter-reward canvas { display: block; width: 100%; height: auto; border-radius: 12px; }
+.winter-reward figcaption { margin-top: 10px; text-align: center; font-family: var(--font-display); font-size: 22px; color: #ffe08a; }
+.winter-reward small { display: block; margin-top: 4px; font-family: var(--font-body); font-size: 14px; color: var(--muted); font-style: italic; }
+
 /* снегири на ветках подпрыгивают и вертятся */
 .winter .w-finch { transform-box: fill-box; animation: wFinch 7s ease-in-out infinite; }
 @keyframes wFinch {
@@ -153,13 +197,33 @@
 @keyframes wFlame { from { transform: scale(1, 1); } to { transform: scale(.85, 1.12); } }
 .winter.lite .w-lamp .halo, .winter.lite .w-lamp .flame { animation: none; }
 
+/* кнопки внизу, подсказка и награда лежат вне сцены — даём им те же цвета и шрифты */
+.winter-ui, .winter-toast, .winter-reward {
+  --w-gold: #f5c84c; --w-ink: #0b1822; --w-ice: #dcecf3;
+  --fg: #f1f6f8; --muted: #b9cdd6;
+  --font-display: 'Yeseva One', Georgia, serif;
+  --font-body: 'Nunito', 'Segoe UI', sans-serif;
+}
+
 /* ---------- переключатель погоды ---------- */
 .winter-ui {
   position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px)); z-index: 20;
   font-family: var(--font-body); font-size: 14px; color: var(--fg);
   display: flex; align-items: flex-end; gap: 12px;
 }
-.winter-ui .wu-view { padding: 7px 14px; cursor: pointer; font: 700 14px var(--font-body); }
+.winter-ui .wu-view, .winter-ui .wu-sec { padding: 7px 14px; cursor: pointer; font: 700 14px var(--font-body); }
+.winter-ui .wu-sec.all { color: #ffe08a; box-shadow: inset 0 2px 0 rgba(255, 214, 160, .3), 0 0 18px rgba(245, 200, 76, .6); }
+.winter-ui .ws-list {
+  display: none; position: absolute; left: 0; bottom: calc(100% + 14px); width: min(330px, 86vw); padding: 12px 14px;
+  background: linear-gradient(165deg, rgba(232, 244, 250, .2), rgba(11, 24, 34, .9) 45%); border: 1.5px solid rgba(222, 240, 248, .45); border-radius: 16px;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 12px 34px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .3);
+}
+.winter-ui.sec-open .ws-list { display: block; }
+.winter-ui .ws-list b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 17px; color: var(--w-gold); margin-bottom: 6px; }
+.winter-ui .ws-list ol { margin: 0; padding-left: 20px; }
+.winter-ui .ws-list li { padding: 3px 0; color: var(--muted); font-style: italic; opacity: .8; }
+.winter-ui .ws-list li.ok { color: #ffe08a; font-style: normal; opacity: 1; }
+.winter-ui .ws-reward { margin-top: 8px; padding: 6px 12px; cursor: pointer; font: 700 14px var(--font-body); color: var(--w-ink); background: var(--w-gold); border: 0; border-radius: 10px; }
 .winter-ui .wu-view[aria-pressed="true"] { box-shadow: inset 0 2px 0 rgba(255, 214, 160, .3), 0 0 18px rgba(245, 200, 76, .55); }
 .winter-ui .wu-btn { display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 11px; cursor: pointer; font: 700 14px var(--font-body); }
 .winter-ui .wu-ico { color: #eaf6fb; font-size: 16px; line-height: 1; }
@@ -181,7 +245,7 @@
 .winter-ui .wu-list button[data-w="auto"] { margin-bottom: 4px; border-color: rgba(143, 211, 165, .4); }
 
 /* ---------- кнопки — деревянные доски: снег сверху, сосульки снизу ---------- */
-.scene-winter .back, .scene-winter .pager a, .scene-winter .profile-link[href], .winter-ui .wu-btn, .winter-ui .wu-view, .scene-winter .chips li {
+.scene-winter .back, .scene-winter .pager a, .scene-winter .profile-link[href], .winter-ui .wu-btn, .winter-ui .wu-view, .winter-ui .wu-sec, .scene-winter .chips li {
   position: relative; color: #fff4dc; text-decoration: none; font-weight: 700;
   text-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 0 8px rgba(0, 0, 0, .25);
   background:
@@ -200,13 +264,13 @@
 .scene-winter .pager a:last-child { border-radius: 13px 9px 12px 8px / 8px 12px 9px 13px; }
 .scene-winter .profile-link[href] { display: inline-block; margin-top: 16px; padding: 9px 20px; }
 .scene-winter .chips li { padding: 6px 12px 6px 8px; }
-.scene-winter .back:hover, .scene-winter .pager a:hover, .scene-winter .profile-link[href]:hover, .winter-ui .wu-btn:hover, .winter-ui .wu-view:hover, .scene-winter .chips li:hover {
+.scene-winter .back:hover, .scene-winter .pager a:hover, .scene-winter .profile-link[href]:hover, .winter-ui .wu-btn:hover, .winter-ui .wu-view:hover, .winter-ui .wu-sec:hover, .scene-winter .chips li:hover {
   color: #fff; transform: translateY(-2px) rotate(-.6deg); filter: brightness(1.08);
   box-shadow: inset 0 2px 0 rgba(255, 214, 160, .35), inset 0 -3px 0 rgba(0, 0, 0, .25), 0 8px 18px rgba(0, 0, 0, .4), 0 0 18px rgba(245, 200, 76, .45);
 }
 .scene-winter .back:hover { transform: translate(-3px, -2px) rotate(-.6deg); }
 /* шапка снега */
-.scene-winter .back::before, .scene-winter .pager a::before, .scene-winter .profile-link[href]::before, .winter-ui .wu-btn::before, .winter-ui .wu-view::before, .scene-winter .chips li::before {
+.scene-winter .back::before, .scene-winter .pager a::before, .scene-winter .profile-link[href]::before, .winter-ui .wu-btn::before, .winter-ui .wu-view::before, .winter-ui .wu-sec::before, .scene-winter .chips li::before {
   content: ""; position: absolute; left: 4px; right: 7px; top: -7px; height: 12px; pointer-events: none;
   background:
     radial-gradient(8px 7px at 50% 100%, #f6fbff 96%, transparent) 0 0 / 15px 8px repeat-x,
@@ -216,7 +280,7 @@
   transform-origin: 50% 100%;
 }
 /* сосульки */
-.scene-winter .back::after, .scene-winter .pager a::after, .scene-winter .profile-link[href]::after, .winter-ui .wu-btn::after, .winter-ui .wu-view::after, .scene-winter .chips li::after {
+.scene-winter .back::after, .scene-winter .pager a::after, .scene-winter .profile-link[href]::after, .winter-ui .wu-btn::after, .winter-ui .wu-view::after, .winter-ui .wu-sec::after, .scene-winter .chips li::after {
   content: ""; position: absolute; left: 10px; right: 14px; bottom: -10px; height: 10px; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 10'%3E%3Cpath d='M0 0H34L32.5 0 31 6 29.5 0H23L21.6 3.5 20.2 0H13L11 9.5 9 0H5L4 3.2 3 0Z' fill='%23e2f2fa' fill-opacity='.92'/%3E%3C/svg%3E") 0 0 / 34px 10px repeat-x;
 }
@@ -323,5 +387,5 @@ body:has(.scene-winter) .home-volume input[type="range"] { accent-color: #f5c84c
 /* телефон */
 @media (max-width: 560px) {
   .winter-ui { flex-direction: column-reverse; align-items: flex-start; gap: 14px; }
-  .winter-ui .wu-btn, .winter-ui .wu-view { padding: 6px 12px 6px 9px; font-size: 13px; }
+  .winter-ui .wu-btn, .winter-ui .wu-view, .winter-ui .wu-sec { padding: 6px 12px 6px 9px; font-size: 13px; }
 }

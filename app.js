@@ -528,7 +528,7 @@ function vidRoute(m) {
 /* ---------- режим «Смотреть лес» ----------
    Блоки страницы уезжают вниз, остаются аватарка, ник и сама сцена со всеми её зверями.
    Кнопку для него показывают сцены (scenes/forest.js, scenes/winter.js).
-   Выйти: та же кнопка, Esc или прокрутка вниз. */
+   Выйти: та же кнопка или Esc (прокрутка режим не выключает — так удобнее смотреть). */
 
 function sceneView(on) {
   if (on === undefined) on = !stage.classList.contains('view-scene');
@@ -539,12 +539,6 @@ function sceneView(on) {
 }
 function viewOn() { return stage.classList.contains('view-scene'); }
 document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && viewOn()) sceneView(false); });
-window.addEventListener('wheel', function (e) { if (e.deltaY > 0 && viewOn()) sceneView(false); }, { passive: true });
-var viewTouchY = null;
-document.addEventListener('touchstart', function (e) { viewTouchY = e.touches[0].clientY; }, { passive: true });
-document.addEventListener('touchmove', function (e) {
-  if (viewOn() && viewTouchY !== null && viewTouchY - e.touches[0].clientY > 50) { viewTouchY = null; sceneView(false); }
-}, { passive: true });
 
 /* ---------- переходы между страницами ---------- */
 

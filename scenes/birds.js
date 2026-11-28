@@ -95,6 +95,19 @@
     hg.addColorStop(0, '#ffffff'); hg.addColorStop(1, '#dbe4ea');
     g.fillStyle = hg;
     g.beginPath(); g.arc(0, 0, 25 * u, 0, TAU); g.fill();
+    if (o.spin) { // голова поворачивается кругом: лицо уезжает вбок, видно затылок, лицо возвращается с другой стороны
+      var sa = o.spin * TAU, face = Math.cos(sa);
+      if (face < 0.05) {
+        g.strokeStyle = 'rgba(58,62,74,.45)'; g.lineWidth = 1.4 * u;
+        for (var sp = 0; sp < 5; sp++) { g.beginPath(); g.arc((sp % 3 - 1) * 8 * u + Math.sin(sa) * 6 * u, (-10 + sp * 5) * u, 3 * u, 0.2 * Math.PI, 0.8 * Math.PI); g.stroke(); }
+        g.restore();
+        g.restore();
+        return;
+      }
+      g.translate(Math.sin(sa) * 14 * u, 0);
+      g.scale(face, 1);
+      look = 0;
+    }
     g.fillStyle = 'rgba(255,255,255,.9)';
     g.beginPath(); g.ellipse(look * 3 * u, 3 * u, 19 * u, 16 * u, 0, 0, TAU); g.fill();
     for (var e = -1; e <= 1; e += 2) {
@@ -303,7 +316,8 @@
     var s = clamp(W * 0.5, 40, 82);
     var spots = { owl: cx + W * 0.27, raven: cx - W * 0.27 }; // сова всегда справа, ворон слева
     var P = {
-      owl: { x: spots.owl, y: py, s: s, dir: -1, look: 0, lean: 0, blink: 0, puff: 0, tilt: 0, fly: false, ph: 0, gift: '' },
+      owl: { x: spots.owl, y: py, s: s, dir: -1, look: 0, lean: 0, blink: 0, puff: 0, tilt: 0, fly: false, ph: 0, gift: '',
+        spin: bs.spinAt && t - bs.spinAt < 1800 ? (t - bs.spinAt) / 1800 : 0 },
       raven: { x: spots.raven, y: py, s: s * 1.12, dir: 1, look: 0, lean: 0, flap: 0, tilt: 0, fly: false, ph: 0, gift: '' },
       cx: cx, py: py, s: s, W: W, A: A
     };
@@ -453,14 +467,25 @@
   // Нажатие на птиц — прижимаются друг к другу (если гость рядом), иначе хозяин просто моргает и оглядывается
   function onClick(e) {
     if (!bs || !bs.P) return;
-    var P = bs.P, hit = false;
+    var P = bs.P, hit = '';
     ['owl', 'raven'].forEach(function (b) {
       var q = P[b];
       if (q.hidden) return;
-      if (Math.abs(e.clientX - q.x) < q.s * 0.5 && e.clientY < q.y + 6 && e.clientY > q.y - q.s * 1.1) hit = true;
+      if (Math.abs(e.clientX - q.x) < q.s * 0.5 && e.clientY < q.y + 6 && e.clientY > q.y - q.s * 1.1) hit = b;
     });
     if (!hit) return;
     var t = performance.now();
+    // три быстрых нажатия по сове — она поворачивает голову кругом (тайна на странице Розы)
+    if (hit === 'owl' && !P.owl.fly) {
+      bs.owlClicks = (bs.owlClicks || []).filter(function (c) { return t - c < 1600; });
+      bs.owlClicks.push(t);
+      if (bs.owlClicks.length >= 3) {
+        bs.owlClicks = [];
+        bs.spinAt = t;
+        if (bs.onSecret) bs.onSecret('owl');
+        return;
+      }
+    }
     if (bs.state === 'stay' && (!bs.act || bs.act === 'look')) startAct(t, 'snuggle');
     else if (bs.state === 'away') { bs.blinkEvery = 900; setTimeout(function () { if (bs) bs.blinkEvery = 4200; }, 2000); }
   }
@@ -468,7 +493,7 @@
   window.CWSBirds = {
     // anchor — аватарка; host — кто тут живёт ('owl' у Розы, 'raven' у DasMotheus)
     mount: function (opts) {
-      if (bs) { bs.anchor = opts.anchor; return; } // перерисовали страницу — просто новая аватарка
+      if (bs) { bs.anchor = opts.anchor; bs.onSecret = opts.onSecret; return; } // перерисовали страницу — просто новая аватарка
       var c = document.createElement('canvas');
       c.className = 'cws-birds';
       c.setAttribute('aria-hidden', 'true');
@@ -479,7 +504,8 @@
       bs = {
         c: c, g: c.getContext('2d'), anchor: opts.anchor, host: opts.host, visitor: opts.host === 'owl' ? 'raven' : 'owl',
         state: 'away', next: performance.now() + (special ? 1500 : 7000 + Math.random() * 5000), since: 0,
-        act: '', actAt: 0, actFx: {}, plan: [], parts: [], blinkEvery: 4200, special: special, reduce: reduce, born: performance.now()
+        act: '', actAt: 0, actFx: {}, plan: [], parts: [], blinkEvery: 4200, special: special, reduce: reduce, born: performance.now(),
+        onSecret: opts.onSecret, spinAt: 0
       };
       if (reduce && !special) bs.next = Infinity; // просили без анимаций — гость не прилетает (кроме 8 сентября)
       if (/[?&]birds\b/.test(location.search)) bs.next = performance.now() + 800; // ?birds — гость прилетает сразу
