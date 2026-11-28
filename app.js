@@ -525,6 +525,27 @@ function vidRoute(m) {
   document.addEventListener(evt, vidUnmute, { capture: true, passive: true });
 });
 
+/* ---------- режим «Смотреть лес» ----------
+   Блоки страницы уезжают вниз, остаются аватарка, ник и сама сцена со всеми её зверями.
+   Кнопку для него показывают сцены (scenes/forest.js, scenes/winter.js).
+   Выйти: та же кнопка, Esc или прокрутка вниз. */
+
+function sceneView(on) {
+  if (on === undefined) on = !stage.classList.contains('view-scene');
+  stage.classList.toggle('view-scene', !!on);
+  if (on) window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.dispatchEvent(new CustomEvent('sceneview', { detail: !!on }));
+  return !!on;
+}
+function viewOn() { return stage.classList.contains('view-scene'); }
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && viewOn()) sceneView(false); });
+window.addEventListener('wheel', function (e) { if (e.deltaY > 0 && viewOn()) sceneView(false); }, { passive: true });
+var viewTouchY = null;
+document.addEventListener('touchstart', function (e) { viewTouchY = e.touches[0].clientY; }, { passive: true });
+document.addEventListener('touchmove', function (e) {
+  if (viewOn() && viewTouchY !== null && viewTouchY - e.touches[0].clientY > 50) { viewTouchY = null; sceneView(false); }
+}, { passive: true });
+
 /* ---------- переходы между страницами ---------- */
 
 function findIndex(hash) {
@@ -549,6 +570,7 @@ function route() {
   var isHome = i < 0;
   creditEl.hidden = !isHome || typeof CREDIT === 'undefined' || !CREDIT;
   homeVolumeEl.hidden = !anyMusic; // ползунок на всех страницах
+  if (viewOn()) sceneView(false);
   if (!isHome) {
     var m = LIST[i];
     applyStage(m);

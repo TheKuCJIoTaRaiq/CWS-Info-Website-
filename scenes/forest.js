@@ -444,6 +444,13 @@ window.SCENES = SCENES;
     for (i = 0; i < 22; i++) ground += flower(R() * W, 900 + R() * 80, 6 + R() * 5, R);
     groundAnim += crystals(1520, 905, 54, R) + crystals(70, 945, 44, R) + crystals(1330, 960, 30, R);
     groundAnim += groundSigil(160, 930) + totem(160, 912, R2);
+    // ниже края картинки: тёмная почва с мхом, папоротниками и грибами (видно при прокрутке)
+    var R5 = seeded(5150), below = '<rect x="-40" y="995" width="1680" height="1400" fill="#0c1611"/>';
+    for (i = 0; i < 6; i++) below += '<ellipse cx="' + n(R5() * W) + '" cy="' + n(1040 + i * 55) + '" rx="' + n(220 + R5() * 200) + '" ry="' + n(18 + R5() * 14) + '" fill="#13221b" opacity=".8"/>';
+    for (i = 0; i < 26; i++) below += fern(R5() * W, 1030 + R5() * 280, 34 + R5() * 40, pick(R5, ['#16281f', '#1F352D', '#223b30']), R5);
+    for (i = 0; i < 14; i++) below += flower(R5() * W, 1040 + R5() * 260, 5 + R5() * 4, R5);
+    [[300, 1120], [980, 1180], [1420, 1090], [640, 1260]].forEach(function (p, k) { groundAnim += shroomCluster(p[0], p[1], 12 + R5() * 6, shroomCols[k % 3], R5); });
+    ground = below + ground;
     s += layer(0.2, [['', ground], ['', groundAnim]]);
 
     // ближние огромные деревья; ветви с лианами качаются отдельными слоями
@@ -466,6 +473,10 @@ window.SCENES = SCENES;
     swayR += boneCharm(1189, 164, 120) + perchedRaven(1319, 167, 1.2, true, '#C9A35A', -9);
     nearFront += canopy(60, -60, 25, 40, 90, '#060a08', R, moonGap(190)) + canopy(110, 15, 70, 9, 24, '#060a08', R, moonGap(175));
     for (i = 0; i < 12; i++) nearFront += fern(R() < 0.5 ? R() * 260 : W - R() * 260, 985 + R() * 20, 70 + R() * 50, '#0d1a13', R);
+    // подлесок у самого края: при прокрутке поднимается снизу и закрывает низ экрана
+    var R6 = seeded(6161);
+    nearFront += '<path d="M-40 2400L-40 1046Q240 1020 520 1044T1080 1040T1640 1036L1640 2400Z" fill="#060a08"/>';
+    for (i = 0; i < 30; i++) nearFront += fern(R6() * W, 1050 + R6() * 30, 60 + R6() * 50, pick(R6, ['#0d1a13', '#0a140f']), R6);
     s += layer(0.32, [['', nearBack], ['sway', swayL, ' data-ox="110" data-oy="200"'], ['sway r', swayR, ' data-ox="1500" data-oy="240"'], ['', nearFront]]);
 
     // затемнение и огромные глаза по бокам и за блоками (событие hush)
@@ -773,7 +784,7 @@ window.SCENES = SCENES;
       var d = L.depth;
       // если браузер умеет сам двигать слои при прокрутке (CSS), скрипт отвечает только за мышь
       var v = st.cssScroll ? 'translate(' + n(-st.mx * d * 70) + 'px,' + n(-st.my * d * 35) + 'px)' :
-        'translate(' + n(-st.mx * d * 70) + 'px,' + n(-sy * d * 0.8 - st.my * d * 35) + 'px) scale(' + (1 + Math.min(sy, 1600) * d * 0.0005).toFixed(4) + ')';
+        'translate(' + n(-st.mx * d * 70) + 'px,' + n(-Math.min(sy, 1000) * d * 0.8 - st.my * d * 35) + 'px) scale(' + (1 + Math.min(sy, 1000) * d * 0.0005).toFixed(4) + ')';
       if (v !== L.last) { L.el.style.transform = v; L.last = v; } // трогаем только если что-то сдвинулось
     });
   }
@@ -1198,6 +1209,7 @@ window.SCENES = SCENES;
     box.className = 'forest-secrets';
     box.innerHTML = '<button type="button" class="fs-btn" aria-expanded="false"></button>' +
       '<button type="button" class="fs-sound" aria-pressed="false"></button>' +
+      '<button type="button" class="fs-sound fs-view" aria-pressed="false">👁 Смотреть лес</button>' +
       '<input class="fs-vol" type="range" min="0" max="100" aria-label="Громкость звуков леса" hidden>' +
       '<ol class="fs-list"></ol>';
     stage.appendChild(box);
@@ -1211,6 +1223,13 @@ window.SCENES = SCENES;
       this.setAttribute('aria-expanded', open ? 'true' : 'false');
     });
     st.secretsEl = box; st.toastEl = toast;
+    var vb = box.querySelector('.fs-view');
+    vb.addEventListener('click', function () { if (typeof sceneView === 'function') sceneView(); });
+    st.onView = function (e) {
+      vb.setAttribute('aria-pressed', e.detail ? 'true' : 'false');
+      vb.textContent = e.detail ? '👁 Вернуть страницу' : '👁 Смотреть лес';
+    };
+    document.addEventListener('sceneview', st.onView);
     if (window.ForestSound) soundUI(box); else box.querySelector('.fs-sound').hidden = true;
     renderSecrets();
   }
@@ -1506,6 +1525,7 @@ window.SCENES = SCENES;
       window.removeEventListener('pointerdown', onMouse);
       clearTimeout(st.hidT);
       document.removeEventListener('click', onEmblem);
+      document.removeEventListener('sceneview', st.onView);
       document.removeEventListener('keydown', onKey);
       st.stage.classList.remove('scene-forest', 'forest-lite', 'wisp-on');
       if (st.root.parentNode) st.root.parentNode.removeChild(st.root);

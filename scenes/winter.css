@@ -30,7 +30,7 @@
   background: #0b1822; opacity: 0; transition: opacity 1.6s ease;
 }
 .winter.on { opacity: 1; }
-.winter svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.winter svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; } /* снег рисуется и ниже края — для прокрутки */
 .winter canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .winter .layer { position: absolute; inset: 0; transform-origin: 50% 70%; will-change: transform; }
 @supports (animation-timeline: scroll()) {
@@ -157,7 +157,10 @@
 .winter-ui {
   position: fixed; left: max(12px, env(safe-area-inset-left, 0px)); bottom: max(14px, env(safe-area-inset-bottom, 0px)); z-index: 20;
   font-family: var(--font-body); font-size: 14px; color: var(--fg);
+  display: flex; align-items: flex-end; gap: 12px;
 }
+.winter-ui .wu-view { padding: 7px 14px; cursor: pointer; font: 700 14px var(--font-body); }
+.winter-ui .wu-view[aria-pressed="true"] { box-shadow: inset 0 2px 0 rgba(255, 214, 160, .3), 0 0 18px rgba(245, 200, 76, .55); }
 .winter-ui .wu-btn { display: flex; align-items: center; gap: 8px; padding: 7px 14px 7px 11px; cursor: pointer; font: 700 14px var(--font-body); }
 .winter-ui .wu-ico { color: #eaf6fb; font-size: 16px; line-height: 1; }
 .winter-ui .wu-temp { color: #ffe08a; }
@@ -178,7 +181,7 @@
 .winter-ui .wu-list button[data-w="auto"] { margin-bottom: 4px; border-color: rgba(143, 211, 165, .4); }
 
 /* ---------- кнопки — деревянные доски: снег сверху, сосульки снизу ---------- */
-.scene-winter .back, .scene-winter .pager a, .scene-winter .profile-link[href], .winter-ui .wu-btn, .scene-winter .chips li {
+.scene-winter .back, .scene-winter .pager a, .scene-winter .profile-link[href], .winter-ui .wu-btn, .winter-ui .wu-view, .scene-winter .chips li {
   position: relative; color: #fff4dc; text-decoration: none; font-weight: 700;
   text-shadow: 0 1px 0 rgba(0, 0, 0, .55), 0 0 8px rgba(0, 0, 0, .25);
   background:
@@ -197,13 +200,13 @@
 .scene-winter .pager a:last-child { border-radius: 13px 9px 12px 8px / 8px 12px 9px 13px; }
 .scene-winter .profile-link[href] { display: inline-block; margin-top: 16px; padding: 9px 20px; }
 .scene-winter .chips li { padding: 6px 12px 6px 8px; }
-.scene-winter .back:hover, .scene-winter .pager a:hover, .scene-winter .profile-link[href]:hover, .winter-ui .wu-btn:hover, .scene-winter .chips li:hover {
+.scene-winter .back:hover, .scene-winter .pager a:hover, .scene-winter .profile-link[href]:hover, .winter-ui .wu-btn:hover, .winter-ui .wu-view:hover, .scene-winter .chips li:hover {
   color: #fff; transform: translateY(-2px) rotate(-.6deg); filter: brightness(1.08);
   box-shadow: inset 0 2px 0 rgba(255, 214, 160, .35), inset 0 -3px 0 rgba(0, 0, 0, .25), 0 8px 18px rgba(0, 0, 0, .4), 0 0 18px rgba(245, 200, 76, .45);
 }
 .scene-winter .back:hover { transform: translate(-3px, -2px) rotate(-.6deg); }
 /* шапка снега */
-.scene-winter .back::before, .scene-winter .pager a::before, .scene-winter .profile-link[href]::before, .winter-ui .wu-btn::before, .scene-winter .chips li::before {
+.scene-winter .back::before, .scene-winter .pager a::before, .scene-winter .profile-link[href]::before, .winter-ui .wu-btn::before, .winter-ui .wu-view::before, .scene-winter .chips li::before {
   content: ""; position: absolute; left: 4px; right: 7px; top: -7px; height: 12px; pointer-events: none;
   background:
     radial-gradient(8px 7px at 50% 100%, #f6fbff 96%, transparent) 0 0 / 15px 8px repeat-x,
@@ -213,7 +216,7 @@
   transform-origin: 50% 100%;
 }
 /* сосульки */
-.scene-winter .back::after, .scene-winter .pager a::after, .scene-winter .profile-link[href]::after, .winter-ui .wu-btn::after, .scene-winter .chips li::after {
+.scene-winter .back::after, .scene-winter .pager a::after, .scene-winter .profile-link[href]::after, .winter-ui .wu-btn::after, .winter-ui .wu-view::after, .scene-winter .chips li::after {
   content: ""; position: absolute; left: 10px; right: 14px; bottom: -10px; height: 10px; pointer-events: none;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 10'%3E%3Cpath d='M0 0H34L32.5 0 31 6 29.5 0H23L21.6 3.5 20.2 0H13L11 9.5 9 0H5L4 3.2 3 0Z' fill='%23e2f2fa' fill-opacity='.92'/%3E%3C/svg%3E") 0 0 / 34px 10px repeat-x;
 }
@@ -319,5 +322,6 @@ body:has(.scene-winter) .home-volume input[type="range"] { accent-color: #f5c84c
 
 /* телефон */
 @media (max-width: 560px) {
-  .winter-ui .wu-btn { padding: 6px 12px 6px 9px; font-size: 13px; }
+  .winter-ui { flex-direction: column-reverse; align-items: flex-start; gap: 14px; }
+  .winter-ui .wu-btn, .winter-ui .wu-view { padding: 6px 12px 6px 9px; font-size: 13px; }
 }

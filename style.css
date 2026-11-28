@@ -261,6 +261,11 @@ a { color: inherit; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+/* Режим «Смотреть лес» (кнопка есть у сцен): блоки уезжают вниз, остаются аватарка с ником и сцена */
+.stage .topbar, .stage .sections, .stage .rail { transition: transform .8s cubic-bezier(.5, 0, .3, 1), opacity .6s ease; }
+.stage.view-scene .topbar { opacity: 0; pointer-events: none; transform: translateY(-24px); }
+.stage.view-scene .sections, .stage.view-scene .rail { opacity: 0; pointer-events: none; transform: translateY(80vh); }
+
 /* Нижние элементы главной страницы и музыкальный индикатор Влада */
 .site-credit {
   position: fixed; left: max(14px, env(safe-area-inset-left, 0px));

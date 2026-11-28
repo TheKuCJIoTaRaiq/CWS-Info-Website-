@@ -34,7 +34,7 @@
   opacity: 0; transition: opacity 1.6s ease;
 }
 .forest.on { opacity: 1; }
-.forest svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.forest svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; } /* земля рисуется и ниже края — для прокрутки */
 .forest canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* каждый слой — отдельный svg, браузер двигает его видеокартой */
 .forest .layer { position: absolute; inset: 0; transform-origin: 50% 70%; will-change: transform; }

@@ -415,7 +415,8 @@ window.SCENES = SCENES;
 
     // средние заснеженные ели и снежный вал под ними
     var mid = '<path class="c-shade" d="M-40 1000L-40 790Q240 760 520 784T1060 778T1640 770L1640 1000Z"/>' +
-      '<path class="c-snow" d="M-40 1000L-40 806Q260 782 540 800T1080 794T1640 788L1640 1000Z"/>';
+      '<path class="c-snow" d="M-40 1000L-40 806Q260 782 540 800T1080 794T1640 788L1640 1000Z"/>' +
+      '<rect class="c-snow" x="-40" y="996" width="1680" height="1400"/>'; // снег уходит вниз — при прокрутке не видно пустоты
     var midX = [40, 230, 330, 470, 1110, 1430, 1550, 600, 1010];
     midX.forEach(function (mx, k) {
       var hh = (k > 6 ? 220 : 300) + R() * 140;
@@ -439,13 +440,30 @@ window.SCENES = SCENES;
     }
     ground += '<path class="c-grass" d="' + grass + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>';
     ground += lamp(430, 790, 1, 120) + lamp(1170, 800, 0.9, 118);
+    // ниже края картинки: снег продолжается, на нём тени сугробов, следы и камни (видно при прокрутке)
+    var R5 = seeded(5150), below = '<rect class="c-snow" x="-40" y="1005" width="1680" height="1400"/>';
+    for (i = 0; i < 7; i++) {
+      var by = 1040 + i * 60 + R5() * 30, bx = R5() * W;
+      below += '<path class="c-shade" opacity=".45" d="M' + n(bx - 260) + ' ' + n(by) + 'Q' + n(bx) + ' ' + n(by - 30) + ' ' + n(bx + 260) + ' ' + n(by) + 'Q' + n(bx) + ' ' + n(by - 12) + ' ' + n(bx - 260) + ' ' + n(by) + 'Z"/>';
+    }
+    for (i = 0; i < 18; i++) { // цепочка следов поперёк снега
+      var fx = 200 + i * 70, fy = 1110 + Math.sin(i * 0.7) * 18 + (i % 2) * 10;
+      below += '<ellipse class="c-shade" opacity=".55" cx="' + fx + '" cy="' + n(fy) + '" rx="7" ry="3.4"/>';
+    }
+    [[260, 1180, 0.9], [1340, 1150, 1.1], [820, 1260, 0.7]].forEach(function (r) {
+      below += '<g transform="translate(' + r[0] + ' ' + r[1] + ') scale(' + r[2] + ')"><path class="c-rock" d="M-60 20L-48 -16L-12 -30L30 -22L58 0L64 20Z"/><path class="c-snow" d="M-50 -10L-12 -30L30 -22L52 -6L20 -12L-14 -18Z"/></g>';
+    });
+    ground = below + ground;
     s += layer(0.22, [['', nearS], ['', ground]]);
 
     // еловые лапы сверху по углам (качаются на ветру) и сугробы в нижних углах
     var boughL = bough(-20, 40, 420, 18, R2, false) + bough(-30, 190, 300, 30, R2, false) + lamp(200, 190, 1.1, 0, 58) +
       bullfinch(118, 86, 1.15, false, -1) + bullfinch(282, 166, 1.05, true, -4);
     var boughR = bough(W + 20, 60, 400, 22, R2, true) + bough(W + 30, 230, 260, 34, R2, true) + bullfinch(1436, 143, 1.15, true, -2.5);
-    var drifts = '<path class="c-snow" d="M-40 1010L-40 950Q120 930 260 960Q180 990 -40 1010Z"/><path class="c-snow" d="M1640 1010L1640 940Q1480 920 1340 958Q1440 994 1640 1010Z"/>';
+    var drifts = '<path class="c-snow" d="M-40 1010L-40 950Q120 930 260 960Q180 990 -40 1010Z"/><path class="c-snow" d="M1640 1010L1640 940Q1480 920 1340 958Q1440 994 1640 1010Z"/>' +
+      // большой сугроб у самого края: при прокрутке поднимается снизу и закрывает низ экрана
+      '<path class="c-shade" d="M-40 2400L-40 1040Q200 1010 420 1036Q700 1066 940 1030Q1200 996 1420 1032Q1560 1050 1640 1030L1640 2400Z"/>' +
+      '<path class="c-snow" d="M-40 2400L-40 1052Q220 1024 430 1048Q700 1076 950 1042Q1200 1010 1420 1046Q1560 1062 1640 1044L1640 2400Z"/>';
     s += layer(0.34, [['sway', boughL, ' data-ox="0" data-oy="80"'], ['sway r', boughR, ' data-ox="1600" data-oy="100"'], ['', drifts]]);
 
     // поверх всего: туман у земли, белая пелена метели, морозные узоры, затемнение краёв
@@ -515,7 +533,7 @@ window.SCENES = SCENES;
     st.layers.forEach(function (L) {
       var d = L.depth;
       var v = st.cssScroll ? 'translate(' + n(-st.mx * d * 70) + 'px,' + n(-st.my * d * 35) + 'px)' :
-        'translate(' + n(-st.mx * d * 70) + 'px,' + n(-sy * d * 0.8 - st.my * d * 35) + 'px) scale(' + (1 + Math.min(sy, 1600) * d * 0.0005).toFixed(4) + ')';
+        'translate(' + n(-st.mx * d * 70) + 'px,' + n(-Math.min(sy, 1000) * d * 0.8 - st.my * d * 35) + 'px) scale(' + (1 + Math.min(sy, 1000) * d * 0.0005).toFixed(4) + ')';
       if (v !== L.last) { L.el.style.transform = v; L.last = v; }
     });
   }
@@ -630,18 +648,23 @@ window.SCENES = SCENES;
 
   /* ---------- звери и снег с веток ---------- */
 
-  // svg-координаты → экран (без поправки на движение слоёв — для зверей у земли это незаметно)
+  // svg-координаты → экран (без поправки на движение слоёв)
   function toScreen(x, y) { var vs = st.scale; return [st.ox + x * vs, st.oy + y * vs]; }
+  // Где на экране сейчас земля ближнего плана (слой 0.22): он уезжает вверх и чуть растёт при прокрутке
+  function groundY(svgY) {
+    var p = Math.min(window.scrollY || 0, 1000) / 1000, d = 0.22, o = st.h * 0.7, y = st.oy + svgY * st.scale;
+    return o + (y - o) * (1 + d * 0.5 * p) - p * d * 800;
+  }
 
   // Заяц-беляк: прыжками перебегает поляну и оставляет следы
   function spawnHare() {
-    var dir = Math.random() < 0.5 ? 1 : -1, g = toScreen(0, 935 + Math.random() * 30);
-    st.critters.push({ kind: 'hare', dir: dir, x: dir > 0 ? -60 : st.w + 60, y: g[1], ph: 0, s: 34 * st.scale + 10, speed: 2.2 + Math.random() });
+    var dir = Math.random() < 0.5 ? 1 : -1;
+    st.critters.push({ kind: 'hare', dir: dir, x: dir > 0 ? -60 : st.w + 60, gy: 935 + Math.random() * 30, ph: 0, speed: 2.2 + Math.random() });
   }
   // Лиса: рысцой проходит по снегу, хвост покачивается
   function spawnFox() {
-    var dir = Math.random() < 0.5 ? 1 : -1, g = toScreen(0, 950 + Math.random() * 20);
-    st.critters.push({ kind: 'fox', dir: dir, x: dir > 0 ? -90 : st.w + 90, y: g[1], ph: 0, s: 46 * st.scale + 12, speed: 1.3 + Math.random() * 0.4 });
+    var dir = Math.random() < 0.5 ? 1 : -1;
+    st.critters.push({ kind: 'fox', dir: dir, x: dir > 0 ? -90 : st.w + 90, gy: 950 + Math.random() * 20, ph: 0, speed: 1.3 + Math.random() * 0.4 });
   }
 
   function drawHare(g, C) {
@@ -734,10 +757,11 @@ window.SCENES = SCENES;
     // зверь (не в сильную метель — тогда они прячутся)
     if (t > st.nextCritter) {
       if (st.p.wind < 2) (Math.random() < 0.6 ? spawnHare : spawnFox)();
-      st.nextCritter = t + 35000 + Math.random() * 45000;
+      st.nextCritter = t + (st.viewing ? 9000 + Math.random() * 8000 : 35000 + Math.random() * 45000);
     }
     for (i = st.critters.length - 1; i >= 0; i--) {
       var C = st.critters[i];
+      if (C.gy) { C.y = groundY(C.gy); C.s = (C.kind === 'hare' ? 34 : 46) * st.scale + (C.kind === 'hare' ? 10 : 12); } // стоят на земле, даже если окно поменялось или страницу прокрутили
       if (C.kind === 'hare') {
         var before = Math.sin(C.ph);
         C.ph += 0.11 * k; C.x += C.dir * C.speed * (0.4 + Math.abs(Math.sin(C.ph))) * k;
@@ -954,7 +978,7 @@ window.SCENES = SCENES;
   }
 
   // С досок при наведении осыпается снег
-  var PLANKS = '.scene-winter .back, .scene-winter .pager a, .scene-winter .profile-link[href], .winter-ui .wu-btn, .scene-winter .chips li';
+  var PLANKS = '.scene-winter .back, .scene-winter .pager a, .scene-winter .profile-link[href], .winter-ui .wu-btn, .winter-ui .wu-view, .scene-winter .chips li';
   function onOver(e) {
     if (!st || st.reduce) return;
     var el = e.target.closest && e.target.closest(PLANKS);
@@ -1053,8 +1077,17 @@ window.SCENES = SCENES;
       '<div class="wu-list" id="wu-list" role="group" aria-label="Погода в лесу"><b>Погода</b>' +
       '<button type="button" data-w="auto" aria-pressed="false">Сама меняется</button>';
     ORDER.forEach(function (k) { h += '<button type="button" data-w="' + k + '" aria-pressed="false">' + esc(WEATHER[k].name) + '</button>'; });
-    el.innerHTML = h + '</div>';
+    el.innerHTML = h + '</div>' + '<button type="button" class="wu-view" aria-pressed="false">Смотреть лес</button>';
     document.body.appendChild(el);
+    var vb = el.querySelector('.wu-view');
+    vb.addEventListener('click', function () { if (typeof sceneView === 'function') sceneView(); });
+    st.onView = function (e) {
+      vb.setAttribute('aria-pressed', e.detail ? 'true' : 'false');
+      vb.textContent = e.detail ? 'Вернуть страницу' : 'Смотреть лес';
+      if (e.detail) { st.viewing = true; st.nextCritter = Math.min(st.nextCritter, performance.now() + 2500); } // пока смотрят — звери выходят чаще
+      else st.viewing = false;
+    };
+    document.addEventListener('sceneview', st.onView);
     var btn = el.querySelector('.wu-btn');
     btn.addEventListener('click', function () {
       var open = !el.classList.contains('open');
@@ -1172,6 +1205,7 @@ window.SCENES = SCENES;
       window.removeEventListener('pointermove', onMouse);
       document.removeEventListener('click', st.onDocClick);
       document.removeEventListener('pointerover', onOver);
+      document.removeEventListener('sceneview', st.onView);
       if (st.ro) st.ro.disconnect();
       if (window.CWSBirds) CWSBirds.unmount();
       st.flakeBox.remove();
