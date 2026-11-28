@@ -113,11 +113,23 @@
 .forest.wrath .c-eye { opacity: 1; }
 .forest .c-head { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 1.2s ease; }
 .forest.wrath .c-head { transform: rotate(-6deg); }
-/* рука к зрителю: поднимается от бедра и растёт — кисть будто приближается к экрану */
-.forest .arm-point { opacity: 0; transform-box: fill-box; transform-origin: 80% 10%; transform: translate(10px, 50px) scale(.45); transition: opacity .6s ease, transform 2.2s cubic-bezier(.25, .9, .3, 1); }
-.forest.point .arm-point { opacity: 1; transform: scale(1.4); }
-.forest .arm-r { transition: opacity .5s ease; }
-.forest.point .arm-r { opacity: 0; }
+/* смотрит в упор: череп наклоняется к тебе, глаза разгораются */
+.forest .c-eye { transform-box: fill-box; transform-origin: center; transition: transform 1.6s ease, opacity 1s ease; }
+.forest.point .c-head { transform: rotate(-9deg) scale(1.08); }
+.forest.point .c-eye { opacity: 1; transform: scale(1.9); }
+/* тень руки тянется к экрану: двигается только сдвигом и масштабом, размытие считается один раз */
+.wrath-hand {
+  position: fixed; left: 50%; top: 50%; width: min(70vw, 520px); z-index: 59; pointer-events: none;
+  filter: blur(3px) drop-shadow(0 0 18px rgba(110, 0, 12, .55)); will-change: transform, opacity;
+  animation: reachHand 3.4s cubic-bezier(.3, .1, .2, 1) forwards;
+}
+.wrath-hand svg { display: block; width: 100%; height: auto; }
+@keyframes reachHand {
+  0% { opacity: 0; transform: translate(10%, 40%) scale(.25) rotate(14deg); }
+  25% { opacity: .9; }
+  70% { transform: translate(-48%, -42%) scale(1.25) rotate(-4deg); }
+  100% { opacity: .95; transform: translate(-50%, -46%) scale(1.35) rotate(-6deg); }
+}
 .forest .c-step { opacity: 0; }
 .forest.step2 .c2 { opacity: 1; }
 .forest.step3 .c2 { opacity: 0; }

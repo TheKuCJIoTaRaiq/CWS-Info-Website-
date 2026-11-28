@@ -508,22 +508,6 @@ window.SCENES = SCENES;
         '<path d="M' + (sd * 50) + ' -108l' + (sd * -8) + ' 40M' + (sd * 50) + ' -108l' + (sd * -2) + ' 44M' + (sd * 50) + ' -108l' + (sd * 5) + ' 42M' + (sd * 50) + ' -108l' + (sd * 10) + ' 34" stroke="' + b + '" stroke-width="2.6" stroke-linecap="round"/></g>';
     }
     s += arm(-1, 'arm-l') + arm(1, 'arm-r');
-    // рука, указывающая прямо на зрителя: предплечье идёт вперёд и расширяется к нам (перспектива),
-    // костлявый кулак, указательный палец смотрит в экран и чуть вниз — видно ноготь и складки суставов
-    var bone = '#9a9282', boneD = '#5e574c', nail = '#ddd5c4';
-    s += '<g class="arm-point">' +
-      '<path d="M30 -250L40 -244L26 -228L6 -232Z" fill="' + b + '"/>' +
-      '<path d="M26 -228L6 -232" stroke="#1f1416" stroke-width="2"/>' +
-      // кулак: костяшки согнутых пальцев справа, большой палец слева
-      '<path d="M2 -236Q-2 -222 6 -212L24 -210Q32 -218 30 -230L24 -236Z" fill="' + bone + '"/>' +
-      '<path d="M20 -234q5 2 4 7M26 -232q4 3 2 8M24 -224q4 2 3 6" stroke="' + boneD + '" stroke-width="1.6" fill="none" stroke-linecap="round"/>' +
-      '<path d="M2 -234q-6 4 -4 12q2 4 6 3" fill="' + bone + '" stroke="' + boneD + '" stroke-width="1.2"/>' +
-      // указательный палец к зрителю: короткий и толстый из-за перспективы, на конце ноготь
-      '<path d="M7 -226Q4 -212 8 -202Q13 -197 18 -202Q21 -212 17 -226Z" fill="' + bone + '" stroke="' + boneD + '" stroke-width="1.2"/>' +
-      '<path d="M8 -218q5 2 9 0M8.5 -211q4 2 8 0" stroke="' + boneD + '" stroke-width="1.1" fill="none"/>' +
-      '<ellipse cx="13" cy="-202.5" rx="4" ry="3" fill="' + nail + '"/>' +
-      '<path d="M4 -238Q16 -242 28 -236" stroke="#1f1416" stroke-width="2.4" fill="none" opacity=".7"/>' + // тень от рукава/запястья
-      '</g>';
     // череп с рогами
     s += '<g class="c-head">' +
       '<path d="M-12 -304Q-30 -340 -26 -382M-22 -350L-46 -362M-26 -372L-40 -398M-27 -330L-52 -332M12 -304Q30 -340 26 -382M22 -350L46 -362M26 -372L40 -398M27 -330L52 -332" stroke="#1b1612" stroke-width="4" stroke-linecap="round" fill="none"/>' +
@@ -646,6 +630,24 @@ window.SCENES = SCENES;
     };
   }
 
+  // Тень руки: тёмный силуэт ладони с длинными костлявыми пальцами, тянется к экрану и растёт
+  function shadowHand() {
+    var f = [[-62, -92, -0.45], [-24, -118, -0.15], [14, -122, 0.1], [50, -104, 0.38]], d = '';
+    f.forEach(function (p) { // пальцы: из трёх фаланг, слегка согнуты, на концах когти
+      var x0 = 100 + p[0] * 0.45, y0 = 188, a = p[2], L = -p[1];
+      var x1 = x0 + Math.sin(a) * L * 0.42, y1 = y0 - Math.cos(a) * L * 0.42;
+      var x2 = x1 + Math.sin(a + 0.12) * L * 0.33, y2 = y1 - Math.cos(a + 0.12) * L * 0.33;
+      var x3 = x2 + Math.sin(a + 0.3) * L * 0.3, y3 = y2 - Math.cos(a + 0.3) * L * 0.3;
+      d += '<path d="M' + n(x0) + ' ' + y0 + 'L' + n(x1) + ' ' + n(y1) + 'L' + n(x2) + ' ' + n(y2) + 'L' + n(x3) + ' ' + n(y3) + '" stroke="#060304" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+        '<circle cx="' + n(x1) + '" cy="' + n(y1) + '" r="7.5" fill="#060304"/><circle cx="' + n(x2) + '" cy="' + n(y2) + '" r="6.5" fill="#060304"/>' +
+        '<path d="M' + n(x3 - 4) + ' ' + n(y3 + 2) + 'L' + n(x3 + Math.sin(a + 0.5) * 16) + ' ' + n(y3 - Math.cos(a + 0.5) * 16) + 'L' + n(x3 + 4) + ' ' + n(y3) + 'Z" fill="#060304"/>';
+    });
+    return '<svg viewBox="0 0 200 300" aria-hidden="true">' +
+      '<path d="M70 300L74 236Q60 214 66 190Q100 168 136 190Q144 214 128 236L132 300Z" fill="#060304"/>' +
+      '<path d="M68 214Q44 206 30 178Q28 168 36 168Q52 186 72 194Z" fill="#060304"/>' + // большой палец
+      d + '</svg>';
+  }
+
   // Засыпаешь: веки борются со сном, каждый раз открываются медленнее и не до конца
   var LIDS_CLOSE = [[0, 1], [1.2, 0.55], [1.6, 0.85], [3.0, 0.34], [3.5, 0.62], [4.8, 0.17], [5.4, 0.4], [6.4, 0.06], [6.8, 0.18], [7.6, 0], [8.1, 0]];
   // Просыпаешься на главной
@@ -664,12 +666,17 @@ window.SCENES = SCENES;
     function blink(then) { root.classList.add('blink'); at(240, function () { then(); root.classList.remove('blink'); }); }
     at(700, function () { blink(function () { root.classList.add('step2'); }); });   // рывок ближе
     at(2000, function () { blink(function () { root.classList.add('step3'); }); });  // ещё ближе — среди ближних деревьев
+    // смотрит в упор: череп наклоняется, глаза разгораются; к экрану тянется тень руки
     at(2600, function () { root.classList.add('point'); root.classList.remove('blinking'); });
+    var hand = document.createElement('div');
+    hand.className = 'wrath-hand';
+    hand.innerHTML = shadowHand();
+    at(3300, function () { document.body.appendChild(hand); });
     at(3400, function () { root.classList.add('watching'); });
     at(4600, function () { root.classList.add('hush'); });
     var red = document.createElement('div');
     red.className = 'wrath-red';
-    st.wrathEls = [red];
+    st.wrathEls = [red, hand];
     at(5800, function () { document.body.appendChild(red); requestAnimationFrame(function () { red.classList.add('on'); }); });
     at(7400, function () {
       st.lids = eyelids(LIDS_CLOSE, function () {
@@ -677,7 +684,7 @@ window.SCENES = SCENES;
         var lids = st && st.lids;
         if (st) { st.lids = null; st.wrathEls = null; }
         location.hash = '#hub';
-        red.remove();
+        red.remove(); hand.remove();
         if (lids) lids.stop();
         var wake = eyelids(LIDS_OPEN, function () { wake.stop(); });
       });
