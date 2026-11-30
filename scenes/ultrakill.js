@@ -411,7 +411,7 @@ window.SCENES = SCENES;
     if (kind === 'creatures') {
       title = 'Любимые существа';
       body = '<div class="ukm-creatures">' + st.m.mains.map(function (c, i) {
-        return '<figure class="ukm-cr" tabindex="0">' +
+        return '<figure class="ukm-cr' + (c.icon ? ' zoomable' : '') + '" tabindex="0" data-i="' + i + '"' + (c.icon ? ' role="button" title="Нажмите, чтобы увеличить"' : '') + '>' +
           '<div class="ukm-cr-pic">' + (c.icon ? '<canvas data-src="' + esc(c.icon) + '" aria-hidden="true"></canvas><img src="' + esc(c.icon) + '" alt="' + esc(c.name) + '">' : '<span class="ukm-cr-none">?</span>') + '</div>' +
           '<figcaption><b>' + esc(c.name || '???') + '</b>' +
           '<span>Объект #' + (i + 1) + '</span>' +
@@ -428,6 +428,11 @@ window.SCENES = SCENES;
     st.root.classList.add('win-open');
     st.winFrom = fromBtn || null;
     win.querySelector('.ukm-close').addEventListener('click', function () { closeWindow(); });
+    // клик (или Enter/пробел) по существу — картинка открывается крупно
+    Array.prototype.forEach.call(win.querySelectorAll('.ukm-cr.zoomable'), function (fig) {
+      fig.addEventListener('click', function () { openZoom(Number(fig.getAttribute('data-i')), fig); });
+      fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openZoom(Number(fig.getAttribute('data-i')), fig); } });
+    });
     Array.prototype.forEach.call(win.querySelectorAll('canvas[data-src]'), function (cv) {
       withImage(cv.getAttribute('data-src'), function (img) {
         if (!ditherTo(cv, img, 128, { gain: 1.25, keepRed: true })) cv.remove();
@@ -450,7 +455,31 @@ window.SCENES = SCENES;
     });
   }
 
+  // увеличенная картинка существа поверх меню
+  function openZoom(i, fromEl) {
+    var c = st.m.mains[i]; if (!c || !c.icon) return;
+    closeZoom(true);
+    var z = document.createElement('div');
+    z.className = 'ukm-zoom';
+    z.innerHTML = '<div class="ukm-zoom-box"><img src="' + esc(c.icon) + '" alt="' + esc(c.name) + '">' +
+      '<div class="ukm-zoom-cap"><b>' + esc(c.name) + '</b><span>Объект #' + (i + 1) + ' · ' + (c.down ? '<em class="err">выведен из строя</em>' : '<em>в строю</em>') + '</span></div>' +
+      '<button type="button" class="ukm-close">Закрыть ✕</button></div>';
+    z.addEventListener('click', function () { closeZoom(); });
+    st.root.appendChild(z);
+    st.zoom = z; st.zoomFrom = fromEl || null;
+    sfx.open();
+    z.querySelector('.ukm-close').focus({ preventScroll: true });
+  }
+  function closeZoom(silent) {
+    if (!st || !st.zoom) return false;
+    st.zoom.remove(); st.zoom = null;
+    if (!silent) sfx.close();
+    if (!silent && st.zoomFrom && document.contains(st.zoomFrom)) { st.quiet = true; st.zoomFrom.focus({ preventScroll: true }); st.quiet = false; }
+    return true;
+  }
+
   function closeWindow(silent) {
+    closeZoom(true);
     if (!st || st.win.hidden) return;
     cancelAnimationFrame(st.noiseRaf);
     st.win.innerHTML = ''; // заодно останавливает видео
@@ -682,8 +711,8 @@ window.SCENES = SCENES;
     } else {
       h += '<h1 class="ukm-logo"><canvas aria-hidden="true"></canvas><span class="ukm-sr">' + esc(m.nick || TITLE) + '</span></h1>';
     }
-    h += '<div class="ukm-sub">' + esc(up(rank || 'профиль').replace(/\s+/g, '_')) + ' ГОТОВ</div>';
-    h += '<div class="ukm-status"><span>ПРОФИЛЬ ' + esc(up(PROFILE_NAME)) + ' ЗАГРУЖЕН</span><span>ДИАГНОСТИКА...ОК</span><span>ОЖИДАНИЕ КОМАНДЫ<i class="ukm-caret">_</i></span></div>';
+    h += '<div class="ukm-sub">' + esc(up(rank || 'профиль')) + ' ГОТОВ</div>';
+    h += '<div class="ukm-status"><span>ПРОФИЛЬ <b class="ukm-hl">' + esc(up(PROFILE_NAME)) + '</b> ЗАГРУЖЕН</span><span>ДИАГНОСТИКА...ОК</span><span>ОЖИДАНИЕ КОМАНДЫ<i class="ukm-caret">_</i></span></div>';
     h += '<nav class="ukm-btns" aria-label="Меню профиля">';
     BUTTONS.forEach(function (b, i) {
       var style = ' style="--i:' + i + '"';
@@ -844,6 +873,7 @@ window.SCENES = SCENES;
       return;
     }
     if (e.key === 'Escape' && st.root.classList.contains('playing')) { e.preventDefault(); stopVideo(); return; }
+    if (e.key === 'Escape' && st.zoom) { e.preventDefault(); closeZoom(); return; }
     if (e.key === 'Escape' && !st.win.hidden) { e.preventDefault(); closeWindow(); return; }
     if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && st.win.hidden) {
       var btns = Array.prototype.slice.call(st.root.querySelectorAll('.ukm-btn'));

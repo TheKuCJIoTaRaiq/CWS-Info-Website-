@@ -107,10 +107,10 @@ var MEMBERS = [
       { name: 'Sarchias',           icon: 'img/members/thekucjlota/sarchias.webp' },
       { name: 'Dynasta',            icon: 'img/members/thekucjlota/dynasta.webp' },
       { name: 'Lmakosauruodon',     icon: 'img/members/thekucjlota/lmakosauruodon.webp' },
-      { name: 'Wewuix',             icon: '' },
-      { name: 'Thryxx',             icon: '' },
-      { name: 'Danténos',           icon: '', down: true },
-      { name: 'Novus Warden',       icon: '', down: true }
+      { name: 'Wewuix',             icon: 'img/members/thekucjlota/wewuix.webp' },
+      { name: 'Thryxx',             icon: 'img/members/thekucjlota/thryxx.webp' },
+      { name: 'Danténos',           icon: 'img/members/thekucjlota/dantenos.webp', down: true },
+      { name: 'Novus Warden',       icon: 'img/members/thekucjlota/novuswarden.webp', down: true }
     ],
     scene: 'ultrakill', // страница в виде меню игры (scenes/ultrakill.js)
     logo: 'img/members/thekucjlota/logo.png',
