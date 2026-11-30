@@ -406,3 +406,39 @@ html.ukm-on .profile-music.needs-click { border-color: #e0202a; box-shadow: none
 .ukm-note span.err, .ukm-cr figcaption em.err { color: var(--red); }
 .ukm-cr figcaption b { white-space: nowrap; overflow: hidden; }
 .ukm-note.n3 span { font-size: 10px; }
+
+/* ---------- окно «Скины» ---------- */
+.ukm-skins { display: flex; flex-direction: column; gap: clamp(14px, 2vw, 24px); }
+.ukm-sk-plates { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.6vw, 20px); }
+.ukm-sk-plate { display: flex; flex-direction: column; gap: 3px; padding: 14px 16px; border: 2px solid var(--w); border-radius: 6px; }
+.ukm-sk-plate.personal { border-style: dashed; border-color: var(--dim); }
+.ukm-sk-plate small, .ukm-sk-spec small { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--g); }
+.ukm-sk-tag { font: 700 clamp(30px, 4.2vw, 56px)/1 var(--ukm-font); color: var(--w); }
+.ukm-sk-plate.personal .ukm-sk-tag { color: var(--g); }
+.ukm-sk-name { font: 700 clamp(16px, 1.8vw, 24px)/1.2 var(--ukm-font); color: var(--w); }
+.ukm-sk-plate em { font-style: normal; align-self: flex-start; margin-top: 6px; padding: 2px 8px; border: 1px solid var(--g); color: var(--g); font-size: 12px; text-transform: uppercase; }
+.ukm-sk-plate i { font-style: normal; margin-top: 4px; font-size: 12px; color: var(--red); text-transform: uppercase; }
+.ukm-sk-h { margin: 0; font: 700 clamp(14px, 1.4vw, 18px)/1 var(--ukm-font); letter-spacing: .1em; text-transform: uppercase; color: var(--g); padding-bottom: 6px; border-bottom: 2px solid var(--dim); }
+.ukm-sk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: clamp(10px, 1.6vw, 18px); }
+.ukm-sk-card { margin: 0; padding: 8px; border: 2px solid var(--dim); border-radius: 6px; outline: none; cursor: zoom-in; }
+.ukm-sk-card:hover, .ukm-sk-card:focus-visible, .ukm-sk-spec .ukm-sk-zoom:hover, .ukm-sk-spec .ukm-sk-zoom:focus-visible { border-color: var(--w); }
+.ukm-sk-pic { position: relative; aspect-ratio: 1; background: radial-gradient(circle at 50% 60%, #14233a, #05080e 75%); border-radius: 4px; overflow: hidden; }
+.ukm-sk-pic img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+.ukm-sk-pic::after { content: "+"; position: absolute; right: 6px; bottom: 4px; font: 700 18px/1 var(--ukm-font); color: var(--w); opacity: .8; }
+.ukm-sk-card figcaption { margin-top: 8px; font: 700 clamp(15px, 1.5vw, 19px)/1.1 var(--ukm-font); color: var(--w); }
+.ukm-sk-specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: clamp(10px, 1.6vw, 18px); }
+.ukm-sk-spec { display: flex; align-items: center; gap: 14px; padding: 12px; border: 2px solid var(--dim); border-radius: 6px; min-width: 0; }
+.ukm-sk-spec.aside { border-style: dashed; }
+.ukm-sk-spec > div:last-child { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ukm-sk-spec b { font: 700 clamp(18px, 1.9vw, 26px)/1.1 var(--ukm-font); color: var(--w); }
+.ukm-sk-ico { flex: none; width: clamp(64px, 7vw, 92px); aspect-ratio: 1; display: grid; place-items: center; border: 2px solid var(--dim); border-radius: 6px; background: radial-gradient(circle at 50% 60%, #14233a, #05080e 75%); outline: none; }
+.ukm-sk-ico.ukm-sk-zoom { cursor: zoom-in; }
+.ukm-sk-ico img { width: 84%; height: 84%; object-fit: contain; }
+.ukm-sk-colors { width: min(100%, 190px); height: auto; margin-top: 2px; }
+.ukm-sk-aside { font-size: 11px; text-transform: uppercase; color: var(--g); }
+@media (max-width: 700px) { .ukm-sk-plates { grid-template-columns: 1fr; } .ukm-sk-grid { grid-template-columns: 1fr 1fr; } }
+
+/* ---------- окно «О себе» ---------- */
+.ukm-about { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+.ukm-about small { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--g); }
+.ukm-about p { margin: 0; padding: 18px 20px; border: 2px solid var(--w); border-radius: 6px; font-size: clamp(18px, 2.2vw, 28px); line-height: 1.5; color: var(--w); }

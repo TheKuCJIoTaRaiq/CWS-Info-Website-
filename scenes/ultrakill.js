@@ -29,9 +29,9 @@ window.SCENES = SCENES;
   var BUTTONS = [
     { label: 'Воспроизвести',     act: 'video' },
     { label: 'Перейти в профиль', act: 'profile' },
-    { label: 'О себе',            act: 'stub' },
+    { label: 'О себе',            act: 'about' },
     { label: 'Любимые существа',  act: 'creatures' },
-    { label: 'Скины',             act: 'stub' },
+    { label: 'Скины',             act: 'skins' },
     { label: 'Галерея',           act: 'stub' },
     { label: 'Выйти',             act: 'exit' }
   ];
@@ -418,6 +418,12 @@ window.SCENES = SCENES;
           '<span>Статус: ' + (c.down ? '<em class="err">выведен из строя</em>' : '<em>в строю</em>') + '</span>' +
           '<span>Владелец: ' + esc(st.m.nick || TITLE) + '</span></figcaption></figure>';
       }).join('') + '</div>';
+    } else if (kind === 'about') {
+      title = 'О себе';
+      body = '<div class="ukm-about"><small>' + esc(st.m.nick || TITLE) + ' &gt; о себе</small><p>' + esc(m.about) + '<i class="ukm-caret">_</i></p></div>';
+    } else if (kind === 'skins') {
+      title = 'Скины';
+      body = skinsHtml(m.skins);
     } else if (kind === 'nosignal') {
       title = 'Воспроизведение';
       body = '<div class="ukm-screen ukm-nosignal"><canvas aria-hidden="true"></canvas><p>Нет сигнала<small>видео ещё не загружено</small></p></div>';
@@ -433,6 +439,11 @@ window.SCENES = SCENES;
       fig.addEventListener('click', function () { openZoom(Number(fig.getAttribute('data-i')), fig); });
       fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openZoom(Number(fig.getAttribute('data-i')), fig); } });
     });
+    Array.prototype.forEach.call(win.querySelectorAll('.ukm-sk-zoom'), function (el) {
+      var open = function () { openZoomItem(el.getAttribute('data-src'), el.getAttribute('data-name'), '<span>' + esc(el.getAttribute('data-sub') || '') + '</span>', el); };
+      el.addEventListener('click', open);
+      el.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); open(); } });
+    });
     Array.prototype.forEach.call(win.querySelectorAll('canvas[data-src]'), function (cv) {
       withImage(cv.getAttribute('data-src'), function (img) {
         if (!ditherTo(cv, img, 128, { gain: 1.25, keepRed: true })) cv.remove();
@@ -443,6 +454,32 @@ window.SCENES = SCENES;
     win.querySelector('.ukm-close').focus({ preventScroll: true });
     fitNames();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitNames); // после загрузки шрифта размеры другие
+  }
+
+  // содержимое окна «Скины»
+  function skinsHtml(s) {
+    function plate(kind, label, sk) {
+      var imgs = (sk.images || []).length;
+      return '<section class="ukm-sk-plate ' + kind + (imgs ? '' : ' empty') + '"><small>' + esc(label) + '</small>' +
+        '<b class="ukm-sk-tag">' + esc(sk.tag) + '</b><span class="ukm-sk-name">' + esc(sk.name) + '</span>' +
+        '<em>' + esc(sk.note) + '</em>' + (imgs ? '' : '<i>Изображения скоро будут</i>') + '</section>';
+    }
+    function spec(label, name, icon, extra, cls) {
+      return '<div class="ukm-sk-spec ' + (cls || '') + '"><div class="ukm-sk-ico' + (icon ? ' ukm-sk-zoom" tabindex="0" role="button" data-src="' + esc(icon) + '" data-name="' + esc(name) + '" data-sub="' + esc(label) : '') + '">' +
+        (icon ? '<img src="' + esc(icon) + '" alt="' + esc(name) + '">' : '') + '</div>' +
+        '<div><small>' + esc(label) + '</small><b>' + esc(name) + '</b>' + (extra || '') + '</div></div>';
+    }
+    var h = '<div class="ukm-skins"><div class="ukm-sk-plates">' + plate('main', 'Основной скин', s.main) + plate('personal', 'Личный скин', s.personal) + '</div>';
+    h += '<h3 class="ukm-sk-h">Основной скин · ' + esc(s.main.tag) + '</h3><div class="ukm-sk-grid">' + s.main.images.map(function (it) {
+      return '<figure class="ukm-sk-card ukm-sk-zoom" tabindex="0" role="button" title="Нажмите, чтобы увеличить" data-src="' + esc(it.img) + '" data-name="' + esc(it.name) + '" data-sub="' + esc(s.main.tag + ' · ' + s.main.name) + '">' +
+        '<div class="ukm-sk-pic"><img src="' + esc(it.img) + '" alt="' + esc(it.name) + '" loading="lazy"></div><figcaption>' + esc(it.name) + '</figcaption></figure>';
+    }).join('') + '</div>';
+    h += '<h3 class="ukm-sk-h">Параметры скина</h3><div class="ukm-sk-specs">';
+    h += spec('Палитра', s.palette.name, s.palette.icon, s.palette.colors ? '<img class="ukm-sk-colors" src="' + esc(s.palette.colors) + '" alt="Цвета палитры ' + esc(s.palette.name) + '">' : '');
+    h += spec('Материал', s.material.name, s.material.icon);
+    h += spec('Обязательная мутация скина', s.mutation.name, s.mutation.icon);
+    h += spec('Любимая мутация', s.favorite.name, s.favorite.icon, '<span class="ukm-sk-aside">к скину не относится</span>', 'aside');
+    return h + '</div></div>';
   }
 
   // длинные названия уменьшаем, чтобы они всегда влезали в одну строку
@@ -458,11 +495,14 @@ window.SCENES = SCENES;
   // увеличенная картинка существа поверх меню
   function openZoom(i, fromEl) {
     var c = st.m.mains[i]; if (!c || !c.icon) return;
+    openZoomItem(c.icon, c.name, '<span>Объект #' + (i + 1) + ' · ' + (c.down ? '<em class="err">выведен из строя</em>' : '<em>в строю</em>') + '</span>', fromEl);
+  }
+  function openZoomItem(src, name, subHtml, fromEl) {
     closeZoom(true);
     var z = document.createElement('div');
     z.className = 'ukm-zoom';
-    z.innerHTML = '<div class="ukm-zoom-box"><img src="' + esc(c.icon) + '" alt="' + esc(c.name) + '">' +
-      '<div class="ukm-zoom-cap"><b>' + esc(c.name) + '</b><span>Объект #' + (i + 1) + ' · ' + (c.down ? '<em class="err">выведен из строя</em>' : '<em>в строю</em>') + '</span></div>' +
+    z.innerHTML = '<div class="ukm-zoom-box"><img src="' + esc(src) + '" alt="' + esc(name) + '">' +
+      '<div class="ukm-zoom-cap"><b>' + esc(name) + '</b>' + subHtml + '</div>' +
       '<button type="button" class="ukm-close">Закрыть ✕</button></div>';
     z.addEventListener('click', function () { closeZoom(); });
     st.root.appendChild(z);
@@ -680,6 +720,8 @@ window.SCENES = SCENES;
       cancelLaunch(true);
     }
     if (a === 'video') launchVideo(btn);
+    else if (a === 'about' && st.m.about) { sfx.open(); openWindow('about', btn); say('ЗАГРУЖЕНО: О СЕБЕ'); }
+    else if (a === 'skins' && st.m.skins) { sfx.open(); openWindow('skins', btn); say('ЗАГРУЖЕНЫ СКИНЫ'); }
     else if (a === 'creatures') { sfx.open(); openWindow('creatures', btn); say('ЗАГРУЖЕНО СУЩЕСТВ: ' + st.m.mains.length); }
     else if (a === 'exit') {
       if (st.leaving) return;

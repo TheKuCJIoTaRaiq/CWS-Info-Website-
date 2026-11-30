@@ -115,6 +115,21 @@ var MEMBERS = [
     scene: 'ultrakill', // страница в виде меню игры (scenes/ultrakill.js)
     logo: 'img/members/thekucjlota/logo.png',
     figure: 'img/members/thekucjlota/figure.png', // картинка справа в меню профиля (без фильтров)
+    about: 'эым, а, аэ, блять, там, чета, ну там, хаха, аам, Ультракилл, и, хаха, ну, мгм...', // текст окна «О себе» в меню профиля
+    // окно «Скины» в меню профиля. Картинок личного скина пока нет — когда появятся, положить в personal.images
+    skins: {
+      main:     { tag: 'EoG', name: 'Exiles of God', note: 'парный скин', images: [
+        { name: 'Coniferon',      img: 'img/members/thekucjlota/skins/coniferon.webp' },
+        { name: 'Dynasta',        img: 'img/members/thekucjlota/skins/dynasta.webp' },
+        { name: 'Gimon-Ogu',      img: 'img/members/thekucjlota/skins/gimon-ogu.webp' },
+        { name: 'Opralegion',     img: 'img/members/thekucjlota/skins/opralegion.webp' },
+        { name: 'Boreal',         img: 'img/members/thekucjlota/skins/boreal.webp' } ] },
+      personal: { tag: 'NVS', name: 'NoVuS', note: 'распавшаяся группировка', images: [] },
+      palette:  { name: 'Wraith',  icon: 'img/members/thekucjlota/skins/wraith-palette.webp', colors: 'img/members/thekucjlota/skins/wraith-colors.webp' },
+      material: { name: 'Glacier', icon: 'img/members/thekucjlota/skins/glacier.webp' },
+      mutation: { name: 'Glimmer', icon: 'img/members/thekucjlota/skins/glimmer.webp' },   // обязательная мутация скина
+      favorite: { name: 'Sapphire', icon: 'img/members/thekucjlota/skins/sapphire.webp' }  // любимая мутация (к скину не относится)
+    },
     avatar: 'img/members/thekucjlota/avatar.webp', // картинка-надпись вместо текста ника в меню (белая, с эффектами дёргания и помех)
     music: { src: 'music/the-fire-is-gone.mp3', title: 'The Fire Is Gone — Heaven Pierce Her' }, // начинает играть после экрана загрузки, на время видео — пауза
     video: { src: 'video/kislota.mp4', eject: 86, title: '1000-THR: EARTHMOVER Fight | ULTRAKILL Animation', url: 'https://youtu.be/lOZZCiXXV7k?si=S8v0O3o9FNnkca4H' }}, // видео по кнопке «Воспроизвести»; на 1:26 (86 с) выбрасывает на главную
