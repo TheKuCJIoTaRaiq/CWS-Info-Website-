@@ -220,6 +220,25 @@ html.ukm-playing.ukm-idle .ukm-src,
 html.ukm-playing.ukm-idle .home-volume { opacity: 0; pointer-events: none; transition: opacity .7s ease; }
 html.ukm-playing.ukm-idle, html.ukm-playing.ukm-idle body { cursor: none; }
 
+/* ---------- терминал после конца видео ---------- */
+html.ukm-on { --ukm-amber: #ff9a1f; }
+.ukm-outro { position: absolute; inset: 0; z-index: 35; background: #000; overflow: hidden; cursor: none; font-family: var(--ukm-font); font-weight: 700; text-transform: uppercase; }
+.ukm-outro[hidden] { display: none; }
+.ukm-outro-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ukm-outro-log {
+  position: relative; z-index: 1; padding: clamp(14px, 2.4vw, 40px);
+  font-size: clamp(12px, min(2.15vw, 3.4vh), 30px); line-height: 1.22; letter-spacing: .05em; overflow-wrap: anywhere;
+  text-shadow: 2px 0 rgba(255, 40, 40, .55), -2px 0 rgba(0, 220, 255, .22);
+}
+.ukm-outro-log .l { min-height: 1.22em; white-space: pre-wrap; }
+.ukm-outro-log .w { color: var(--ukm-amber); }
+.ukm-outro-log .e { color: var(--red); }
+.ukm-outro::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(0, 0, 0, .3) 0 1px, transparent 1px 3px); }
+.ukm-outro::after { content: ""; position: absolute; left: 0; right: 0; top: -20%; height: 14%; z-index: 2; pointer-events: none; background: rgba(255, 255, 255, .06); animation: ukmOutroBand .55s linear infinite; } /* бегущая полоса помех */
+@keyframes ukmOutroBand { to { transform: translateY(800%); } }
+.ukm.outro > :not(.ukm-outro) { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .ukm-outro::after { animation: none; display: none; } }
+
 /* ---------- запуск видео: красный терминал под звук launch.mp3 ---------- */
 .ukm-launch {
   position: absolute; inset: 0; z-index: 30; display: flex; flex-direction: column; justify-content: flex-end;

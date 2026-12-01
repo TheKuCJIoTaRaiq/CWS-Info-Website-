@@ -85,7 +85,7 @@ function prepare(raw) {
       b: c[1],
       about: src.about || PLACEHOLDER.about,
       mains: mains,
-      skins: (src.skins && src.skins.length) ? src.skins : PLACEHOLDER.skins,
+      skins: (src.skins && (Array.isArray(src.skins) ? src.skins.length : true)) ? src.skins : PLACEHOLDER.skins, // у сцены ultrakill skins — объект
       contact: src.contact || '',
       avatar: src.avatar || '',
       gallery: src.gallery || [],
@@ -97,8 +97,6 @@ function prepare(raw) {
       video: (src.video && src.video.src) ? src.video : null,
       logo: src.logo || '',
       figure: src.figure || '',
-      skins: src.skins || null,
-      about: src.about || '',
       scene: (src.scene && SCENES[src.scene]) ? src.scene : ''
     });
   });
@@ -144,6 +142,8 @@ function renderProblems() {
 
 function renderHub() {
   var h = '';
+  h += '<div class="hub-banner hub-banner-l" aria-hidden="true"><img src="img/cws-flag.webp" alt=""></div>';
+  h += '<div class="hub-banner hub-banner-r" aria-hidden="true"><img src="img/cws-flag.webp" alt=""></div>';
   h += '<header class="hub-head">';
   h += '<div class="eyebrow">Состав · ' + LIST.length + ' ' + plural(LIST.length, 'участник', 'участника', 'участников') + '</div>';
   h += '<h1><span class="ink ink-seq">' + esc(CLAN) + '</span></h1>';
@@ -216,7 +216,7 @@ function renderMember(i) {
     });
     h += '</ul></section>';
   }
-  if (m.skins.length) {
+  if (Array.isArray(m.skins) && m.skins.length) {
     h += '<section class="panel wide"><h2>Скины</h2><div class="skins">';
     m.skins.forEach(function (s, k) {
       h += '<div class="skin"><div class="swatch" role="img" aria-label="Цвета скина ' + esc(s.name) + '" style="background:' + skinGradient(m, k) + '"></div>';

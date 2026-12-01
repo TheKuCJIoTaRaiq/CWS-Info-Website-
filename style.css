@@ -72,6 +72,19 @@ a { color: inherit; }
     linear-gradient(90deg, var(--t6) 0%, var(--t5) 26%, var(--t4) 54%, var(--t3) 64%, var(--t2) 83%, var(--t1) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
+.hub-banner {
+  position: absolute; top: 0; z-index: 0; pointer-events: none;
+  width: clamp(120px, 13vw, 320px); aspect-ratio: 848 / 1125;
+  transform-origin: 50% 0; animation: bannerSway 7s ease-in-out infinite;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, .55));
+}
+.hub-banner img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.hub-banner-l { left: 4.5vw; }
+.hub-banner-r { right: 4.5vw; animation-delay: -3.5s; }
+@keyframes bannerSway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+@media (max-width: 1180px) { .hub-banner { width: clamp(70px, 11vw, 120px); } .hub-banner-l { left: 2vw; } .hub-banner-r { right: 2vw; } }
+@media (max-width: 720px) { .hub-banner { display: none; } }
+@media (prefers-reduced-motion: reduce) { .hub-banner { animation: none; } }
 .tier { margin-top: 34px; }
 .tier-head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; padding-bottom: 12px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
 .tier-head h2 { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1rem; letter-spacing: .02em; }

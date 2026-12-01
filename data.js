@@ -29,7 +29,9 @@
      drips:      true                       — капли крови с нижних рамок галереи
      music:      { src: 'music/файл.mp3', title: 'Песня — Исполнитель' } — музыка на странице
      video:      { src: 'video/файл.mp4', eject: 86 } — видео со звуком на фоне; на секунде eject (86 = 1:26)
-                 зрителя выбрасывает на главную, а видео доигрывает до конца (eject необязателен)
+                 зрителя выбрасывает на главную, а видео доигрывает до конца (eject необязателен).
+                 outro: 86.7 — секунда, когда у сцены ultrakill включается терминал (сразу после белой вспышки, до чёрного хвоста).
+                 Без eject у сцены ultrakill: после конца видео на 2 секунды появляется терминал и потом выход на главную
      scene:      'forest'                   — готовое оформление целиком со своей анимацией
                  (файлы в папке scenes/, пример — у DasMotheus)
 
@@ -44,7 +46,7 @@
 var CLAN = 'Crimson Wardens of Sky';
 
 // Подпись в левом нижнем углу главной
-var CREDIT = 'Made by TheKuCJLoTa and DasMotheus';
+var CREDIT = 'Made by TheKuCJIoTa and DasMotheus';
 
 // Громкость музыки по умолчанию, 0–100 (пока человек сам не подвинул ползунок на главной)
 var DEFAULT_VOLUME = 12;
@@ -78,7 +80,7 @@ var CREATURES = {
 
 var MEMBERS = [
   // ---- Основатели ----
-  { nick: 'Влад',     rank: 'founders', roblox: 2938169748,
+  { nick: 'VlaDragon',     name: 'Влад', rank: 'founders', roblox: 2938169748,
     about: 'Мракобес',
     mains: ['Parahexilian', 'Heisoteri', 'Sang Toare', 'Firakai', 'Geortharoc', 'Okiamano'],
     avatar: 'img/members/vlad/avatar.webp',
@@ -102,7 +104,7 @@ var MEMBERS = [
       { src: 'img/members/vlad/art-6.webp', ratio: 0.666, alt: 'Скетч: маленькое существо с шипастой головой' }
     ]
   },
-  { nick: 'TheKuCJLoTa', rank: 'founders', roblox: 8360800077, mains: [ // объекты Кислоты; down: true — «выведен из строя»; icon — путь к картинке (пусто = знак вопроса)
+  { nick: 'TheKuCJIoTa', name: 'Кислота', rank: 'founders', roblox: 8360800077, mains: [ // объекты Кислоты; down: true — «выведен из строя»; icon — путь к картинке (пусто = знак вопроса)
       { name: 'Raiquazok',          icon: 'img/members/thekucjlota/raiquazok.webp', down: true },
       { name: 'Sarchias',           icon: 'img/members/thekucjlota/sarchias.webp' },
       { name: 'Dynasta',            icon: 'img/members/thekucjlota/dynasta.webp' },
@@ -132,7 +134,7 @@ var MEMBERS = [
     },
     avatar: 'img/members/thekucjlota/avatar.webp', // картинка-надпись вместо текста ника в меню (белая, с эффектами дёргания и помех)
     music: { src: 'music/the-fire-is-gone.mp3', title: 'The Fire Is Gone — Heaven Pierce Her' }, // начинает играть после экрана загрузки, на время видео — пауза
-    video: { src: 'video/kislota.mp4', eject: 86, title: '1000-THR: EARTHMOVER Fight | ULTRAKILL Animation', url: 'https://youtu.be/lOZZCiXXV7k?si=S8v0O3o9FNnkca4H' }}, // видео по кнопке «Воспроизвести»; на 1:26 (86 с) выбрасывает на главную
+    video: { src: 'video/kislota.mp4', outro: 86.7, title: '1000-THR: EARTHMOVER Fight | ULTRAKILL Animation', url: 'https://youtu.be/lOZZCiXXV7k?si=S8v0O3o9FNnkca4H' }}, // видео по кнопке «Воспроизвести»; на 1:26 (86 с) выбрасывает на главную
     
   // ---- Первый состав ----
   { nick: 'DasMotheus', name: 'Макс', rank: 'first', roblox: 4777103475,
@@ -146,33 +148,36 @@ var MEMBERS = [
       { src: 'img/members/dasmotheus/art-3.webp', ratio: 0.794, alt: 'Фото: фигура в капюшоне с вороном на руке, туман' },
       { src: 'img/members/dasmotheus/art-4.webp', ratio: 0.655, alt: 'Арт: зелёный дракон с золотыми шипами' }
     ] },
-  { nick: 'Роза',     rank: 'first', roblox: 2493028657,
+  { nick: 'KapitshkaRose', name: 'Роза', rank: 'first', roblox: 2493028657,
     scene: 'winter' }, // зимний лес с погодой (scenes/winter.js)
-  { nick: 'Ева',      rank: 'first', roblox: 2005206088 },
-  { nick: 'Ариша',    rank: 'first', roblox: 6098449998 },
-  { nick: 'Утка',     rank: 'first', roblox: 2977040593 },
+  { nick: 'Evan',      name: 'Ева', rank: 'first', roblox: 2005206088 },
+  { nick: 'mure',    name: 'Ариша', rank: 'first', roblox: 6098449998 },
+  { nick: 'UtkaZlo',     name: 'Утка', rank: 'first', roblox: 2977040593 },
 
   // ---- Основной состав ----
-  { nick: 'Солди',    rank: 'core', roblox: 3152451005 },
-  { nick: 'Патрошка', rank: 'core', roblox: 6003203279, mains: ['Ani', 'Momola', 'Wewuix', 'Militrua', 'Frigilinx'],
+  { nick: 'soldis',    name: 'Солди', rank: 'core', roblox: 3152451005 },
+  { nick: 'PaTr0sHkA', name: 'Патрошка', rank: 'core', roblox: 6003203279, mains: ['Ani', 'Momola', 'Wewuix', 'Militrua', 'Frigilinx'],
     avatar: 'img/members/patroshka/avatar.webp',
     music: { src: 'music/purgatorygarden-moonshimmeringonthewater.mp3', title: 'MoonShimmeringOnTheWater — PurgatoryGarden' } },
-  { nick: 'Азазель',  rank: 'core', roblox: 5060839528,
+  { nick: 'Azazel',  name: 'Азазель', rank: 'core', roblox: 5060839528,
     music: { src: 'music/faouzia-unethical.mp3', title: 'Unethical — Faouzia' } },
-  { nick: 'Азраэль',  rank: 'core', roblox: 2957131871 },
-  { nick: 'Изума',    rank: 'core', roblox: 2795585946 },
-  { nick: 'Лаура',    rank: 'core', roblox: 5041421769 },
-  { nick: 'Монке',    rank: 'core', roblox: 2054857446 },
-  { nick: 'Руперт',   rank: 'core', roblox: 3019514634 },
+  { nick: 'Azrael?',  name: 'Азраэль', rank: 'core', roblox: 2957131871 },
+  { nick: 'izumon',    name: 'Изума', rank: 'core', roblox: 2795585946 },
+  { nick: 'laurense',    name: 'Лаура', rank: 'core', roblox: 5041421769 },
+  { nick: 'Monke17',    name: 'Монке', rank: 'core', roblox: 2054857446 },
+  { nick: 'Rupert',   name: 'Руперт', rank: 'core', roblox: 3019514634 },
 
   // ---- Молодой состав ----
-  { nick: 'Андер',    rank: 'young', roblox: 4620420334 },
-  { nick: 'Серпент',  rank: 'young', roblox: 3530503041 },
-  { nick: 'Тейл',     rank: 'young', roblox: 4805754598 },
-  { nick: 'Тирли',    rank: 'young', roblox: 5304829624 },
-  { nick: 'Сайто',    rank: 'young', roblox: 4408294752 },
-  { nick: 'Тости',    rank: 'young', roblox: 2543509010 },
-  { nick: 'Биполяр',  rank: 'young', roblox: 3574916129 },
-  { nick: 'Авокадик', rank: 'young', roblox: 4322125893 },
-  { nick: 'Моно',     rank: 'young', roblox: 2757018365 }
+  { nick: 'Ander',    name: 'Андер', rank: 'young', roblox: 4620420334 },
+  { nick: 'Serpent',  name: 'Серпент', rank: 'young', roblox: 3530503041 },
+  { nick: 'Pepencia',     name: 'Тейл', rank: 'young', roblox: 4805754598 },
+  { nick: 'TirleySweet',    name: 'Тирли', rank: 'young', roblox: 5304829624 },
+  { nick: 'SweetSaito',    name: 'Сайто', rank: 'young', roblox: 4408294752 },
+  { nick: 'T0st1Pookie',    name: 'Тости', rank: 'young', roblox: 2543509010 },
+  { nick: 'BBipolar',  name: 'Биполяр', rank: 'young', roblox: 3574916129 },
+  { nick: 'AvouKouv', name: 'Авокадик', rank: 'young', roblox: 4322125893 },
+  { nick: 'Mono',     name: 'Моно', rank: 'young', roblox: 2757018365 },
+  { nick: 'Pibble',   name: 'Пибл', rank: 'young' },
+  { nick: 'прохLадnый саmиkk', name: 'Самик', rank: 'young' },
+  { nick: 'Seven',    name: '7', rank: 'young' }
 ];

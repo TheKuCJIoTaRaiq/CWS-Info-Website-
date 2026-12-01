@@ -1,5 +1,5 @@
 /* ============================================================
-   СЦЕНА «ГЛАВНОЕ МЕНЮ» — страница TheKuCJLoTa (Кислота).
+   СЦЕНА «ГЛАВНОЕ МЕНЮ» — страница TheKuCJIoTa (Кислота).
    Включается у участника полем scene: 'ultrakill' в data.js.
    Фанатская стилизация под меню ULTRAKILL: чёрно-белый терминал, схема
    на фоне, пиксельный логотип и кнопки. Всё нарисовано заново: логотипа,
@@ -20,7 +20,7 @@ var SCENES = window.SCENES || {};
 window.SCENES = SCENES;
 
 (function () {
-  var TITLE = 'TheKuCJLoTa'; // запасной вариант, обычно берётся ник
+  var TITLE = 'TheKuCJIoTa'; // запасной вариант, обычно берётся ник
   var PROFILE_NAME = 'Кислота'; // так называется профиль в строке «ПРОФИЛЬ … ЗАГРУЖЕН» в меню
   var IDLE_MS = 2500; // сколько мс без движения мыши до скрытия кнопок во время видео
   var FONTS = 'https://fonts.googleapis.com/css2?family=Tiny5&family=Geist+Mono:wght@400;500;700&display=swap'; // Tiny5 — логотип и схема, Geist Mono — кнопки и текст
@@ -68,7 +68,7 @@ window.SCENES = SCENES;
      Громкость идёт от общего ползунка «Громкость»; если он на нуле — тишина. */
   var sfx = (function () {
     var ctx = null, master = null, buf = null, ok = true, files = {};
-    var GAINS = { buttons: 0.5, exit: 0.5, launch: 0.8 }; // насколько тише общей громкости играют файлы (1 = как есть)
+    var GAINS = { buttons: 0.5, exit: 0.5, launch: 0.8, outro: 0.8 }; // насколько тише общей громкости играют файлы (1 = как есть)
     var HUM_GAIN = 0.7, HUM_XF = 0.5; // громкость шума относительно общей и длина перекрытия повтора, с
     var hum = { a: null, b: null, cur: null, on: false, cross: false, k0: 0, mul: 0, to: 0, rate: 0.002, last: 0, timer: 0, retry: 0 };
     function humMake() { var x = new Audio('sfx/hum.mp3'); x.preload = 'auto'; return x; }
@@ -168,7 +168,7 @@ window.SCENES = SCENES;
         a._p = p;
         return a;
       },
-      preload: function () { ['terminal', 'buttons', 'exit', 'launch'].forEach(function (n) { if (!files[n]) { files[n] = new Audio('sfx/' + n + '.mp3'); files[n].preload = 'auto'; } }); },
+      preload: function () { ['terminal', 'buttons', 'exit', 'launch', 'outro'].forEach(function (n) { if (!files[n]) { files[n] = new Audio('sfx/' + n + '.mp3'); files[n].preload = 'auto'; } }); },
       // остановить звук из файла сразу (например, запуск отменили)
       stopFile: function (name) { var a = files[name]; if (a) { try { a.pause(); a.currentTime = 0; } catch (e) {} } },
       // фоновый шум: start(мс плавного появления), stop(мс плавного затухания)
@@ -198,7 +198,7 @@ window.SCENES = SCENES;
         })();
       },
       stop: function () {
-        ['terminal', 'buttons', 'launch'].forEach(function (n) { var a = files[n]; if (a) { try { a.pause(); } catch (e) {} } });
+        ['terminal', 'buttons', 'launch', 'outro'].forEach(function (n) { var a = files[n]; if (a) { try { a.pause(); } catch (e) {} } });
         humKill();
         if (ctx) { try { ctx.close(); } catch (e) {} ctx = null; master = null; }
       }
@@ -220,7 +220,7 @@ window.SCENES = SCENES;
     function go() { if (!done) { done = true; cb(); } }
     setTimeout(go, 2500); // шрифт так и не загрузился — рисуем запасным
     fontCss.then(function () {
-      if (document.fonts && document.fonts.load) document.fonts.load(spec, 'TheKuCJLoTa').then(go, go);
+      if (document.fonts && document.fonts.load) document.fonts.load(spec, 'TheKuCJIoTa').then(go, go);
       else go();
     });
   }
@@ -693,14 +693,22 @@ window.SCENES = SCENES;
     wake();
     st.root.querySelector('.ukm-stop').focus({ preventScroll: true });
     clearInterval(st.watch);
-    st.watch = setInterval(function () { // видео кончилось само — возвращаем меню
-      if (st && typeof vidPlaying === 'function' && !vidPlaying()) stopVideo();
+    if (st.endH && vid.el) { vid.el.removeEventListener('ended', st.endH); vid.el.removeEventListener('timeupdate', st.endH); }
+    st.endH = function () { // терминал: в секунду video.outro (сразу после белой вспышки) или, если её нет, когда видео кончилось
+      if (!st || st.outro || !st.root.classList.contains('playing') || (vid.cfg && Number(vid.cfg.eject) > 0)) return;
+      var at = vid.cfg && Number(vid.cfg.outro) > 0 ? Number(vid.cfg.outro) : 0;
+      if (vid.el.ended || (at && vid.el.currentTime >= at)) startOutro();
+    };
+    if (vid && vid.el) { vid.el.addEventListener('ended', st.endH); vid.el.addEventListener('timeupdate', st.endH); }
+    st.watch = setInterval(function () { // видео остановилось не само — возвращаем меню
+      if (st && !st.outro && typeof vidPlaying === 'function' && !vidPlaying()) stopVideo();
     }, 500);
   }
 
   function stopVideo() {
     if (!st || !st.root.classList.contains('playing')) return;
     clearInterval(st.watch);
+    if (st.endH && typeof vid !== 'undefined' && vid.el) { vid.el.removeEventListener('ended', st.endH); vid.el.removeEventListener('timeupdate', st.endH); }
     if (typeof vidStop === 'function' && typeof vidPlaying === 'function' && vidPlaying()) vidStop();
     st.root.classList.remove('playing');
     document.documentElement.classList.remove('ukm-playing');
@@ -709,6 +717,89 @@ window.SCENES = SCENES;
     sfx.close();
     say('ВОСПРОИЗВЕДЕНИЕ ОСТАНОВЛЕНО');
     if (st.playFrom) { st.quiet = true; st.playFrom.focus({ preventScroll: true }); st.quiet = false; }
+  }
+
+  /* ---------- терминал после конца видео ----------
+     Когда видео доиграло, на OUTRO_MS поверх сцены появляется красно-оранжевый терминал:
+     весь текст печатается очень быстро (за OUTRO_TYPE_MS), на экране растут помехи, играет sfx/outro.mp3.
+     Потом выброс на главную. Esc, Enter, пробел или нажатие мышью пропускают терминал.
+     (Если у видео задан eject, зрителя выбрасывает раньше, и терминал не показывается.) */
+
+  var OUTRO_MS = 2000, OUTRO_TYPE_MS = 1300;
+  var OUTRO = [ // 'w' — предупреждение (оранжевый), 'e' — ошибка (красный)
+    ['w', 'ПРЕДУПРЕЖДЕНИЕ: СЕАНС ЗАВЕРШЁН'],
+    ['w', 'ЗАПУСК ДИАГНОСТИКИ'],
+    ['e', 'ОШИБКА: КАНАЛ ВИДЕО НЕ ОТВЕЧАЕТ'],
+    ['e', 'ОШИБКА: ЗВУКОВОЙ МОДУЛЬ НЕ ОТВЕЧАЕТ'],
+    ['w', 'ПОПЫТКА УДЕРЖАТЬ СОЕДИНЕНИЕ'],
+    ['e', 'ОШИБКА: УЗЕЛ CWS-07 НЕ ОТВЕЧАЕТ'],
+    ['e', 'НЕДОСТАТОЧНО СИГНАЛА.'],
+    ['e', 'НЕДОСТАТОЧНО СИГНАЛА.'],
+    ['w', 'ЗАПУСК ПРОТОКОЛА ВЫХОДА'],
+    ['w', 'ПОИСК ГЛАВНОГО МЕНЮ'],
+    ['e', '! СБОЙ СВЯЗИ !'],
+    ['e', '! СБОЙ СВЯЗИ !'],
+    ['e', '! СБОЙ СВЯЗИ !'],
+    ['e', '-!- ОТКЛЮЧЕНИЕ НЕИЗБЕЖНО -!-'],
+    ['w', 'ВОЗВРАТ В ГЛАВНОЕ МЕНЮ...']
+  ];
+  var OUTRO_CHARS = OUTRO.reduce(function (n, l) { return n + l[1].length; }, 0);
+
+  function outroPaint(rows, n) {
+    var left = n;
+    rows.forEach(function (d, i) {
+      var t = OUTRO[i][1], k = Math.max(0, Math.min(t.length, left));
+      left -= t.length;
+      d.textContent = t.slice(0, k) + (k > 0 && k < t.length ? '█' : '');
+    });
+  }
+
+  // помехи: тёмно-красные и серые блоки-«битые куски» и тонкие линии, их с каждым кадром больше
+  function outroNoise(g, w, h, k) {
+    g.clearRect(0, 0, w, h);
+    var blocks = 2 + Math.round(k * 16), cols = ['rgba(150,12,12,', 'rgba(70,70,70,', 'rgba(255,90,40,'];
+    for (var i = 0; i < blocks; i++) {
+      var bw = (0.06 + Math.random() * 0.28) * w, bh = (0.008 + Math.random() * 0.05) * h;
+      g.fillStyle = cols[Math.floor(Math.random() * 3)] + (0.12 + Math.random() * 0.3) + ')';
+      g.fillRect(Math.random() * (w - bw), Math.random() * (h - bh), bw, bh);
+    }
+    g.fillStyle = 'rgba(255,255,255,.1)';
+    for (var j = 0; j < 3 + k * 6; j++) g.fillRect(0, Math.random() * h, w, 1 + Math.random() * 1.5);
+  }
+
+  function startOutro() {
+    if (!st || st.outro) return;
+    st.outro = true;
+    clearInterval(st.watch); clearInterval(st.launchT); clearTimeout(st.idleT);
+    var el = st.outroEl, log = st.outroLog, cv = st.outroFx;
+    log.textContent = '';
+    var rows = OUTRO.map(function (l) { var d = document.createElement('div'); d.className = 'l ' + l[0]; log.appendChild(d); return d; });
+    el.hidden = false;
+    st.root.classList.add('outro');
+    st.root.classList.remove('playing');
+    document.documentElement.classList.remove('ukm-playing', 'ukm-idle'); // прячем кнопки и ползунок, остаётся только терминал
+    sfx.file('outro', 1);
+
+    var g = cv.getContext('2d'), w = cv.width = window.innerWidth, h = cv.height = window.innerHeight, t0 = performance.now();
+    if (st.reduce) outroPaint(rows, OUTRO_CHARS); // без анимации: сразу весь текст
+    else {
+      st.outroT = setInterval(function () {
+        if (!st) return;
+        var e = performance.now() - t0, k = Math.min(1, e / OUTRO_MS);
+        outroPaint(rows, Math.round(Math.min(1, e / OUTRO_TYPE_MS) * OUTRO_CHARS));
+        outroNoise(g, w, h, k);
+        log.style.transform = Math.random() < 0.25 ? 'translate(' + ((Math.random() - 0.5) * 16 * k).toFixed(1) + 'px,0)' : 'none'; // строки дёргаются вбок
+      }, 40);
+    }
+    st.outroEnd = setTimeout(function () { finishOutro(false); }, OUTRO_MS);
+  }
+
+  function finishOutro(skipped) {
+    if (!st || !st.outro) return;
+    clearInterval(st.outroT); clearTimeout(st.outroEnd);
+    if (skipped) sfx.stopFile('outro');
+    st.outroLeaving = true;
+    location.hash = '#hub';
   }
 
   /* ---------- меню ---------- */
@@ -910,6 +1001,10 @@ window.SCENES = SCENES;
       if (e.key === 'Tab' || e.ctrlKey || e.altKey || e.metaKey) return;
       e.preventDefault(); st.bootSkip(); return;
     }
+    if (st.outro) { // идёт терминал после видео: Esc, Enter или пробел пропускают его
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); finishOutro(true); }
+      return;
+    }
     if (st.launching) { // во время запуска работает только Esc
       if (e.key === 'Escape') { e.preventDefault(); cancelLaunch(); }
       return;
@@ -956,6 +1051,7 @@ window.SCENES = SCENES;
         '<button type="button" class="ukm-stop">[ ESC ] Остановить</button>' +
         '<a class="ukm-src" target="_blank" rel="noopener" hidden></a>' +
         '<div class="ukm-launch" hidden aria-hidden="true"><div class="ukm-launch-log">&nbsp;<i class="ukm-launch-cur">_</i></div><div class="ukm-launch-credit"><small>VIDEO BY</small><strong data-text="ICHELLOR">ICHELLOR</strong></div><div class="ukm-launch-hint">[ ESC ] отмена</div></div>' +
+        '<div class="ukm-outro" hidden aria-hidden="true"><canvas class="ukm-outro-fx"></canvas><div class="ukm-outro-log"></div></div>' +
         '<div class="ukm-boot" role="status"></div><div class="ukm-crt" aria-hidden="true"></div>';
       stage.insertBefore(root, stage.firstChild);
       document.documentElement.classList.add('ukm-on');
@@ -964,8 +1060,13 @@ window.SCENES = SCENES;
         grid: root.querySelector('.ukm-grid'), win: root.querySelector('.ukm-win'), boot: root.querySelector('.ukm-boot'),
         reduce: !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches),
         mx: 0, my: 0, tx: 0, ty: 0, raf: 0, noiseRaf: 0, watch: 0,
+        outro: false, outroT: 0, outroEnd: 0, endH: null,
         launching: false, launchT: 0, launchFb: 0, launchSafe: 0, launchAudio: null, launchText: '', launchFrom: null
       };
+      st.outroEl = root.querySelector('.ukm-outro');
+      st.outroLog = root.querySelector('.ukm-outro-log');
+      st.outroFx = root.querySelector('.ukm-outro-fx');
+      st.outroEl.addEventListener('pointerdown', function () { finishOutro(true); });
       st.launchEl = root.querySelector('.ukm-launch');
       st.launchLog = root.querySelector('.ukm-launch-log');
       st.launchLog.firstChild.nodeValue = '';
@@ -1031,6 +1132,8 @@ window.SCENES = SCENES;
       if (!st) return;
       clearInterval(st.watch);
       clearInterval(st.launchT); clearTimeout(st.launchFb); clearTimeout(st.launchSafe); clearTimeout(st.idleT);
+      clearInterval(st.outroT); clearTimeout(st.outroEnd);
+      if (st.endH && typeof vid !== 'undefined' && vid.el) { vid.el.removeEventListener('ended', st.endH); vid.el.removeEventListener('timeupdate', st.endH); }
       sfx.stop();
       document.documentElement.classList.remove('ukm-playing', 'ukm-idle');
       st.win.innerHTML = '';
