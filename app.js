@@ -9,13 +9,12 @@ var PLACEHOLDER = {
   about: 'Здесь будет рассказ о себе. Каждый участник пишет только то, чем готов поделиться.',
   mains: ['Название существа'],
   skins: [
-    { name: 'Любимый скин', note: 'Что в нём особенного' },
-    { name: 'Второй скин', note: '' }
+    { name: 'Любимый скин', note: 'Что в нём особенного' }
   ]
 };
 
 var FIELDS = ['nick', 'rank', 'roblox', 'profile', 'name', 'subrole', 'colors', 'hue', 'about', 'mains', 'skins', 'contact', 'id',
-  'avatar', 'gallery', 'background', 'theme', 'effect', 'drips', 'music', 'scene', 'video', 'logo', 'figure', 'skins', 'about'];
+  'avatar', 'gallery', 'background', 'theme', 'effect', 'drips', 'music', 'scene', 'video', 'logo', 'figure', 'skins', 'about', 'group'];
 if (typeof SCENES === 'undefined') var SCENES = {}; // сцены из папки scenes/ (если подключены в index.html)
 var EFFECTS = ['rain', 'embers'];
 var RANK_KEYS = Object.keys(RANKS);
@@ -80,6 +79,7 @@ function prepare(raw) {
       rank: src.rank,
       name: src.name || '',
       subrole: src.subrole || '',
+      group: src.group || '',
       profile: profile,
       a: c[0],
       b: c[1],
@@ -156,7 +156,7 @@ function renderHub() {
     list.forEach(function (m) {
       h += '<a class="tile" href="' + link(m) + '" style="--i:' + idx + ';' + themeStyle(m) + '">';
       h += emblemHtml(m);
-      h += '<span class="tile-text"><span class="tile-nick">' + esc(m.nick) + '</span>' + ((m.subrole || m.name) ? '<br><span class="tile-sub">' + esc(m.subrole || m.name) + '</span>' : '') + '</span>';
+      h += '<span class="tile-text"><span class="tile-nick' + (m.nick.length > 14 ? ' long' : '') + '">' + esc(m.nick) + '</span>' + ((m.subrole || m.name) ? '<br><span class="tile-sub">' + esc(m.subrole || m.name) + '</span>' : '') + '</span>';
       h += '</a>';
       idx++;
     });
@@ -199,7 +199,8 @@ function renderMember(i) {
   h += '<a href="' + link(next) + '" aria-label="Следующий: ' + esc(next.nick) + '">' + esc(next.nick) + ' →</a></nav></div>';
   h += '<header class="hero">' + emblemHtml(m) + '<div class="hero-text">';
   h += '<div class="eyebrow">' + esc(CLAN) + '</div>';
-  h += '<h1>' + esc(m.nick) + '</h1>';
+  if (m.group) m.group.split(/\s*,\s*/).forEach(function (g) { if (g) h += '<div class="eyebrow group">' + esc(g) + '</div>'; }); // каждая группировка с новой строки
+  h += '<h1' + (m.nick.length > 14 ? ' class="long"' : '') + '>' + esc(m.nick) + '</h1>';
   if (m.name) h += '<p class="real">' + esc(m.name) + '</p>';
   if (m.profile) h += '<a class="profile-link" href="' + esc(m.profile) + '" target="_blank" rel="noopener noreferrer">Перейти в профиль</a>';
   else h += '<a class="profile-link">Перейти в профиль</a>';

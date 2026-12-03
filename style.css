@@ -360,3 +360,11 @@ a { color: inherit; }
   45%  { transform: translateX(-4px) skewX(1deg); }
   100% { transform: translateY(-48px) scale(.96); opacity: 0; filter: blur(6px); }
 }
+
+/* группировка под названием клана; длинные ники в одну строку */
+.eyebrow.group { margin-top: 4px; color: var(--b); opacity: .9; text-transform: none; letter-spacing: .06em; font-size: 13px; }
+.hero h1.long, .has-bg .hero h1.long { font-size: clamp(1.5rem, 6.2vw, 2.4rem); white-space: nowrap; }
+.tile-nick.long { font-size: clamp(11px, 1.15vw, 14px); white-space: nowrap; overflow-wrap: normal; }
+
+/* в профиле название клана и группировки без капса */
+.hero-text .eyebrow { text-transform: none; letter-spacing: .06em; font-size: 13px; }

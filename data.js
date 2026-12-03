@@ -12,6 +12,7 @@
      roblox:  2938169748                 — номер профиля Roblox (цифры из ссылки на профиль)
      name:    'Настоящее имя'            — если участник готов его показать
      subrole: 'Художник'                 — доп. роль, показывается под ником
+     group:   'Sweet Infection'          — группировка(и), пишется под «Crimson Wardens of Sky» на странице участника
      colors:  ['#be1d0d', '#ff8fa3']     — два цвета карточки (или hue: 200 — один оттенок 0–360)
      about:   'Текст о себе'
      mains:   ['Raiquazok', 'Sarchias']  — мейн существа (имена из CREATURES ниже)
@@ -177,20 +178,20 @@ var MEMBERS = [
   { nick: 'Azrael?',  name: 'Азраэль', rank: 'core', roblox: 2957131871 },
   { nick: 'izumon',    name: 'Изума', rank: 'core', roblox: 2795585946 },
   { nick: 'laurense',    name: 'Лаура', rank: 'core', roblox: 5041421769 },
-  { nick: 'Monke17',    name: 'Монке', rank: 'core', roblox: 2054857446 },
+  { nick: 'Monke17', group: 'Sweet Infection',    name: 'Монке', rank: 'core', roblox: 2054857446 },
   { nick: 'Rupert',   name: 'Руперт', rank: 'core', roblox: 3019514634 },
 
   // ---- Молодой состав ----
-  { nick: 'Ander',    name: 'Андер', rank: 'young', roblox: 4620420334 },
-  { nick: 'Serpent',  name: 'Серпент', rank: 'young', roblox: 3530503041 },
-  { nick: 'Pepencia',     name: 'Тейл', rank: 'young', roblox: 4805754598 },
-  { nick: 'TirleySweet',    name: 'Тирли', rank: 'young', roblox: 5304829624 },
-  { nick: 'SweetSaito',    name: 'Сайто', rank: 'young', roblox: 4408294752 },
-  { nick: 'T0st1Pookie',    name: 'Тости', rank: 'young', roblox: 2543509010 },
-  { nick: 'BBipolar',  name: 'Биполяр', rank: 'young', roblox: 3574916129 },
-  { nick: 'AvouKouv', name: 'Авокадик', rank: 'young', roblox: 4322125893 },
-  { nick: 'Mono',     name: 'Моно', rank: 'young', roblox: 2757018365 },
-  { nick: 'Pibble',   name: 'Пибл', rank: 'young' },
-  { nick: 'прохLадnый саmиkk', name: 'Самик', rank: 'young' },
-  { nick: 'Seven',    name: '7', rank: 'young' }
+  { nick: 'Ander', group: 'Acid Hollow Syndycate',    name: 'Андер', rank: 'young', roblox: 4620420334 },
+  { nick: 'Serpent', group: 'Sweet Infection',  name: 'Серпент', rank: 'young', roblox: 3530503041 },
+  { nick: 'Pepencia', group: 'Sweet Infection',     name: 'Тейл', rank: 'young', roblox: 4805754598 },
+  { nick: 'Tirley', group: 'Sweet Infection',    name: 'Тирли', rank: 'young', roblox: 5304829624 },
+  { nick: 'Saito', group: 'Sweet Infection',    name: 'Сайто', rank: 'young', roblox: 4408294752 },
+  { nick: 'T0st1Pookie', group: 'Sweet Infection, Plants vs Zombies',    name: 'Тости', rank: 'young', roblox: 2543509010 },
+  { nick: 'BBipolar', group: 'Sweet Infection',  name: 'Биполяр', rank: 'young', roblox: 3574916129 },
+  { nick: 'AvouKouv', group: 'Plants vs Zombies', name: 'Авокадик', rank: 'young', roblox: 4322125893 },
+  { nick: 'Mono', group: 'Plants vs Zombies',     name: 'Моно', rank: 'young', roblox: 2757018365 },
+  { nick: 'Pibble',   name: 'Пибл', rank: 'young', roblox: 1964884431 },
+  { nick: 'прохLадnый саmиkk', group: 'Sweet Infection, Sky Of Fading Twilight', name: 'Самик', rank: 'young', roblox: 5058898027 },
+  { nick: 'Seven',    name: '7', rank: 'young', roblox: 2428188532 }
 ];
