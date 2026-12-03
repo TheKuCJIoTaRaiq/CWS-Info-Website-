@@ -461,3 +461,20 @@ html.ukm-on .profile-music.needs-click { border-color: #e0202a; box-shadow: none
 .ukm-about { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
 .ukm-about small { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--g); }
 .ukm-about p { margin: 0; padding: 18px 20px; border: 2px solid var(--w); border-radius: 6px; font-size: clamp(18px, 2.2vw, 28px); line-height: 1.5; color: var(--w); }
+
+.ukm-sk-card.lost { cursor: default; border-style: dashed; }
+.ukm-sk-card.lost .ukm-sk-pic { display: grid; place-items: center; background: #05080e; }
+.ukm-sk-card.lost .ukm-sk-pic::after { display: none; }
+.ukm-sk-card.lost .ukm-sk-pic span { font: 700 clamp(40px, 6vw, 72px)/1 var(--ukm-font); color: var(--dim); }
+.ukm-sk-card figcaption small { display: block; margin-top: 3px; font: 400 12px/1.2 var(--ukm-font); text-transform: uppercase; color: var(--red); }
+.ukm-sk-h + .ukm-sk-grid { margin-top: -4px; }
+.ukm-skins .ukm-sk-specs { margin-bottom: 8px; }
+
+/* вкладки скинов: плашки EoG / NVS переключают содержимое */
+.ukm-sk-plate { font: inherit; text-align: left; background: transparent; color: inherit; cursor: pointer; border: 2px dashed var(--dim); opacity: .75; }
+.ukm-sk-plate.active { border: 2px solid var(--w); opacity: 1; }
+.ukm-sk-plate:hover, .ukm-sk-plate:focus-visible { opacity: 1; border-color: var(--w); outline: none; }
+.ukm-sk-plate.personal .ukm-sk-tag { color: var(--w); }
+.ukm-sk-plate:not(.active) .ukm-sk-tag { color: var(--g); }
+.ukm-sk-sec { display: flex; flex-direction: column; gap: clamp(14px, 2vw, 24px); }
+.ukm-sk-sec[hidden] { display: none; }

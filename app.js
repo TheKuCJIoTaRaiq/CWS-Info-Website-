@@ -612,7 +612,7 @@ function checkFiles() {
     if (m.video) files.push([m.video.src, 'Видео ' + who, 'audio']);
     if (m.logo) files.push([m.logo, 'Логотип ' + who, 'img']);
     if (m.figure) files.push([m.figure, 'Картинка меню ' + who, 'img']);
-    if (m.skins) { var sk = m.skins; (sk.main && sk.main.images || []).concat(sk.personal && sk.personal.images || []).forEach(function (it) { files.push([it.img, 'Скин ' + who, 'img']); }); ['palette', 'material', 'mutation', 'favorite'].forEach(function (k) { if (sk[k] && sk[k].icon) files.push([sk[k].icon, 'Скин (' + k + ') ' + who, 'img']); }); if (sk.palette && sk.palette.colors) files.push([sk.palette.colors, 'Цвета палитры ' + who, 'img']); }
+    if (m.skins) { ['main', 'personal'].forEach(function (k) { var sk = m.skins[k]; if (!sk) return; (sk.images || []).forEach(function (it) { if (it.img) files.push([it.img, 'Скин ' + sk.tag + ' ' + who, 'img']); }); ['palette', 'material', 'mutation', 'favorite'].forEach(function (f) { if (sk[f] && sk[f].icon) files.push([sk[f].icon, 'Скин ' + sk.tag + ' (' + f + ') ' + who, 'img']); }); if (sk.palette && sk.palette.colors) files.push([sk.palette.colors, 'Цвета палитры ' + sk.tag + ' ' + who, 'img']); }); }
   });
   var seen = {};
   files.forEach(function (f) {

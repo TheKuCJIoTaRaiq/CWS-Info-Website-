@@ -120,17 +120,30 @@ var MEMBERS = [
     about: 'эым, а, аэ, блять, там, чета, ну там, хаха, аам, Ультракилл, и, хаха, ну, мгм...', // текст окна «О себе» в меню профиля
     // окно «Скины» в меню профиля. Картинок личного скина пока нет — когда появятся, положить в personal.images
     skins: {
-      main:     { tag: 'EoG', name: 'Exiles of God', note: 'парный скин', images: [
-        { name: 'Coniferon',      img: 'img/members/thekucjlota/skins/coniferon.webp' },
-        { name: 'Dynasta',        img: 'img/members/thekucjlota/skins/dynasta.webp' },
-        { name: 'Gimon-Ogu',      img: 'img/members/thekucjlota/skins/gimon-ogu.webp' },
-        { name: 'Opralegion',     img: 'img/members/thekucjlota/skins/opralegion.webp' },
-        { name: 'Boreal',         img: 'img/members/thekucjlota/skins/boreal.webp' } ] },
-      personal: { tag: 'NVS', name: 'NoVuS', note: 'распавшаяся группировка', images: [] },
-      palette:  { name: 'Wraith',  icon: 'img/members/thekucjlota/skins/wraith-palette.webp', colors: 'img/members/thekucjlota/skins/wraith-colors.webp' },
-      material: { name: 'Glacier', icon: 'img/members/thekucjlota/skins/glacier.webp' },
-      mutation: { name: 'Glimmer', icon: 'img/members/thekucjlota/skins/glimmer.webp' },   // обязательная мутация скина
-      favorite: { name: 'Sapphire', icon: 'img/members/thekucjlota/skins/sapphire.webp' }  // любимая мутация (к скину не относится)
+      main: { tag: 'EoG', name: 'Exiles of God', note: 'парный скин', images: [
+        { name: 'Coniferon',  img: 'img/members/thekucjlota/skins/coniferon.webp' },
+        { name: 'Dynasta',    img: 'img/members/thekucjlota/skins/dynasta.webp' },
+        { name: 'Gimon-Ogu',  img: 'img/members/thekucjlota/skins/gimon-ogu.webp' },
+        { name: 'Opralegion', img: 'img/members/thekucjlota/skins/opralegion.webp' },
+        { name: 'Boreal',     img: 'img/members/thekucjlota/skins/boreal.webp' },
+        { name: 'Noxulumen',  img: 'img/members/thekucjlota/skins/noxulumen.webp' },
+        { name: 'Khilutatra', img: 'img/members/thekucjlota/skins/khilutatra.webp' },
+        { name: 'Danténos',   img: 'img/members/thekucjlota/skins/dantenos.webp' } ],
+        palette:  { name: 'Wraith',  icon: 'img/members/thekucjlota/skins/wraith-palette.webp', colors: 'img/members/thekucjlota/skins/wraith-colors.webp' },
+        material: { name: 'Glacier', icon: 'img/members/thekucjlota/skins/glacier.webp' },
+        mutation: { name: 'Glimmer', icon: 'img/members/thekucjlota/skins/glimmer.webp' },   // обязательная мутация скина
+        favorite: { name: 'Sapphire', icon: 'img/members/thekucjlota/skins/sapphire.webp' } }, // любимая мутация (к скину не относится)
+      personal: { tag: 'NVS', name: 'NoVuS', note: 'распавшаяся группировка', images: [
+        { name: 'Novus Warden', img: 'img/members/thekucjlota/skins/novuswarden-nvs.webp' },
+        { name: 'Galtekron',    img: 'img/members/thekucjlota/skins/galtekron-nvs.webp' },
+        { name: 'Sarchias',     img: 'img/members/thekucjlota/skins/sarchias-nvs.webp' },
+        { name: 'Thryxx',       img: 'img/members/thekucjlota/skins/thryxx-nvs.webp' },
+        { name: 'Geortharoc',   img: 'img/members/thekucjlota/skins/geortharoc-nvs.webp' },
+        { name: 'Wewuix',       lost: true } ], // скин есть, но данные утеряны
+        palette:  { name: 'Ocean Depths', icon: 'img/members/thekucjlota/skins/oceandepths.webp', colors: 'img/members/thekucjlota/skins/oceandepths-colors.webp' },
+        material: null, // у NVS-скинов материала нет
+        mutation: { name: 'Glimmer', icon: 'img/members/thekucjlota/skins/glimmer.webp' },
+        favorite: { name: 'Gigantism', icon: 'img/members/thekucjlota/skins/gigantism.webp' } }
     },
     avatar: 'img/members/thekucjlota/avatar.webp', // картинка-надпись вместо текста ника в меню (белая, с эффектами дёргания и помех)
     music: { src: 'music/the-fire-is-gone.mp3', title: 'The Fire Is Gone — Heaven Pierce Her' }, // начинает играть после экрана загрузки, на время видео — пауза

@@ -439,6 +439,16 @@ window.SCENES = SCENES;
       fig.addEventListener('click', function () { openZoom(Number(fig.getAttribute('data-i')), fig); });
       fig.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); openZoom(Number(fig.getAttribute('data-i')), fig); } });
     });
+    // вкладки скинов: EoG / NVS
+    Array.prototype.forEach.call(win.querySelectorAll('.ukm-sk-plate'), function (pl) {
+      pl.addEventListener('click', function () {
+        var t = pl.getAttribute('data-tab');
+        Array.prototype.forEach.call(win.querySelectorAll('.ukm-sk-plate'), function (x) { var on = x === pl; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on); });
+        Array.prototype.forEach.call(win.querySelectorAll('.ukm-sk-sec'), function (sec) { sec.hidden = sec.getAttribute('data-sk') !== t; });
+        var body = win.querySelector('.ukm-win-body'); if (body) body.scrollTop = 0;
+        sfx.select();
+      });
+    });
     Array.prototype.forEach.call(win.querySelectorAll('.ukm-sk-zoom'), function (el) {
       var open = function () { openZoomItem(el.getAttribute('data-src'), el.getAttribute('data-name'), '<span>' + esc(el.getAttribute('data-sub') || '') + '</span>', el); };
       el.addEventListener('click', open);
@@ -459,27 +469,29 @@ window.SCENES = SCENES;
   // содержимое окна «Скины»
   function skinsHtml(s) {
     function plate(kind, label, sk) {
-      var imgs = (sk.images || []).length;
-      return '<section class="ukm-sk-plate ' + kind + (imgs ? '' : ' empty') + '"><small>' + esc(label) + '</small>' +
+      var imgs = (sk.images || []).filter(function (i) { return i.img; }).length;
+      return '<button type="button" class="ukm-sk-plate ' + kind + (kind === 'main' ? ' active' : '') + (imgs ? '' : ' empty') + '" data-tab="' + kind + '" aria-pressed="' + (kind === 'main') + '"><small>' + esc(label) + '</small>' +
         '<b class="ukm-sk-tag">' + esc(sk.tag) + '</b><span class="ukm-sk-name">' + esc(sk.name) + '</span>' +
-        '<em>' + esc(sk.note) + '</em>' + (imgs ? '' : '<i>Изображения скоро будут</i>') + '</section>';
+        '<em>' + esc(sk.note) + '</em>' + (imgs ? '' : '<i>Изображения скоро будут</i>') + '</button>';
     }
     function spec(label, name, icon, extra, cls) {
       return '<div class="ukm-sk-spec ' + (cls || '') + '"><div class="ukm-sk-ico' + (icon ? ' ukm-sk-zoom" tabindex="0" role="button" data-src="' + esc(icon) + '" data-name="' + esc(name) + '" data-sub="' + esc(label) : '') + '">' +
         (icon ? '<img src="' + esc(icon) + '" alt="' + esc(name) + '">' : '') + '</div>' +
         '<div><small>' + esc(label) + '</small><b>' + esc(name) + '</b>' + (extra || '') + '</div></div>';
     }
-    var h = '<div class="ukm-skins"><div class="ukm-sk-plates">' + plate('main', 'Основной скин', s.main) + plate('personal', 'Личный скин', s.personal) + '</div>';
-    h += '<h3 class="ukm-sk-h">Основной скин · ' + esc(s.main.tag) + '</h3><div class="ukm-sk-grid">' + s.main.images.map(function (it) {
-      return '<figure class="ukm-sk-card ukm-sk-zoom" tabindex="0" role="button" title="Нажмите, чтобы увеличить" data-src="' + esc(it.img) + '" data-name="' + esc(it.name) + '" data-sub="' + esc(s.main.tag + ' · ' + s.main.name) + '">' +
-        '<div class="ukm-sk-pic"><img src="' + esc(it.img) + '" alt="' + esc(it.name) + '" loading="lazy"></div><figcaption>' + esc(it.name) + '</figcaption></figure>';
-    }).join('') + '</div>';
-    h += '<h3 class="ukm-sk-h">Параметры скина</h3><div class="ukm-sk-specs">';
-    h += spec('Палитра', s.palette.name, s.palette.icon, s.palette.colors ? '<img class="ukm-sk-colors" src="' + esc(s.palette.colors) + '" alt="Цвета палитры ' + esc(s.palette.name) + '">' : '');
-    h += spec('Материал', s.material.name, s.material.icon);
-    h += spec('Обязательная мутация скина', s.mutation.name, s.mutation.icon);
-    h += spec('Любимая мутация', s.favorite.name, s.favorite.icon, '<span class="ukm-sk-aside">к скину не относится</span>', 'aside');
-    return h + '</div></div>';
+    function section(sk, kind) {
+      var h = '<div class="ukm-sk-sec" data-sk="' + kind + '"' + (kind === 'main' ? '' : ' hidden') + '><h3 class="ukm-sk-h">' + (kind === 'main' ? 'Основной скин' : 'Личный скин') + ' · ' + esc(sk.tag) + ' — ' + esc(sk.name) + '</h3><div class="ukm-sk-grid">' + sk.images.map(function (it) {
+        if (it.lost || !it.img) return '<figure class="ukm-sk-card lost"><div class="ukm-sk-pic"><span>?</span></div><figcaption>' + esc(it.name) + '<small>данные утеряны</small></figcaption></figure>';
+        return '<figure class="ukm-sk-card ukm-sk-zoom" tabindex="0" role="button" title="Нажмите, чтобы увеличить" data-src="' + esc(it.img) + '" data-name="' + esc(it.name) + '" data-sub="' + esc(sk.tag + ' · ' + sk.name) + '">' +
+          '<div class="ukm-sk-pic"><img src="' + esc(it.img) + '" alt="' + esc(it.name) + '" loading="lazy"></div><figcaption>' + esc(it.name) + '</figcaption></figure>';
+      }).join('') + '</div><div class="ukm-sk-specs">';
+      h += spec('Палитра', sk.palette.name, sk.palette.icon, sk.palette.colors ? '<img class="ukm-sk-colors" src="' + esc(sk.palette.colors) + '" alt="Цвета палитры ' + esc(sk.palette.name) + '">' : '');
+      h += sk.material ? spec('Материал', sk.material.name, sk.material.icon) : spec('Материал', 'Нет', '', '<span class="ukm-sk-aside">у этих скинов материала нет</span>', 'aside');
+      h += spec('Обязательная мутация скина', sk.mutation.name, sk.mutation.icon);
+      h += spec('Любимая мутация', sk.favorite.name, sk.favorite.icon, '<span class="ukm-sk-aside">к скину не относится</span>', 'aside');
+      return h + '</div></div>';
+    }
+    return '<div class="ukm-skins"><div class="ukm-sk-plates">' + plate('main', 'Основной скин', s.main) + plate('personal', 'Личный скин', s.personal) + '</div>' + section(s.main, 'main') + section(s.personal, 'personal') + '</div>';
   }
 
   // длинные названия уменьшаем, чтобы они всегда влезали в одну строку
