@@ -182,7 +182,7 @@ var MEMBERS = [
   { nick: 'Rupert',   name: 'Руперт', rank: 'core', roblox: 3019514634 },
 
   // ---- Молодой состав ----
-  { nick: 'Ander', group: 'Acid Hollow Syndycate',    name: 'Андер', rank: 'young', roblox: 4620420334 },
+  { nick: 'Ander', group: 'Acid Hollow Syndicate',    name: 'Андер', rank: 'young', roblox: 4620420334 },
   { nick: 'Serpent', group: 'Sweet Infection',  name: 'Серпент', rank: 'young', roblox: 3530503041 },
   { nick: 'Pepencia', group: 'Sweet Infection',     name: 'Тейл', rank: 'young', roblox: 4805754598 },
   { nick: 'Tirley', group: 'Sweet Infection',    name: 'Тирли', rank: 'young', roblox: 5304829624 },

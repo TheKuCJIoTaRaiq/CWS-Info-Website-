@@ -13,6 +13,30 @@ var PLACEHOLDER = {
   ]
 };
 
+// Градиенты названий кланов (цвета по порядку слева направо) и распавшиеся кланы (зачёркнуты).
+// Чтобы добавить клан: впиши его название сюда. Для составных («Plants vs Zombies») — список частей.
+var CLAN_STYLE = {
+  'Crimson Wardens of Sky': { colors: ['#5d1710', '#a72218', '#6e6f79', '#c1c1c3'], glow: '#d8362a' },
+  'Sweet Infection': { colors: ['#2E3D39', '#fe00bd', '#f168f1', '#ebcad7'], glow: '#fe00bd', strike: '#ff3bd0', dead: true },
+  'Sky Of Fading Twilight': { colors: ['#38aec5', '#286db8', '#194984', '#24256e', '#581e4b', '#8d2554', '#b93a7f'], glow: '#4a8fe0' },
+  'Acid Hollow Syndicate': { colors: ['#006e57', '#008180', '#00bf90', '#c3f101'], glow: '#00e0a8', strike: '#c3f101', dead: true },
+  'Plants vs Zombies': { dead: true, parts: [
+    { text: 'Plants', colors: ['#faf20a', '#ddc446', '#e39d24', '#d48d11', '#9f4f16', '#21864c', '#1d5234', '#223521'], glow: '#f0b020', strike: '#faf20a' },
+    { text: 'vs', colors: ['#35301c'], glow: '#9a8a50', strike: '#9a8a50' },
+    { text: 'Zombies', colors: ['#4d5931', '#618b67', '#68280f', '#933f1b', '#775440'], glow: '#c8581f', strike: '#d0652a' }
+  ] }
+};
+function gradSpan(text, colors, glow, strike) {
+  var bg = colors.length > 1 ? 'linear-gradient(90deg,' + colors.join(',') + ')' : colors[0];
+  return '<span class="gt" style="background-image:' + bg + ';--glow:' + glow + ';--strike:' + (strike || glow) + '">' + esc(text) + '</span>';
+}
+function clanHtml(name) {
+  var st = CLAN_STYLE[name];
+  if (!st) return esc(name);
+  var inner = st.parts ? st.parts.map(function (p) { return gradSpan(p.text, p.colors, p.glow, p.strike); }).join(' ') : gradSpan(name, st.colors, st.glow, st.strike);
+  return st.dead ? '<s class="clan-dead" title="Клан распался">' + inner + '</s>' : inner;
+}
+
 var FIELDS = ['nick', 'rank', 'roblox', 'profile', 'name', 'subrole', 'colors', 'hue', 'about', 'mains', 'skins', 'contact', 'id',
   'avatar', 'gallery', 'background', 'theme', 'effect', 'drips', 'music', 'scene', 'video', 'logo', 'figure', 'skins', 'about', 'group'];
 if (typeof SCENES === 'undefined') var SCENES = {}; // сцены из папки scenes/ (если подключены в index.html)
@@ -198,8 +222,8 @@ function renderMember(i) {
   h += '<nav class="pager" aria-label="Соседние участники"><a href="' + link(prev) + '" aria-label="Предыдущий: ' + esc(prev.nick) + '">← ' + esc(prev.nick) + '</a>';
   h += '<a href="' + link(next) + '" aria-label="Следующий: ' + esc(next.nick) + '">' + esc(next.nick) + ' →</a></nav></div>';
   h += '<header class="hero">' + emblemHtml(m) + '<div class="hero-text">';
-  h += '<div class="eyebrow">' + esc(CLAN) + '</div>';
-  if (m.group) m.group.split(/\s*,\s*/).forEach(function (g) { if (g) h += '<div class="eyebrow group">' + esc(g) + '</div>'; }); // каждая группировка с новой строки
+  h += '<div class="eyebrow group">' + clanHtml(CLAN) + '</div>';
+  if (m.group) m.group.split(/\s*,\s*/).forEach(function (g) { if (g) h += '<div class="eyebrow group">' + clanHtml(g) + '</div>'; }); // каждая группировка с новой строки
   h += '<h1' + (m.nick.length > 14 ? ' class="long"' : '') + '>' + esc(m.nick) + '</h1>';
   if (m.name) h += '<p class="real">' + esc(m.name) + '</p>';
   if (m.profile) h += '<a class="profile-link" href="' + esc(m.profile) + '" target="_blank" rel="noopener noreferrer">Перейти в профиль</a>';
